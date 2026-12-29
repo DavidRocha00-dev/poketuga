@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plantas das localidades</title>
+<meta name="claude:search" content="Plantas das localidades de um jogo de aventura passado numa região inspirada em Portugal, à escala do jogo. Cada localidade vê-se de cima em 3D, com rios, pontes, calçada, casas caiadas de telha, capela, laboratório e cais, e pode-se andar por ela com uma personagem em dois ecrãs de 256 por 192 píxeis. Uma lista explica cada prédio: o que é, o papel na aventura e a inspiração na vida real. Primeira planta: Entre-os-Rios, no encontro do Tâmega com o Douro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+/* Plano: o mesmo mundo visual do mapa da região (tinta escura, âmbar, telha). Palco 3D a toda a altura; painel de leitura ao lado, em baixo no telemóvel. */
+:root{
+  --fundo:#0a1a14; --tinta:#0b1c27; --tinta-2:#12303f; --papel:#f1ead9; --suave:#9fb6c0; --azul:#3d7be0; --ambar:#f2b33d; --telha:#d0553a;
+  --f-titulo:"Silkscreen","Courier New",monospace; --f-texto:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--fundo);color:var(--papel);font-family:var(--f-texto);font-size:15px;line-height:1.45}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ambar);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 360px}
+#palco{position:relative;min-height:0;overflow:hidden;background:#1d4a2a}
+#mapa{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#mapa.a-arrastar{cursor:grabbing}
+#rotulos{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.rotulo{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:12px;padding:1px 7px 1px 2px;border-radius:10px;background:rgba(11,28,39,.82);color:var(--papel);will-change:transform;display:flex;align-items:center;gap:5px}
+.rotulo b{font-family:var(--f-titulo);font-weight:400;font-size:10px;min-width:17px;height:17px;border-radius:9px;background:var(--ambar);color:var(--tinta);display:grid;place-items:center}
+.rotulo.sel{outline:2px solid var(--ambar);z-index:5}
+.rotulo.saida{background:rgba(61,123,224,.9);padding:1px 7px;border-radius:3px;font-family:var(--f-titulo);font-weight:400;font-size:10px}
+.topo{position:absolute;left:16px;top:14px;right:230px;pointer-events:none}
+.topo h1{font-family:var(--f-titulo);font-weight:400;font-size:20px;letter-spacing:.5px;margin:0;text-wrap:balance;text-shadow:0 2px 0 var(--tinta)}
+.topo p{margin:2px 0 0;opacity:.9;font-size:13px;max-width:46ch;text-shadow:0 1px 0 var(--tinta)}
+.selo{display:inline-block;font-family:var(--f-titulo);font-size:10px;background:var(--telha);color:var(--papel);padding:1px 6px;border-radius:2px;margin-bottom:6px}
+.modos{position:absolute;right:16px;top:14px;display:flex;gap:4px;background:rgba(11,28,39,.85);border:1px solid var(--tinta-2);border-radius:6px;padding:4px;z-index:3}
+.modos button{border:0;border-radius:4px;background:transparent;cursor:pointer;font-weight:600;padding:7px 10px;font-size:13px}
+.modos button[aria-pressed="true"]{background:var(--ambar);color:var(--tinta)}
+#placa{position:absolute;left:0;top:0;font-family:var(--f-titulo);background:#f6ecd0;color:#3a2a14;border:3px solid #7a5a30;border-radius:4px;padding:2px 10px;box-shadow:0 3px 0 rgba(0,0,0,.35);opacity:0;transform:translateY(-12px);transition:opacity .2s,transform .2s;pointer-events:none;z-index:2;max-width:90%}
+#placa.ver{opacity:1;transform:none}
+#palco.jogo{background:#05090d} #palco.jogo #mapa{image-rendering:pixelated;cursor:default} #palco.jogo .topo,#palco.jogo #rotulos,#palco.jogo .so-mapa{display:none}
+#palco:not(.jogo) .so-jogo{display:none}
+#ecra2{position:absolute;left:0;top:0;--u:1px;width:calc(256*var(--u));height:calc(192*var(--u));background:#12303f;color:var(--papel);
+  font-size:calc(8*var(--u));line-height:1.2;display:grid;grid-template-columns:calc(98*var(--u)) minmax(0,1fr);grid-template-rows:calc(17*var(--u)) minmax(0,1fr);overflow:hidden;z-index:2;border-radius:calc(2*var(--u))}
+.e2-barra{grid-column:1/3;display:flex;justify-content:space-between;align-items:center;gap:calc(6*var(--u));padding:0 calc(6*var(--u));background:var(--ambar);color:var(--tinta);font-family:var(--f-titulo);font-size:calc(8*var(--u));white-space:nowrap}
+#e2-local{overflow:hidden;text-overflow:ellipsis}
+.e2-esq{grid-column:1;grid-row:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(5*var(--u));min-width:0}
+#e2-mapa{width:calc(88*var(--u));height:calc(68*var(--u));image-rendering:pixelated;background:#2f7fc4;outline:calc(1*var(--u)) solid #07212e;cursor:pointer;touch-action:none}
+.e2-esq p{margin:0;font-size:calc(7*var(--u));color:var(--suave);text-align:center;padding:0 calc(5*var(--u))}
+.e2-lado{grid-column:2;grid-row:2;padding:calc(6*var(--u)) calc(6*var(--u)) calc(6*var(--u)) calc(2*var(--u));display:flex;flex-direction:column;gap:calc(4*var(--u));min-width:0}
+.e2-lado button{border:0;border-radius:calc(3*var(--u));background:#24506a;color:var(--papel);font-size:calc(8*var(--u));font-weight:600;padding:0 calc(3*var(--u));height:calc(19*var(--u));cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;touch-action:manipulation}
+.e2-lado button[aria-pressed="true"]{background:var(--ambar);color:var(--tinta)}
+.e2-par{display:grid;grid-template-columns:1fr 1fr;gap:calc(3*var(--u))}
+.e2-tit{font-family:var(--f-titulo);font-size:calc(7*var(--u));color:var(--suave);margin:calc(1*var(--u)) 0 calc(-2*var(--u))}
+.e2-horas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(2*var(--u))}
+.e2-lado .e2-horas button{font-size:calc(7*var(--u));font-weight:500;padding:0;height:calc(17*var(--u))}
+.e2-baixo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:calc(7*var(--u));margin-top:auto;align-items:end}
+.e2-baixo p{margin:0;font-size:calc(7*var(--u));color:var(--suave)}
+.cruz{display:grid;grid-template-columns:repeat(3,calc(25*var(--u)));grid-template-rows:repeat(3,calc(23*var(--u)));gap:calc(1*var(--u))}
+.e2-lado .cruz button{height:auto;padding:0;font-size:calc(10*var(--u));touch-action:none}
+.cruz button.on{background:var(--ambar);color:var(--tinta)}
+#pad-c{grid-column:2;grid-row:1} #pad-e{grid-column:1;grid-row:2} #pad-d{grid-column:3;grid-row:2} #pad-b{grid-column:2;grid-row:3}
+.comandos{position:absolute;left:16px;bottom:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:calc(100% - 32px)}
+.grupo{display:flex;gap:4px;background:rgba(11,28,39,.85);border:1px solid var(--tinta-2);border-radius:6px;padding:4px}
+.grupo button{min-width:36px;height:34px;border:0;border-radius:4px;background:var(--tinta-2);cursor:pointer;font-weight:600;padding:0 10px}
+.grupo button:hover{background:var(--azul)}
+.grupo label{display:flex;align-items:center;gap:6px;padding:0 8px;height:34px;font-size:13px;cursor:pointer}
+.grupo input{accent-color:var(--ambar);width:16px;height:16px;margin:0}
+.dica{position:absolute;right:16px;bottom:16px;margin:0;font-size:12px;color:var(--suave);background:rgba(11,28,39,.7);padding:4px 8px;border-radius:4px;max-width:34ch}
+.dica.so-jogo{max-width:22ch}
+#falha{position:absolute;inset:0;display:none;place-items:center;padding:24px;text-align:center}
+#falha p{max-width:40ch}
+</style>
+<div id="app">
+<div id="palco">
+  <canvas id="mapa" aria-label="Planta da localidade em três dimensões"></canvas>
+  <div id="rotulos" aria-hidden="true"></div>
+  <div class="topo">
+    <span class="selo">PLANTAS DE TESTE · VERSÃO 3</span>
+    <h1 id="t-nome">Entre-os-Rios</h1>
+    <p>Planta à escala do jogo: um mosaico aqui é um passo da personagem.</p>
+  </div>
+  <div class="modos" role="group" aria-label="Modo de vista">
+    <button id="modo-mapa" type="button" aria-pressed="true">Ver de cima</button>
+    <button id="modo-jogo" type="button" aria-pressed="false">Andar na vila</button>
+  </div>
+  <div id="placa" aria-live="polite"></div>
+  <div id="ecra2" class="so-jogo" aria-label="Ecrã de baixo">
+    <div class="e2-barra"><span id="e2-local"></span><span id="e2-hora"></span></div>
+    <div class="e2-esq">
+      <canvas id="e2-mapa" width="44" height="34" aria-label="Planta pequena: toca num sítio para saltar para lá"></canvas>
+      <p>Toca na planta para saltar para lá.</p>
+    </div>
+    <div class="e2-lado">
+      <div class="e2-par">
+        <button id="pad-correr" type="button" aria-pressed="false">Correr</button>
+        <button id="e2-seg" type="button" aria-pressed="true">Seguidor</button>
+      </div>
+      <p class="e2-tit" id="e2-tit-hora">HORA DO DIA</p>
+      <div class="e2-horas" role="group" aria-labelledby="e2-tit-hora">
+        <button type="button" data-hora="auto" aria-pressed="true">Auto</button>
+        <button type="button" data-hora="manha" aria-pressed="false">Manhã</button>
+        <button type="button" data-hora="dia" aria-pressed="false">Dia</button>
+        <button type="button" data-hora="tarde" aria-pressed="false">Tarde</button>
+        <button type="button" data-hora="noite" aria-pressed="false">Noite</button>
+      </div>
+      <div class="e2-baixo">
+        <div class="cruz" role="group" aria-label="Andar">
+          <button id="pad-c" type="button" aria-label="Andar para norte">▲</button>
+          <button id="pad-e" type="button" aria-label="Andar para oeste">◀</button>
+          <button id="pad-d" type="button" aria-label="Andar para leste">▶</button>
+          <button id="pad-b" type="button" aria-label="Andar para sul">▼</button>
+        </div>
+        <p>Encosta-te a uma placa para a ler.</p>
+      </div>
+    </div>
+  </div>
+  <div class="comandos">
+    <div class="grupo so-mapa" role="group" aria-label="Vista">
+      <button id="btn-menos" type="button" aria-label="Afastar">−</button>
+      <button id="btn-mais" type="button" aria-label="Aproximar">+</button>
+      <button id="btn-norte" type="button">Vista inicial</button>
+    </div>
+    <div class="grupo so-mapa" role="group" aria-label="Camadas">
+      <label for="ver-nomes"><input type="checkbox" id="ver-nomes" checked> Números e nomes</label>
+    </div>
+  </div>
+  <p class="dica so-mapa">Arrasta para rodar. Roda do rato ou dois dedos para aproximar. Toca num prédio para ver o que é.</p>
+  <p class="dica so-jogo">Anda com as setas ou W A S D, ou carrega no ecrã de cima do lado para onde queres ir. Shift para correr.</p>
+  <div id="falha"><p>Este dispositivo não conseguiu abrir a planta em 3D. A lista ao lado continua a explicar cada prédio.</p></div>
+</div>
+
+<style>
+#painel{background:var(--tinta);border-left:1px solid var(--tinta-2);overflow-y:auto;min-height:0;padding:16px;display:flex;flex-direction:column;gap:18px}
+#painel h2{font-family:var(--f-titulo);font-weight:400;font-size:13px;letter-spacing:.5px;color:var(--ambar);margin:0 0 8px}
+#painel label.tit{display:block;font-family:var(--f-titulo);font-size:13px;letter-spacing:.5px;color:var(--ambar);margin:0 0 8px}
+#sel-vila{width:100%;background:var(--tinta-2);border:1px solid rgba(159,182,192,.35);border-radius:6px;padding:8px 10px;font-weight:600}
+.ideia{margin:10px 0 0;font-size:14px} .ideia + .ideia{color:var(--suave);margin-top:6px}
+#detalhe{background:var(--tinta-2);border-radius:8px;padding:14px;border-left:4px solid var(--ambar)}
+#detalhe h3{margin:0;font-size:19px;line-height:1.2;text-wrap:balance;display:flex;gap:8px;align-items:baseline}
+#detalhe h3 b{font-family:var(--f-titulo);font-weight:400;font-size:12px;background:var(--ambar);color:var(--tinta);border-radius:10px;padding:1px 7px}
+#detalhe .tipo{color:var(--suave);font-size:13px;margin:4px 0 10px}
+#detalhe dl{margin:0;display:grid;gap:8px}
+#detalhe dt{font-family:var(--f-titulo);font-size:10px;color:var(--ambar);letter-spacing:.5px}
+#detalhe dd{margin:1px 0 0;font-size:14px}
+.passos{display:flex;gap:6px;margin-top:12px}
+.passos button{flex:1;border:0;border-radius:5px;background:var(--tinta);padding:7px 8px;cursor:pointer;font-weight:600}
+.passos button:hover{background:var(--azul)}
+#lista,#saidas{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+#lista button{width:100%;display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:center;text-align:left;border:0;background:transparent;border-radius:5px;padding:5px 6px;cursor:pointer}
+#lista button:hover{background:var(--tinta-2)}
+#lista button[aria-current="true"]{background:var(--tinta-2);box-shadow:inset 3px 0 0 var(--ambar)}
+.num{font-family:var(--f-titulo);font-size:10px;background:var(--ambar);color:var(--tinta);border-radius:9px;height:18px;display:grid;place-items:center}
+#saidas li{display:grid;grid-template-columns:54px 1fr;gap:8px;font-size:14px;padding:3px 6px}
+#saidas .lado{font-family:var(--f-titulo);font-size:10px;color:var(--tinta);background:#8ec5ff;border-radius:3px;text-align:center;align-self:start;padding:2px 0}
+.legenda{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:13px;color:var(--suave)}
+.mos{width:18px;height:18px;border-radius:2px;border:1px solid rgba(0,0,0,.35)}
+.nota-fim{font-size:12px;color:var(--suave);margin:0}
+@media (max-width:820px){
+  #app{grid-template-columns:1fr;grid-template-rows:minmax(0,56%) minmax(0,44%)}
+  #app.jogo{grid-template-rows:minmax(0,74%) minmax(0,26%)}
+  #painel{border-left:0;border-top:1px solid var(--tinta-2)}
+  .dica{display:none}
+  .topo{left:10px;top:50px;right:10px} .topo h1{font-size:15px} .topo p{display:none} .selo{margin-bottom:2px}
+  .comandos{left:8px;bottom:8px;gap:6px}
+  .modos{right:8px;top:8px} .modos button{padding:5px 7px;font-size:12px}
+  .grupo button{height:30px;min-width:30px;padding:0 8px;font-size:13px} .grupo label{height:30px;padding:0 5px;font-size:12px}
+  .rotulo:not(.saida){font-size:0;padding:1px 2px;gap:0} .rotulo.sel:not(.saida){font-size:12px;padding:1px 7px 1px 2px;gap:5px} .rotulo.saida{font-size:9px}
+}
+</style>
+<aside id="painel" aria-label="Detalhes da localidade">
+  <section>
+    <label class="tit" for="sel-vila">LOCALIDADE</label>
+    <select id="sel-vila"></select>
+    <p class="ideia" id="v-ideia"></p>
+    <p class="ideia" id="v-real"></p>
+    <p class="ideia" id="v-nota"></p>
+  </section>
+  <section id="detalhe" aria-live="polite">
+    <h3><b id="d-num"></b><span id="d-nome"></span></h3>
+    <p class="tipo" id="d-tipo"></p>
+    <dl>
+      <div><dt>NA HISTÓRIA</dt><dd id="d-hist"></dd></div>
+      <div><dt>NA VIDA REAL</dt><dd id="d-real"></dd></div>
+      <div><dt>PASSAR PARA O JOGO</dt><dd id="d-jogo"></dd></div>
+    </dl>
+    <div class="passos">
+      <button id="btn-ant" type="button">Anterior</button>
+      <button id="btn-seg" type="button">Seguinte</button>
+    </div>
+  </section>
+  <section>
+    <h2>PRÉDIOS E SÍTIOS</h2>
+    <ol id="lista"></ol>
+  </section>
+  <section>
+    <h2>SAÍDAS</h2>
+    <ul id="saidas"></ul>
+  </section>
+  <section>
+    <h2>LEGENDA</h2>
+    <div class="legenda">
+      <span class="mos" style="background:#e9e4d8"></span><span>Calçada portuguesa (ruas e praça)</span>
+      <span class="mos" style="background:#d9bd84"></span><span>Caminho de terra</span>
+      <span class="mos" style="background:#3f9540"></span><span>Erva alta, com Pokémon selvagens</span>
+      <span class="mos" style="background:#3f93da"></span><span>Rio (não se atravessa a pé)</span>
+      <span class="mos" style="background:#a9a59c"></span><span>Ponte de pedra</span>
+      <span class="mos" style="background:#6b8f3a"></span><span>Vinha em socalcos (não se atravessa)</span>
+      <span class="mos" style="background:#2f7d3a"></span><span>Mata (não se atravessa)</span>
+      <span class="mos" style="background:#8d897f"></span><span>Muralha e castelo de granito (formas novas)</span>
+    </div>
+  </section>
+  <p class="nota-fim">É um rascunho para acertarmos o desenho antes de mexer no jogo. Os gráficos são meus, ao estilo da consola; no jogo os prédios terão o aspeto do HeartGold.</p>
+</aside>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+"use strict";
+const VILAS = {"entre": {"id": "entre", "nome": "Entre-os-Rios", "W": 44, "H": 34, "inicio": [7, 11], "ideia": "Uma aldeia pequena no bico de terra onde o Tâmega desagua no Douro. Tudo se organiza à volta de uma rua de calçada, da praça e das duas pontes.", "real": "Na vida real, Entre-os-Rios fica nesse mesmo encontro dos dois rios, com casas de granito e cal, vinha em socalcos e uma ponte sobre o Douro.", "nota": "Esta é a planta inicial. No jogo ficou em dois blocos lado a lado, com a rua principal mais acima; a versão que está no jogo é a do teste 6.", "mosaicos": [["agua", 31, 0, 35, 21], ["agua", 0, 22, 43, 27], ["agua", 30, 19, 36, 21], ["areia", 30, 0, 30, 18], ["areia", 36, 0, 36, 18], ["areia", 0, 21, 29, 21], ["areia", 37, 21, 43, 21], ["areia", 0, 28, 43, 28], ["calcada", 0, 12, 29, 13], ["calcada", 19, 0, 20, 11], ["calcada", 15, 11, 22, 15], ["calcada", 13, 14, 14, 20], ["calcada", 37, 12, 43, 13], ["ponte", 30, 12, 36, 13], ["ponte", 13, 21, 14, 28], ["caminho", 15, 20, 29, 20], ["caminho", 26, 19, 26, 19], ["caminho", 7, 11, 7, 11], ["caminho", 13, 11, 13, 11], ["caminho", 28, 11, 28, 11], ["caminho", 25, 8, 25, 11], ["caminho", 13, 29, 14, 32], ["caminho", 15, 32, 18, 32], ["cais", 18, 21, 19, 23], ["vinha", 2, 2, 9, 5], ["vinha", 38, 2, 42, 10], ["alta", 17, 16, 21, 18], ["alta", 38, 15, 42, 19], ["flores", 4, 11, 5, 11], ["flores", 9, 11, 10, 11], ["flores", 23, 8, 23, 9], ["flores", 29, 11, 29, 11], ["flores", 26, 11, 27, 11], ["flores", 16, 16, 16, 18], ["flores", 21, 30, 21, 31]], "arvores": [[0, 0, 43, 1, 1], [10, 2, 18, 3, 0.8], [21, 2, 23, 3, 0.8], [27, 2, 29, 6, 0.7], [0, 2, 1, 20, 1], [2, 6, 3, 10, 0.7], [2, 14, 5, 20, 0.6], [6, 15, 11, 19, 0.35], [37, 0, 43, 1, 1], [43, 2, 43, 20, 1], [37, 16, 37, 20, 0.5], [0, 29, 9, 33, 0.9], [23, 29, 43, 33, 0.85], [10, 33, 22, 33, 1], [10, 29, 11, 32, 0.6]], "predios": [{"n": 1, "tipo": "casa", "nome": "A tua casa", "x": 5, "y": 8, "w": 5, "h": 3, "porta": "#c84030", "barra": null, "desc": "Casa caiada, telha de barro, porta vermelha.", "hist": "É aqui que o jogo começa. A tua mãe fica cá e é ela que te dá o Pokégear.", "real": "Casa típica do Douro Litoral: paredes de cal, cunhais de granito e telha de barro.", "jogo": "Usa a casa do jogador do HeartGold, já com as cores novas. Só muda de sítio."}, {"n": 2, "tipo": "casa", "nome": "Casa do Ti Albano", "x": 11, "y": 8, "w": 4, "h": 3, "porta": "#2f6a48", "barra": "#3f6fd0", "desc": "Casa pequena com barra azul e porta verde.", "hist": "O vizinho mais velho da aldeia. É ele que te conta pela primeira vez a lenda do Encoberto.", "real": "As casas de aldeia têm muitas vezes uma barra pintada junto ao chão.", "jogo": "Usa a casa pequena do HeartGold, recolorida."}, {"n": 3, "tipo": "capela", "nome": "Capela do monte", "x": 24, "y": 4, "w": 3, "h": 4, "porta": "#6a4a2a", "barra": null, "desc": "Capela branca com sineira, a norte da praça.", "hist": "Ponto de encontro da aldeia. É daqui que se vê o nevoeiro a subir o rio na primeira manhã.", "real": "Quase todas as aldeias do Douro têm uma capela caiada num alto.", "jogo": "O HeartGold não tem capela. Ou adapto um prédio parecido, ou fica à espera de eu conseguir criar formas novas."}, {"n": 4, "tipo": "casa", "nome": "Casa da margem", "x": 26, "y": 8, "w": 4, "h": 3, "porta": "#2f6a48", "barra": "#e0a030", "desc": "Casa de pescadores, junto ao Tâmega.", "hist": "Vizinhos que te dão um conselho e um objeto útil antes de partires.", "real": "Casa de quem vive do rio, encostada à margem.", "jogo": "Usa a casa pequena do HeartGold, recolorida."}, {"n": 5, "tipo": "lab", "nome": "Laboratório do Prof. Sobreiro", "x": 23, "y": 15, "w": 7, "h": 4, "porta": "#5a4632", "barra": null, "desc": "O maior prédio da aldeia, em granito, virado para o encontro dos rios.", "hist": "Recebes aqui o teu primeiro Pokémon e a Pokédex. No canteiro de erva alta ao lado, o professor estuda o efeito do nevoeiro.", "real": "Inspirado nas casas de granito das quintas do Douro.", "jogo": "Usa o laboratório do HeartGold, já com as cores novas. Muda de sítio e ganha o canteiro."}, {"n": 7, "tipo": "casa", "nome": "Casa do Vasco", "x": 16, "y": 29, "w": 5, "h": 3, "porta": "#3f6fd0", "barra": null, "desc": "Na outra margem do Douro, depois da ponte.", "hist": "Casa do teu rival e do avô dele, que é barqueiro.", "real": "A margem sul liga-se à aldeia por uma ponte sobre o Douro.", "jogo": "Usa a casa do vizinho do HeartGold, recolorida."}], "sitios": [{"n": 6, "nome": "Cais e barco rabelo", "foco": [19, 20], "area": [18, 21, 19, 23], "desc": "Cais de madeira com um rabelo amarrado.", "hist": "É daqui que o barqueiro atravessa o rio. O barco não sai enquanto houver nevoeiro.", "real": "O rabelo é o barco tradicional do Douro, que levava as pipas de vinho rio abaixo.", "jogo": "O cais faz-se com mosaicos. O barco precisa de uma forma nova, ou de um barco do HeartGold adaptado."}, {"n": 8, "nome": "Ponte do Douro", "foco": [13, 21], "area": [13, 21, 14, 28], "desc": "Ponte de pedra para a margem sul.", "hist": "É a única passagem a pé para casa do Vasco.", "real": "Entre-os-Rios tem de facto uma ponte sobre o Douro.", "jogo": "Faz-se com mosaicos de ponte do HeartGold."}, {"n": 9, "nome": "Ponte do Tâmega", "foco": [30, 12], "area": [30, 12, 36, 13], "desc": "Ponte de pedra para a estrada de leste.", "hist": "Leva à Rota 8, por onde regressas do Peso da Régua com dois crachás.", "real": "O Tâmega desagua no Douro mesmo aqui ao lado.", "jogo": "Faz-se com mosaicos de ponte do HeartGold."}, {"n": 10, "nome": "Praça e chafariz", "foco": [18, 13], "area": [15, 11, 22, 15], "desc": "O centro da aldeia, em calçada portuguesa, com a placa da vila.", "hist": "Onde te encontras com o Vasco antes de cada um seguir o seu caminho.", "real": "Um largo com chafariz de granito é o coração de qualquer aldeia do Norte.", "jogo": "Mosaicos de calçada (os do teste) e um chafariz, que precisa de forma nova ou de um objeto parecido."}, {"n": 11, "nome": "Socalcos de vinha", "foco": [10, 6], "area": [2, 2, 9, 5], "desc": "Vinhas em degraus, a noroeste e na margem leste. Não se atravessam.", "hist": "Só paisagem: fecham a aldeia pelos lados.", "real": "A vinha em socalcos é a imagem do vale do Douro.", "jogo": "Precisa de um mosaico novo de vinha; a textura posso desenhá-la."}, {"n": 12, "nome": "Estrada do Porto (nevoeiro)", "foco": [3, 12], "area": [0, 12, 1, 13], "desc": "A saída oeste, tapada por um banco de nevoeiro.", "hist": "No início o nevoeiro não deixa passar. A estrada só abre quando voltas com dois crachás.", "real": "A estrada segue o Douro até ao Porto.", "jogo": "No jogo é uma personagem ou um efeito a barrar o caminho, como os bloqueios do HeartGold."}], "objetos": [{"tipo": "sinal", "x": 16, "y": 14, "texto": "Entre-os-Rios: entre o Tâmega e o Douro"}, {"tipo": "fonte", "x": 20, "y": 14, "texto": "Chafariz de granito. A água vem fresca da serra."}, {"tipo": "correio", "x": 4, "y": 10, "texto": "Casa de (o teu nome)"}, {"tipo": "sinal", "x": 24, "y": 19, "texto": "Laboratório Pokémon"}, {"tipo": "sinal", "x": 29, "y": 19, "texto": "Miradouro: aqui o Tâmega encontra o Douro"}, {"tipo": "sinal", "x": 15, "y": 31, "texto": "Casa do barqueiro"}, {"tipo": "nevoeiro", "x": 0, "y": 12, "texto": "O nevoeiro não deixa passar."}, {"tipo": "nevoeiro", "x": 0, "y": 13, "texto": "O nevoeiro não deixa passar."}, {"tipo": "nevoeiro", "x": 1, "y": 12, "texto": "O nevoeiro não deixa passar."}, {"tipo": "nevoeiro", "x": 1, "y": 13, "texto": "O nevoeiro não deixa passar."}, {"tipo": "rabelo", "x": 16.4, "y": 23.6}, {"tipo": "bote", "x": 10.6, "y": 27.4}], "saidas": [{"lado": "Norte", "x0": 19, "y0": 0, "x1": 20, "y1": 0, "dx": 0, "dy": -1, "texto": "Rota 1, para Guimarães"}, {"lado": "Leste", "x0": 43, "y0": 12, "x1": 43, "y1": 13, "dx": 1, "dy": 0, "texto": "Rota 8, de regresso do Peso da Régua"}, {"lado": "Oeste", "x0": 0, "y0": 12, "x1": 0, "y1": 13, "dx": -1, "dy": 0, "texto": "Rota 9, para o Porto (fechada pelo nevoeiro no início)"}]}, "guim": {"id": "guim", "nome": "Guimarães", "W": 32, "H": 64, "inicio": [15, 62], "ideia": "A primeira cidade da viagem. Entra-se pelo sul, sobe-se a rua de Santa Maria pelo Toural e pelos largos do burgo, passa-se a muralha e chega-se ao castelo, no alto.", "real": "Na vida real, o centro histórico sobe do Toural até à colina do castelo, com o Largo da Oliveira e a Praça de Santiago a meio. É Património Mundial.", "nota": "Esta planta é a que está no jogo desde o teste 7: dois blocos empilhados (32 por 64 passos), mata em blocos de dois por dois e prédios com as medidas do HeartGold.", "mosaicos": [["caminho", 9, 14, 22, 17], ["alta", 24, 6, 29, 15], ["calcada", 15, 14, 16, 63], ["caminho", 5, 23, 14, 23], ["calcada", 11, 19, 14, 21], ["caminho", 12, 22, 12, 22], ["calcada", 17, 26, 24, 27], ["calcada", 4, 39, 14, 44], ["calcada", 17, 39, 27, 44], ["calcada", 4, 52, 27, 56], ["calcada", 0, 53, 3, 54], ["caminho", 28, 53, 31, 54], ["caminho", 7, 62, 14, 62], ["caminho", 17, 59, 19, 59], ["agua", 20, 58, 26, 59], ["flores", 4, 32, 13, 33], ["flores", 11, 57, 13, 58], ["flores", 6, 24, 9, 25], ["flores", 18, 46, 19, 47], ["flores", 11, 46, 13, 47], ["flores", 5, 46, 10, 46], ["flores", 20, 46, 25, 46]], "arvores": [], "arv2": [[0, 0, 31, 3], [0, 4, 5, 13], [30, 4, 31, 29], [0, 14, 3, 29], [0, 32, 3, 51], [28, 32, 31, 51], [0, 58, 3, 63], [28, 58, 31, 63], [18, 62, 27, 63]], "predios": [{"n": 1, "tipo": "castelo", "nome": "Castelo de Guimarães", "x": 9, "y": 4, "w": 14, "h": 10, "px": 6, "porta": "#5a4632", "barra": null, "desc": "Castelo de granito no alto da colina, com torres à volta de uma torre de menagem.", "hist": "É um sítio da Ordem dos Templários. A Escudeira Mafalda faz guarda à porta e põe-te à prova: é a primeira prova da Ordem.", "real": "O Castelo de Guimarães vem do século X e é o símbolo da fundação de Portugal. Tem oito torres e uma torre de menagem ao centro.", "jogo": "Já está no jogo: muros, oito torres e torre de menagem feitos no próprio terreno, com granito desenhado por mim. A porta ainda não abre e falta-lhe pormenor (ameias, bandeira, interior)."}, {"n": 4, "tipo": "capela", "nome": "Capela de São Miguel", "x": 4, "y": 18, "w": 4, "h": 5, "px": 1, "granito": true, "fundo": 4, "porta": "#6a4a2a", "barra": null, "desc": "Capela pequena de granito, entre o castelo e o Paço.", "hist": "Lá dentro o chão é feito de lajes com nomes de guerreiros antigos. Guardo este sítio para um segredo pequeno.", "real": "A tradição diz que D. Afonso Henriques foi batizado nesta capela românica. O chão tem sepulturas de guerreiros.", "jogo": "Forma nova por fazer. No jogo estão por agora só os alicerces de granito a marcar o sítio."}, {"n": 6, "tipo": "paco", "nome": "Paço dos Duques", "x": 19, "y": 18, "w": 10, "h": 8, "px": 4, "granito": true, "fundo": 6, "porta": "#5a4632", "barra": null, "desc": "Palácio de granito com chaminés altas de tijolo.", "hist": "Hoje é museu. Diante de uma tapeçaria antiga encontras pela primeira vez gente da Irmandade, de capuz cinzento, e tens o primeiro combate contra um Irmão da Névoa.", "real": "O Paço dos Duques de Bragança é do século XV e conhece-se ao longe pelas chaminés de tijolo. Guarda tapeçarias que contam as conquistas no Norte de África.", "jogo": "Forma nova por fazer. No jogo estão por agora só os alicerces de granito a marcar o sítio."}, {"n": 8, "tipo": "igreja", "nome": "Igreja da Oliveira", "x": 21, "y": 32, "w": 6, "h": 7, "px": 2, "granito": true, "fundo": 6, "porta": "#6a4a2a", "barra": null, "desc": "Igreja de granito com torre, virada para o largo.", "hist": "Um sítio calmo. O sacristão conta a lenda da oliveira a quem tiver paciência para a ouvir.", "real": "A Igreja de Nossa Senhora da Oliveira dá o nome ao largo mais conhecido do centro histórico.", "jogo": "Forma nova por fazer. No jogo estão por agora só os alicerces de granito a marcar o sítio."}, {"n": 11, "tipo": "casa", "nome": "Casa da troca", "x": 4, "y": 34, "w": 4, "h": 5, "px": 1, "fundo": 4, "porta": "#2f6a48", "barra": "#3f6fd0", "desc": "Casa de granito e cal na Praça de Santiago.", "hist": "Uma rapariga troca contigo um Pokémon que veio de fora por um da zona.", "real": "As casas do centro histórico têm rés-do-chão de granito e andares de madeira e cal.", "jogo": "Usa a casa pequena do HeartGold (4 por 5 mosaicos, porta na segunda coluna), recolorida."}, {"n": 12, "tipo": "casa", "nome": "Casa do velho das quinas", "x": 9, "y": 34, "w": 4, "h": 5, "px": 1, "fundo": 4, "escudo": true, "porta": "#c84030", "barra": "#e0a030", "desc": "Casa com um escudo pintado por cima da porta.", "hist": "O velho conta as quinas de todos os escudos que vê. São sempre cinco, e faz questão de to dizer.", "real": "As cinco quinas estão no escudo de Portugal desde os primeiros reis.", "jogo": "Usa a casa pequena do HeartGold, recolorida."}, {"n": 13, "tipo": "centro", "nome": "Centro Pokémon", "x": 5, "y": 48, "w": 6, "h": 4, "px": 2, "porta": "#f4f0e6", "barra": null, "desc": "Telhado vermelho, virado para o Toural.", "hist": "O primeiro Centro Pokémon da viagem. Curas a equipa e guardas Pokémon no computador.", "real": "Não existe na vida real; fica onde o Toural tem cafés e lojas.", "jogo": "Usa o Centro Pokémon do HeartGold: 6 por 4 mosaicos, medida confirmada no emulador. Já está no jogo."}, {"n": 14, "tipo": "loja", "nome": "Loja", "x": 20, "y": 48, "w": 6, "h": 4, "px": 1, "fundo": 3.5, "porta": "#f4f0e6", "barra": null, "desc": "Telhado azul, do outro lado da rua.", "hist": "Poké Balls, poções e pouco mais. É a primeira loja do jogo.", "real": "Não existe na vida real; o Toural sempre foi o largo do comércio.", "jogo": "Usa a loja do HeartGold: 6 por 4 mosaicos. Já está no jogo."}, {"n": 16, "tipo": "casa", "nome": "Casa de Couros", "x": 6, "y": 57, "w": 4, "h": 5, "px": 1, "fundo": 4, "porta": "#3f6fd0", "barra": null, "desc": "Casa de um antigo curtidor, a sul do Toural.", "hist": "O dono dá-te a Cana Velha e manda-te experimentá-la nos tanques.", "real": "A zona de Couros viveu durante séculos de curtir peles.", "jogo": "Usa a casa pequena do HeartGold, recolorida."}], "sitios": [{"n": 2, "nome": "Terreiro da Ordem", "foco": [13, 16], "area": [9, 14, 22, 17], "desc": "Largo de terra batida diante do castelo.", "hist": "O Sargento Bento treina aqui os recrutas. Depois da prova da Mafalda, é ele que te explica o que a Ordem faz.", "real": "Diante do castelo há um terreiro aberto, de onde se vê a cidade.", "jogo": "Faz-se com mosaicos de terra, que o gerador já sabe pôr."}, {"n": 3, "nome": "Campo de São Mamede", "foco": [23, 14], "area": [24, 6, 29, 15], "desc": "Campo de erva alta ao lado do castelo.", "hist": "Erva alta com Pokémon selvagens. Os escudeiros treinam aqui.", "real": "Foi perto de Guimarães, em 1128, que D. Afonso Henriques venceu a batalha de São Mamede.", "jogo": "Erva alta, como o canteiro do professor. Precisa da lista de Pokémon selvagens da cidade."}, {"n": 5, "nome": "Estátua do rei fundador", "foco": [12, 22], "area": [11, 19, 13, 21], "desc": "Estátua de um rei de espada e escudo, num plinto de calçada.", "hist": "Uma placa fala do rei que fundou o reino. Guardo este sítio para um dos teus Pokémon inventados, quando me mandares a lista.", "real": "A estátua de D. Afonso Henriques, de Soares dos Reis, está junto ao castelo.", "jogo": "Forma nova pequena, feita no terreno. Até lá, uma placa."}, {"n": 7, "nome": "Muralha e porta da vila", "foco": [15, 31], "area": [0, 30, 31, 30], "desc": "A muralha antiga separa a colina do castelo do resto da cidade.", "hist": "O guarda da porta só te deixa subir ao castelo depois do combate com o Vasco no Toural.", "real": "Guimarães teve muralha a toda a volta; hoje restam alguns troços.", "jogo": "Já está no jogo, em granito, feita no terreno."}, {"n": 9, "nome": "Largo da Oliveira", "foco": [20, 42], "area": [17, 39, 27, 44], "desc": "Largo de calçada com a oliveira e o Padrão do Salado.", "hist": "Quem ouvir a lenda da oliveira e voltar de manhã recebe a Semente Milagre.", "real": "A lenda diz que a oliveira do largo secou e voltou a dar folha. O Padrão do Salado é um alpendre gótico que lembra a batalha de 1340.", "jogo": "Calçada já existe. A oliveira pode ser uma árvore do HeartGold; o padrão é uma forma nova pequena."}, {"n": 10, "nome": "Praça de Santiago", "foco": [9, 42], "area": [4, 39, 14, 44], "desc": "Praça medieval, com as casas viradas para ela.", "hist": "Há sempre alguém com quem falar, e um treinador que quer combater.", "real": "A Praça de Santiago é uma das mais antigas da cidade, hoje cheia de esplanadas.", "jogo": "Mosaicos de calçada e casas que o jogo já tem."}, {"n": 15, "nome": "Largo do Toural", "foco": [14, 54], "area": [4, 52, 27, 56], "desc": "O largo grande da cidade, com chafariz e a inscrição na muralha.", "hist": "O Vasco espera-te aqui para o primeiro combate a sério. Na muralha lê-se «Aqui nasceu Portugal».", "real": "A frase «Aqui nasceu Portugal» está escrita numa torre da muralha antiga, virada para o Toural.", "jogo": "Calçada e um troço de muro com a inscrição; o chafariz é uma forma nova pequena."}, {"n": 17, "nome": "Tanques de Couros", "foco": [19, 59], "area": [20, 58, 26, 59], "desc": "Tanques de pedra cheios de água, a sul do Toural.", "hist": "O primeiro sítio do jogo onde podes pescar.", "real": "Nos tanques de granito da zona de Couros curtiam-se as peles, junto à ribeira.", "jogo": "Mosaicos de água com margem, que o gerador já faz."}, {"n": 18, "nome": "Caminho da Penha", "foco": [28, 53], "area": [28, 53, 31, 54], "desc": "Caminho de terra para a serra, a leste. Fechado na primeira visita.", "hist": "Fica para mais tarde: leva a uma missão secundária na serra.", "real": "A Penha é a serra por cima da cidade; sobe-se lá de teleférico.", "jogo": "Uma personagem a barrar o caminho, como os bloqueios do HeartGold."}], "objetos": [{"tipo": "muro", "x": 0, "y": 30, "texto": "Muralha antiga de granito."}, {"tipo": "muro", "x": 1, "y": 30, "texto": "Muralha antiga de granito."}, {"tipo": "muro", "x": 2, "y": 30, "texto": "Muralha antiga de granito."}, {"tipo": "muro", "x": 3, "y": 30, "texto": "Muralha antiga de granito."}, {"tipo": "muro", "x": 4, "y": 30, "texto": "Muralha antiga de granito."}, {"tipo": "muro", "x": 5, "y": 30, "texto": "Muralha antiga de granito."}, {"tipo": "muro", "x": 6, "y": 30, "texto": "Muralha antiga de granito."}, {"tipo": "muro", "x": 7, "y": 30, "texto": "Muralha antiga de granito."}, {"tipo": "muro", "x": 8, "y": 30, "texto": "Muralha antiga de granito."}, {"tipo": "muro", "x": 9, "y": 30, "texto": "Muralha antiga de granito."}, {"tipo": "muro", "x": 10, "y": 30, "texto": "Muralha antiga de granito."}, {"tipo": "muro", "x": 11, "y": 30, "texto": "Muralha antiga de granito."}, {"tipo": "muro", "x": 12, "y": 30, "texto": "Muralha antiga de granito."}, {"tipo": "muro", "x": 13, "y": 30, "texto": "Muralha antiga de granito."}, {"tipo": "muro", "x": 18, "y": 30, "texto": "Muralha antiga de granito."}, {"tipo": "muro", "x": 19, "y": 30, "texto": "Muralha antiga de granito."}, {"tipo": "muro", "x": 20, "y": 30, "texto": "Muralha antiga de granito."}, {"tipo": "muro", "x": 21, "y": 30, "texto": "Muralha antiga de granito."}, {"tipo": "muro", "x": 22, "y": 30, "texto": "Muralha antiga de granito."}, {"tipo": "muro", "x": 23, "y": 30, "texto": "Muralha antiga de granito."}, {"tipo": "muro", "x": 24, "y": 30, "texto": "Muralha antiga de granito."}, {"tipo": "muro", "x": 25, "y": 30, "texto": "Muralha antiga de granito."}, {"tipo": "muro", "x": 26, "y": 30, "texto": "Muralha antiga de granito."}, {"tipo": "muro", "x": 27, "y": 30, "texto": "Muralha antiga de granito."}, {"tipo": "muro", "x": 28, "y": 30, "texto": "Muralha antiga de granito."}, {"tipo": "muro", "x": 29, "y": 30, "texto": "Muralha antiga de granito."}, {"tipo": "muro", "x": 30, "y": 30, "texto": "Muralha antiga de granito."}, {"tipo": "muro", "x": 31, "y": 30, "texto": "Muralha antiga de granito."}, {"tipo": "muro", "x": 12, "y": 51, "texto": "AQUI NASCEU PORTUGAL"}, {"tipo": "muro", "x": 13, "y": 51, "texto": "AQUI NASCEU PORTUGAL"}, {"tipo": "muro", "x": 18, "y": 51, "texto": "Troço da muralha antiga."}, {"tipo": "muro", "x": 19, "y": 51, "texto": "Troço da muralha antiga."}, {"tipo": "estatua", "x": 12, "y": 20, "texto": "Ao rei que fundou o reino."}, {"tipo": "fonte", "x": 11, "y": 54, "texto": "Chafariz do Toural."}, {"tipo": "padrao", "x": 25, "y": 42, "texto": "Padrão do Salado."}, {"tipo": "oliveira", "x": 19, "y": 41, "texto": "A oliveira do largo. Dizem que secou e voltou a dar folha."}, {"tipo": "sinal", "x": 8, "y": 15, "texto": "Castelo de Guimarães. Guarda de honra da Ordem."}, {"tipo": "sinal", "x": 25, "y": 26, "texto": "Paço dos Duques. Museu."}, {"tipo": "sinal", "x": 17, "y": 61, "texto": "Guimarães: o berço da nação"}, {"tipo": "sinal", "x": 2, "y": 52, "texto": "Rota 2: Braga"}, {"tipo": "sinal", "x": 19, "y": 57, "texto": "Tanques de Couros. Aqui curtiam-se as peles."}, {"tipo": "cancela", "x": 30, "y": 53, "texto": "Caminho da Penha: fechado por agora."}, {"tipo": "cancela", "x": 30, "y": 54, "texto": "Caminho da Penha: fechado por agora."}], "saidas": [{"lado": "Sul", "x0": 15, "y0": 63, "x1": 16, "y1": 63, "dx": 0, "dy": 1, "texto": "Rota 1, para Entre-os-Rios"}, {"lado": "Oeste", "x0": 0, "y0": 53, "x1": 0, "y1": 54, "dx": -1, "dy": 0, "texto": "Rota 2, para Braga"}, {"lado": "Leste", "x0": 31, "y0": 53, "x1": 31, "y1": 54, "dx": 1, "dy": 0, "texto": "Caminho da Penha (fechado na primeira visita)"}]}}, INICIAL = "guim";
+const $ = id => document.getElementById(id);
+const LOCALIDADES = [["entre", "Entre-os-Rios"], ["guim", "Guimarães"], ["braga", "Braga"], ["vreal", "Vila Real"], ["brag", "Bragança"], ["miranda", "Miranda do Douro"], ["regua", "Peso da Régua"], ["porto", "Porto"], ["aveiro", "Aveiro"], ["viseu", "Viseu"], ["guarda", "Guarda"], ["coimbra", "Coimbra"], ["leiria", "Leiria"], ["santar", "Santarém"], ["lisboa", "Lisboa"], ["setubal", "Setúbal"], ["evora", "Évora"], ["beja", "Beja"], ["faro", "Faro"], ["lagos", "Lagos"], ["sagres", "Sagres"], ["viana", "Viana do Castelo"], ["cbranco", "Castelo Branco"], ["portal", "Portalegre"]];
+function montar(VILA){
+const AC = new AbortController(), SIG = {signal: AC.signal}, fins = []; let vivo = true;
+const W = VILA.W, H = VILA.H;
+
+/* ---------- grelha ---------- */
+const G = [];
+for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) G.push({x, y, tipo: "erva", bloq: false, obj: null, predio: 0, porta: 0, arv: false, saida: null});
+const cel = (x, y) => x >= 0 && y >= 0 && x < W && y < H ? G[y * W + x] : null;
+VILA.mosaicos.forEach(([t, x0, y0, x1, y1]) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) cel(x, y).tipo = t; });
+VILA.predios.forEach(p => {
+  for (let y = p.y; y < p.y + p.h; y++) for (let x = p.x; x < p.x + p.w; x++){ const c = cel(x, y); c.predio = p.n; c.bloq = true; }
+  p.foco = [p.x + (p.px != null ? p.px : Math.floor(p.w / 2)), p.y + p.h]; cel(p.foco[0], p.foco[1]).porta = p.n;
+  p.area = [p.x, p.y, p.x + p.w - 1, p.y + p.h - 1];
+});
+VILA.objetos.forEach(o => { if (Number.isInteger(o.x)){ const c = cel(o.x, o.y); c.obj = o; c.bloq = true; } });
+VILA.saidas.forEach(s => { for (let y = s.y0; y <= s.y1; y++) for (let x = s.x0; x <= s.x1; x++) cel(x, y).saida = s; });
+const acaso = (x, y, s) => { let v = (x * 73856093) ^ (y * 19349663) ^ ((s || 0) * 83492791); v = (v ^ (v >>> 13)) * 1274126177; return ((v ^ (v >>> 16)) >>> 0) / 4294967296; };
+VILA.arvores.forEach(([x0, y0, x1, y1, d]) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++){ const c = cel(x, y); if (c.tipo === "erva" && !c.bloq && !c.porta && acaso(x, y, 7) < d){ c.arv = true; c.bloq = true; } } });
+(VILA.arv2 || []).forEach(([x0, y0, x1, y1]) => { for (let by = y0; by < y1; by += 2) for (let bx = x0; bx < x1; bx += 2){ const cs = [cel(bx, by), cel(bx + 1, by), cel(bx, by + 1), cel(bx + 1, by + 1)];
+  if (cs.every(c => c && c.tipo === "erva" && !c.bloq && !c.porta)){ cs.forEach(c => { c.arv = true; c.bloq = true; }); cs[0].arvG = true; } } });
+G.forEach(c => { if (c.tipo === "agua" || c.tipo === "vinha") c.bloq = true; });
+const ITENS = VILA.predios.concat(VILA.sitios).sort((a, b) => a.n - b.n), porN = Object.fromEntries(ITENS.map(i => [i.n, i]));
+
+/* ---------- painel ---------- */
+let selecionado = ITENS[0].n;
+$("sel-vila").innerHTML = LOCALIDADES.map(([id, nome], i) => `<option value="${id}"${VILAS[id] ? "" : " disabled"}>${i + 1}. ${nome}${VILAS[id] ? "" : " (por desenhar)"}</option>`).join("");
+$("sel-vila").value = VILA.id;
+$("sel-vila").addEventListener("change", e => { const id = e.target.value; if (VILAS[id] && id !== VILA.id) setTimeout(() => abrir(id), 0); });
+$("v-ideia").textContent = VILA.ideia; $("v-real").textContent = VILA.real; $("t-nome").textContent = VILA.nome; $("v-nota").textContent = VILA.nota || "";
+$("lista").innerHTML = ITENS.map(i => `<li><button type="button" data-n="${i.n}"><span class="num">${i.n}</span><span>${i.nome}</span></button></li>`).join("");
+$("saidas").innerHTML = VILA.saidas.map(s => `<li><span class="lado">${s.lado.toUpperCase()}</span><span>${s.texto}</span></li>`).join("");
+function mostrar(n){
+  selecionado = n; const i = porN[n];
+  $("d-num").textContent = n; $("d-nome").textContent = i.nome; $("d-tipo").textContent = i.desc;
+  $("d-hist").textContent = i.hist; $("d-real").textContent = i.real; $("d-jogo").textContent = i.jogo;
+  document.querySelectorAll("#lista button").forEach(b => b.setAttribute("aria-current", +b.dataset.n === n ? "true" : "false"));
+}
+let aoEscolher = () => {};
+function escolher(n){ mostrar(n); aoEscolher(n); }
+mostrar(selecionado);
+$("lista").addEventListener("click", ev => { const b = ev.target.closest("button[data-n]"); if (b) escolher(+b.dataset.n); });
+function vizinho(d){ const k = ITENS.findIndex(i => i.n === selecionado); escolher(ITENS[(k + d + ITENS.length) % ITENS.length].n); }
+$("btn-ant").addEventListener("click", () => vizinho(-1)); $("btn-seg").addEventListener("click", () => vizinho(1));
+
+/* ---------- cena 3D ---------- */
+function iniciar3D(){
+  const tela = $("mapa"), palco = $("palco"), caixaRot = $("rotulos"), placa = $("placa");
+  const render = new THREE.WebGLRenderer({canvas: tela, antialias: false});
+  fins.push(() => { render.dispose(); if (render.forceContextLoss) render.forceContextLoss(); });
+  const cena = new THREE.Scene(), COR_FUNDO = 0x2f6f3a;
+  cena.background = new THREE.Color(COR_FUNDO);
+  const cam = new THREE.PerspectiveCamera(34, 1, .5, 400);
+  const hem = new THREE.HemisphereLight(0xffffff, 0x8aa0b0, .82); cena.add(hem);
+  const sol = new THREE.DirectionalLight(0xffffff, .42); sol.position.set(-40, 70, 30); cena.add(sol);
+
+  /* texturas em píxeis, desenhadas aqui: 16 píxeis por mosaico */
+  function semente(n){ let s = n; return () => (s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff; }
+  function lona(w, h){ const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")]; }
+  function textura(c, repetir){ const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; if (repetir) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+  function tex(base, pintar){ const [c, g] = lona(16, 16); g.fillStyle = base; g.fillRect(0, 0, 16, 16); pintar(g); return textura(c, true); }
+  const pontos = (g, cor, n, s, w, h) => { const r = semente(s); g.fillStyle = cor; for (let i = 0; i < n; i++) g.fillRect(Math.floor(r() * 16), Math.floor(r() * 16), w || 1, h || 1); };
+  const TEX = {
+    erva:    tex("#6cc050", g => { pontos(g, "#58a843", 9, 3, 2, 1); pontos(g, "#58a843", 6, 8, 1, 2); pontos(g, "#86d268", 7, 5); }),
+    alta:    tex("#3f9540", g => { pontos(g, "#2a6f30", 16, 7, 1, 3); pontos(g, "#62bd58", 12, 2, 1, 1); }),
+    flores:  tex("#6cc050", g => { pontos(g, "#58a843", 8, 3, 2, 1); pontos(g, "#f4f0e6", 5, 31, 2, 2); pontos(g, "#e8604a", 5, 32, 2, 2); pontos(g, "#f2c94c", 4, 33); }),
+    areia:   tex("#e6d79c", g => { pontos(g, "#cfc083", 10, 11); pontos(g, "#f3e8b8", 6, 12); }),
+    caminho: tex("#d9bd84", g => { pontos(g, "#c2a468", 10, 13); pontos(g, "#e8d2a0", 6, 14, 2, 1); }),
+    ponte:   tex("#a9a59c", g => { g.fillStyle = "#8d897f"; g.fillRect(0, 0, 16, 1); g.fillRect(0, 8, 16, 1); g.fillRect(5, 0, 1, 8); g.fillRect(12, 0, 1, 8); g.fillRect(2, 8, 1, 8); g.fillRect(9, 8, 1, 8); pontos(g, "#bdb9b0", 8, 41, 2, 1); }),
+    cais:    tex("#b98a55", g => { g.fillStyle = "#8c6238"; for (let y = 3; y < 16; y += 4) g.fillRect(0, y, 16, 1); g.fillRect(0, 0, 1, 16); g.fillRect(8, 0, 1, 16); }),
+    vinha:   tex("#8a6a48", g => { g.fillStyle = "#4f8f3a"; g.fillRect(0, 2, 16, 4); g.fillRect(0, 10, 16, 4); pontos(g, "#6fb04e", 10, 51); g.fillStyle = "#3a6f2c"; g.fillRect(0, 6, 16, 1); g.fillRect(0, 14, 16, 1); }),
+    agua:    tex("#3f93da", g => { pontos(g, "#7fbcf0", 5, 18, 3, 1); pontos(g, "#2f7fc4", 4, 19, 3, 1); }),
+    telha:   tex("#c9553c", g => { g.fillStyle = "#a8402c"; for (let y = 3; y < 16; y += 4) g.fillRect(0, y, 16, 1); for (let y = 0; y < 16; y += 4) for (let x = (y / 4 % 2) * 2; x < 16; x += 4) g.fillRect(x, y, 1, 3); pontos(g, "#de7557", 8, 61, 2, 1); })
+  };
+  const telhaCor = (base, esc, cla) => tex(base, g => { g.fillStyle = esc; for (let y = 3; y < 16; y += 4) g.fillRect(0, y, 16, 1); for (let y = 0; y < 16; y += 4) for (let x = (y / 4 % 2) * 2; x < 16; x += 4) g.fillRect(x, y, 1, 3); pontos(g, cla, 8, 61, 2, 1); });
+  TEX.telhaVerm = telhaCor("#d8433a", "#b02e2a", "#ee6a5c"); TEX.telhaAzul = telhaCor("#3d7be0", "#2a5cb4", "#6b9df0");
+  /* calçada portuguesa: um losango de basalto por cada 2×2 mosaicos, como na textura do jogo */
+  { const PALC = ["#eae5da", "#dcd5c7", "#bfbbb4", "#4a4b50", "#383940"];
+    for (let qy = 0; qy < 2; qy++) for (let qx = 0; qx < 2; qx++){
+      const [c, g] = lona(16, 16);
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++){
+        const cx = (qx * 16 + x) >> 1, cy = (qy * 16 + y) >> 1, d = Math.abs(cx - 7.5) + Math.abs(cy - 7.5), h = Math.floor(acaso(cx, cy, 32) * 60);
+        g.fillStyle = PALC[d === 7 || d === 8 ? (h % 5 ? 3 : 4) : d === 1 ? 3 : d <= 4 ? (h % 3 ? 2 : 1) : (h % 4 > 1 ? 0 : h % 4 ? 1 : 2)]; g.fillRect(x, y, 1, 1);
+      }
+      TEX["calcada" + qx + qy] = textura(c, true);
+    } }
+  const LADO = {erva: 0x8a6a48, alta: 0x8a6a48, flores: 0x8a6a48, areia: 0xc8b878, caminho: 0xa98858, ponte: 0x7f7b72, cais: 0x7a5530, vinha: 0x6e5438, agua: 0x2f6fb0, calcada: 0x9c9c94};
+  const chave = c => c.tipo === "calcada" ? "calcada" + (c.x & 1) + (c.y & 1) : c.tipo;
+
+  /* chão: um bloco por mosaico */
+  const caixa = new THREE.BoxGeometry(1, 1, 1); caixa.translate(0, -.5, 0);
+  const M4 = new THREE.Matrix4(), grupos = {};
+  G.forEach(c => { (grupos[chave(c)] = grupos[chave(c)] || []).push(c); });
+  const ALT = c => c.tipo === "agua" ? -.32 : c.tipo === "areia" ? -.1 : c.tipo === "ponte" || c.tipo === "cais" ? .06 : 0;
+  Object.keys(grupos).forEach(k => {
+    const lista = grupos[k], tipo = lista[0].tipo, lado = new THREE.MeshLambertMaterial({color: LADO[tipo]}), topo = new THREE.MeshLambertMaterial({map: TEX[k]});
+    const m = new THREE.InstancedMesh(caixa, [lado, lado, topo, lado, lado, lado], lista.length);
+    lista.forEach((c, i) => { M4.makeTranslation(c.x + .5, ALT(c), c.y + .5); m.setMatrixAt(i, M4); });
+    cena.add(m);
+  });
+  /* fora da planta: os rios continuam, as estradas saem, o resto é mata */
+  function plano(x0, z0, x1, z1, y, tx, cor){
+    const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0); g.rotateX(-Math.PI / 2);
+    let mat; if (tx){ const t = tx.clone(); t.needsUpdate = true; t.repeat.set(x1 - x0, z1 - z0); mat = new THREE.MeshLambertMaterial({map: t}); } else mat = new THREE.MeshLambertMaterial({color: cor});
+    const m = new THREE.Mesh(g, mat); m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); cena.add(m); return m;
+  }
+  const B = 14;
+  plano(-80, -80, W + 80, H + 80, -.36, null, 0x2f7d3a);
+  const borda = (x, y) => { const fx = x < 0 || x >= W, fy = y < 0 || y >= H; return fx && fy ? null : cel(Math.min(W - 1, Math.max(0, x)), Math.min(H - 1, Math.max(0, y))); };
+  const foraRio = (x, y) => { const b = borda(x, y); return !!b && (b.tipo === "agua" || b.tipo === "areia"); };
+  const foraRua = (x, y) => { const b = borda(x, y); return !!b && !!b.saida; };
+  { const rios = []; for (let y = -B; y < H + B; y++) for (let x = -B; x < W + B; x++){ if (x >= 0 && y >= 0 && x < W && y < H) continue; const b = borda(x, y); if (b && b.tipo === "agua") rios.push([x, y]); }
+    if (rios.length){ const m = new THREE.InstancedMesh(caixa, new THREE.MeshLambertMaterial({map: TEX.agua}), rios.length); rios.forEach(([x, y], k) => { M4.makeTranslation(x + .5, -.32, y + .5); m.setMatrixAt(k, M4); }); cena.add(m); } }
+  { const fora = [], rua = [], terra = [];
+    for (let y = -B; y < H + B; y++) for (let x = -B; x < W + B; x++){
+      if (x >= 0 && y >= 0 && x < W && y < H) continue;
+      if (foraRio(x, y)) continue;
+      (foraRua(x, y) ? (borda(x, y).tipo === "caminho" ? terra : rua) : fora).push([x, y]);
+    }
+    const mErva = new THREE.InstancedMesh(caixa, new THREE.MeshLambertMaterial({color: 0x3a8a40}), fora.length);
+    fora.forEach(([x, y], i) => { M4.makeTranslation(x + .5, 0, y + .5); mErva.setMatrixAt(i, M4); }); cena.add(mErva);
+    [0, 1, 2, 3].forEach(q => { const l = rua.filter(([x, y]) => (x & 1) === (q & 1) && (y & 1) === (q >> 1)); if (!l.length) return;
+      const m = new THREE.InstancedMesh(caixa, new THREE.MeshLambertMaterial({map: TEX["calcada" + (q & 1) + (q >> 1)]}), l.length);
+      l.forEach(([x, y], i) => { M4.makeTranslation(x + .5, 0, y + .5); m.setMatrixAt(i, M4); }); cena.add(m); });
+    if (terra.length){ const m = new THREE.InstancedMesh(caixa, new THREE.MeshLambertMaterial({map: TEX.caminho}), terra.length); terra.forEach(([x, y], k) => { M4.makeTranslation(x + .5, 0, y + .5); m.setMatrixAt(k, M4); }); cena.add(m); }
+    VILA._fora = fora;
+  }
+
+  /* árvores: pinheiros de dois andares, um por mosaico */
+  { const grande = !!VILA.arv2, todas = grande
+      ? G.filter(c => c.arvG).map(c => [c.x + .5, c.y + .5, 1.85]).concat(VILA._fora.filter(([x, y]) => !(x & 1) && !(y & 1)).map(([x, y]) => [x + .5, y + .5, 1.85]))
+      : G.filter(c => c.arv).map(c => [c.x, c.y, 1]).concat(VILA._fora.filter(([x, y]) => acaso(x, y, 3) < .8).map(([x, y]) => [x, y, 1]));
+    const tronco = new THREE.CylinderGeometry(.13, .17, .5, 6); tronco.translate(0, .25, 0);
+    const copa1 = new THREE.ConeGeometry(.66, 1.05, 7); copa1.translate(0, .95, 0);
+    const copa2 = new THREE.ConeGeometry(.48, .95, 7); copa2.translate(0, 1.6, 0);
+    const partes = [[tronco, 0x7a5530], [copa1, 0x2f7d3a], [copa2, 0x3b9447]].map(([g, cor]) => new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({color: cor, flatShading: true}), todas.length));
+    const Q = new THREE.Quaternion(), E = new THREE.Vector3(), P = new THREE.Vector3();
+    todas.forEach(([x, y, k], i) => { const ax = Math.floor(x), ay = Math.floor(y), s = (.9 + acaso(ax, ay, 5) * .3) * k; P.set(x + .5 + (acaso(ax, ay, 1) - .5) * .2, 0, y + .5 + (acaso(ax, ay, 2) - .5) * .2); E.set(s, (s + acaso(ax, ay, 9) * .25) * (k > 1 ? .82 : 1), s); M4.compose(P, Q, E); partes.forEach(m => m.setMatrixAt(i, M4)); });
+    partes.forEach(m => cena.add(m));
+  }
+  /* vinhas: duas filas de cepas por mosaico */
+  { const v = G.filter(c => c.tipo === "vinha"), g = new THREE.BoxGeometry(.92, .32, .22); g.translate(0, .16, 0);
+    const m = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({color: 0x4f8f3a, flatShading: true}), v.length * 2);
+    v.forEach((c, i) => { [.28, .78].forEach((dz, k) => { M4.makeTranslation(c.x + .5, 0, c.y + dz); m.setMatrixAt(i * 2 + k, M4); }); }); cena.add(m);
+  }
+
+  /* ---------- prédios ---------- */
+  const mat = (cor, extra) => new THREE.MeshLambertMaterial(Object.assign({color: cor, flatShading: true}, extra || {}));
+  const paredes = [];           // materiais de parede, para as janelas acenderem à noite
+  function texParede(larg, alt, o){
+    const cw = Math.round(larg * 16), ch = Math.round(alt * 16), [c, g] = lona(cw, ch), r = semente(cw * 7 + ch);
+    if (o.granito){
+      g.fillStyle = "#a8a49b"; g.fillRect(0, 0, cw, ch); g.fillStyle = "#8d897f";
+      for (let y = 0, k = 0; y < ch; y += 6, k++){ g.fillRect(0, y, cw, 1); for (let x = (k % 2) * 5; x < cw; x += 10) g.fillRect(x, y, 1, 6); }
+      g.fillStyle = "#bcb8af"; for (let i = 0; i < cw * ch / 40; i++) g.fillRect(Math.floor(r() * cw), Math.floor(r() * ch), 2, 1);
+    } else {
+      g.fillStyle = "#f4f0e6"; g.fillRect(0, 0, cw, ch);
+      g.fillStyle = "#e4decf"; for (let i = 0; i < cw * ch / 60; i++) g.fillRect(Math.floor(r() * cw), Math.floor(r() * ch), 2, 1);
+      g.fillStyle = "#9c988e"; g.fillRect(0, ch - 4, cw, 4); g.fillStyle = "#b6b2a8"; g.fillRect(0, 0, 2, ch); g.fillRect(cw - 2, 0, 2, ch);
+      if (o.barra){ g.fillStyle = o.barra; g.fillRect(2, ch - 8, cw - 4, 4); }
+    }
+    g.fillStyle = "rgba(0,0,0,.2)"; g.fillRect(0, 0, cw, 2);
+    (o.janelas || []).forEach(jx => { const x = Math.round(jx * 16) - 5, y = ch - 24;
+      g.fillStyle = "#7d796f"; g.fillRect(x - 1, y - 1, 12, 13); g.fillStyle = "#7fb6d8"; g.fillRect(x, y, 10, 11); g.fillStyle = "#b9dcf0"; g.fillRect(x + 1, y + 1, 3, 3);
+      g.fillStyle = "#f4f0e6"; g.fillRect(x + 4, y, 2, 11); g.fillRect(x, y + 5, 10, 1); });
+    if (o.portaX != null){ const x = Math.round(o.portaX * 16) - 6, y = ch - 19;
+      g.fillStyle = "#7d796f"; g.fillRect(x - 1, y - 1, 14, 20); g.fillStyle = o.porta; g.fillRect(x, y, 12, 19);
+      g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(x + 5, y, 1, 19); g.fillRect(x, y + 9, 12, 1); g.fillStyle = "#f2c94c"; g.fillRect(x + 8, y + 10, 2, 2);
+      if (o.arco){ g.fillStyle = "#7d796f"; g.fillRect(x - 1, y - 3, 14, 2); g.fillRect(x + 1, y - 5, 10, 2); } }
+    if (o.emblema){ const x = Math.round(o.portaX * 16), y = ch - 28;        // folha verde num disco: a marca do laboratório
+      g.fillStyle = "#f4f0e6"; g.fillRect(x - 5, y - 4, 10, 7); g.fillStyle = "#2f8f3f"; g.fillRect(x - 3, y - 2, 6, 3); g.fillRect(x - 1, y - 3, 3, 5); g.fillStyle = "#1f5a2a"; g.fillRect(x, y - 2, 1, 4); }
+    if (o.bola){ const x = Math.round(o.portaX * 16), y = ch - 27;        // bola vermelha e branca: a marca do Centro
+      g.fillStyle = "#20202a"; g.fillRect(x - 4, y - 4, 8, 8); g.fillStyle = "#d8433a"; g.fillRect(x - 3, y - 3, 6, 3); g.fillStyle = "#f4f0e6"; g.fillRect(x - 3, y + 1, 6, 2); g.fillRect(x - 1, y - 1, 2, 2); }
+    if (o.tabuleta){ const x = Math.round(o.portaX * 16), y = ch - 28; g.fillStyle = "#2a5cb4"; g.fillRect(x - 8, y - 3, 16, 6); g.fillStyle = "#f4f0e6"; g.fillRect(x - 6, y - 1, 12, 2); }
+    if (o.escudo){ const x = Math.round(o.portaX * 16), y = ch - 26; g.fillStyle = "#f4f0e6"; g.fillRect(x - 3, y - 3, 6, 6); g.fillStyle = "#3d6fd0"; [[0, -2], [-2, 0], [0, 0], [2, 0], [0, 2]].forEach(([dx, dy]) => g.fillRect(x + dx - 1, y + dy, 1, 1)); }
+    return textura(c, false);
+  }
+  function telhado(grupo, x0, x1, z0, z1, y0, rh, mEmpena, tx){
+    const zc = (z0 + z1) / 2, d = Math.hypot((z1 - z0) / 2, rh);
+    const agua = new THREE.BufferGeometry();
+    agua.setAttribute("position", new THREE.Float32BufferAttribute([x0, y0, z1, x1, y0, z1, x1, y0 + rh, zc, x0, y0 + rh, zc, x1, y0, z0, x0, y0, z0, x0, y0 + rh, zc, x1, y0 + rh, zc], 3));
+    agua.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, x1 - x0, 0, x1 - x0, d, 0, d, 0, 0, x1 - x0, 0, x1 - x0, d, 0, d], 2));
+    agua.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]); agua.computeVertexNormals();
+    grupo.add(new THREE.Mesh(agua, new THREE.MeshLambertMaterial({map: tx || TEX.telha, side: THREE.DoubleSide})));
+    const emp = new THREE.BufferGeometry(), i = .22;
+    emp.setAttribute("position", new THREE.Float32BufferAttribute([x1 - i, y0, z1, x1 - i, y0, z0, x1 - i, y0 + rh, zc, x0 + i, y0, z0, x0 + i, y0, z1, x0 + i, y0 + rh, zc], 3));
+    emp.computeVertexNormals(); grupo.add(new THREE.Mesh(emp, mEmpena));
+  }
+  const alvos = [];             // malhas clicáveis, com o número do prédio
+  function castelo(p){
+    const g = new THREE.Group(), x0 = p.x + .35, x1 = p.x + p.w - .35, z0 = p.y + .6, z1 = p.y + p.h - .25, hM = 2, cor = 0xa8a49b, esc = 0x8d897f;
+    const cx = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c)); m.position.set(x, y, z); g.add(m); return m; };
+    cx(x1 - x0 - 1, .05, z1 - z0 - 1, 0xc2a468, (x0 + x1) / 2, .03, (z0 + z1) / 2);                               // patio de terra
+    [[(x0 + x1) / 2, z0, x1 - x0, .6], [(x0 + x1) / 2, z1, x1 - x0, .6], [x0, (z0 + z1) / 2, .6, z1 - z0], [x1, (z0 + z1) / 2, .6, z1 - z0]].forEach(([x, z, w, d]) => {
+      cx(w, hM, d, cor, x, hM / 2, z);
+      const n = Math.floor(Math.max(w, d)); for (let k = 0; k < n; k++){ const t = (k + .5) / n - .5; cx(w > d ? .45 : .62, .3, w > d ? .62 : .45, esc, x + (w > d ? t * w : 0), hM + .15, z + (w > d ? 0 : t * d)); } });
+    const dX = p.x + (p.px != null ? p.px : p.w / 2) + .5;
+    const torre = (x, z, l, h) => { cx(l, h, l, cor, x, h / 2, z); cx(l + .2, .14, l + .2, esc, x, h - .25, z); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => cx(.42, .34, .42, esc, x + a * (l / 2 - .21), h + .17, z + b * (l / 2 - .21))); };
+    [[x0, z0], [x1, z0], [x0, z1], [x1, z1], [x0, (z0 + z1) / 2], [x1, (z0 + z1) / 2], [dX - 1.6, z1], [dX + 1.6, z1]].forEach(([x, z]) => torre(x, z, 1.6, 3.1));   // oito torres
+    torre((x0 + x1) / 2, z0 + (z1 - z0) * .42, 3, 5.4);                                                              // torre de menagem
+    cx(1.25, 1.55, .2, 0x3a2a1a, dX, .78, z1 + .28); cx(1.5, .2, .24, esc, dX, 1.65, z1 + .28);                     // porta
+    cx(.07, 1.5, .07, 0x6e6a60, (x0 + x1) / 2, 6.3, z0 + (z1 - z0) * .42); cx(.8, .5, .04, 0xf4f0e6, (x0 + x1) / 2 + .44, 6.75, z0 + (z1 - z0) * .42);
+    cx(.1, .34, .05, 0xc84030, (x0 + x1) / 2 + .44, 6.75, z0 + (z1 - z0) * .42 + .01); cx(.34, .1, .05, 0xc84030, (x0 + x1) / 2 + .44, 6.75, z0 + (z1 - z0) * .42 + .01);   // bandeira da Ordem
+    g.traverse(o => { if (o.isMesh){ o.userData.n = p.n; alvos.push(o); } });
+    cena.add(g); p.topo = 7.4;
+  }
+  function erguer(p){
+    if (p.tipo === "castelo") return castelo(p);
+    const g = new THREE.Group(), lab = p.tipo === "lab", igr = p.tipo === "igreja", cap = p.tipo === "capela" || igr, paco = p.tipo === "paco", pc = p.tipo === "centro", loja = p.tipo === "loja";
+    const gran = lab || !!p.granito, fundo = p.fundo || p.h;
+    const alt = lab ? 2.3 : igr ? 3.1 : cap ? 2.4 : paco ? 2.9 : pc || loja ? 2.05 : 1.7, lw = p.w - .3, lz = fundo - .55, cx = p.x + p.w / 2, cz = p.y + p.h - fundo / 2 + .12;
+    const dX = p.px != null ? p.px + .35 : lw / 2, longe = l => l.filter(jx => Math.abs(jx - dX) > 1);
+    const jan = lab ? [.8, 1.9, lw - 1.9, lw - .8] : cap ? [] : paco ? longe([.9, 2.5, lw - 2.5, lw - .9]) : p.w >= 5 ? longe([.9, lw / 2, lw - .9]) : [lw - .9];
+    const frente = new THREE.MeshLambertMaterial({map: texParede(lw, alt, {granito: gran, barra: p.barra, porta: p.porta, portaX: dX, janelas: jan, arco: cap || paco, emblema: lab, bola: pc, tabuleta: loja, escudo: !!p.escudo})});
+    const ladoT = new THREE.MeshLambertMaterial({map: texParede(lz, alt, {granito: gran, barra: p.barra, janelas: lab || cap || paco ? [lz / 2] : []})});
+    const tras = new THREE.MeshLambertMaterial({map: texParede(lw, alt, {granito: gran, barra: p.barra})}), liso = mat(gran ? 0xa8a49b : 0xf4f0e6);
+    paredes.push(frente, ladoT, tras);
+    const corpo = new THREE.Mesh(new THREE.BoxGeometry(lw, alt, lz), [ladoT, ladoT, liso, liso, frente, tras]); corpo.position.set(cx, alt / 2, cz); g.add(corpo);
+    telhado(g, cx - lw / 2 - .22, cx + lw / 2 + .22, cz - lz / 2 - .25, cz + lz / 2 + .3, alt - .05, cap ? lz * .28 : paco ? lz * .3 : lz * .42, liso, pc ? TEX.telhaVerm : loja ? TEX.telhaAzul : null);
+    const caixaG = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c)); m.position.set(x, y, z); g.add(m); return m; };
+    let extra = 1.2;
+    if (lab) caixaG(.55, 1.1, .55, 0x8d897f, cx + lw / 2 - .9, alt + .75, cz - .4);
+    if (paco){ extra = 3; [.12, .32, .5, .68, .88].forEach(t => { const x = cx - lw / 2 + lw * t; caixaG(.42, 2.6, .42, 0xb5533c, x, alt + 1.5, cz - lz * .12); caixaG(.56, .16, .56, 0x8a3a2a, x, alt + 2.85, cz - lz * .12); }); }
+    if (igr){ extra = 3.6; const tx0 = cx - lw / 2 + .8, tz = cz + lz / 2 - .8; caixaG(1.5, alt + 2.2, 1.5, 0xa8a49b, tx0, (alt + 2.2) / 2, tz); caixaG(.5, .6, 1.54, 0x2a2a30, tx0, alt + 1.5, tz);
+      const pi = new THREE.Mesh(new THREE.ConeGeometry(1.15, 1.1, 4), mat(0x8d897f)); pi.rotation.y = Math.PI / 4; pi.position.set(tx0, alt + 2.75, tz); g.add(pi); }
+    else if (cap){
+      extra = 2; caixaG(1.3, 1.25, .3, gran ? 0xa8a49b : 0xf4f0e6, cx, alt + .6, cz + lz / 2 - .1); caixaG(.42, .55, .34, 0x2a2a30, cx, alt + .7, cz + lz / 2 - .1); caixaG(.22, .26, .36, 0xd9a633, cx, alt + .68, cz + lz / 2 - .1);
+      caixaG(.1, .55, .1, 0x6e6a60, cx, alt + 1.5, cz + lz / 2 - .1); caixaG(.36, .1, .1, 0x6e6a60, cx, alt + 1.58, cz + lz / 2 - .1);
+    }
+    g.traverse(o => { if (o.isMesh){ o.userData.n = p.n; alvos.push(o); } });
+    cena.add(g); p.topo = alt + extra;
+  }
+  VILA.predios.forEach(erguer);
+
+  /* ---------- objetos ---------- */
+  const nevoas = [];
+  const caixaEm = (w, h, d, cor, x, y, z, extra) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(cor, extra)); m.position.set(x, y, z); cena.add(m); return m; };
+  VILA.objetos.forEach(o => {
+    const x = o.x + .5, z = o.y + .5;
+    if (o.tipo === "sinal"){ caixaEm(.1, .5, .1, 0x7a5530, x, .25, z); caixaEm(.78, .46, .1, 0xc9a06a, x, .62, z); caixaEm(.6, .06, .11, 0x7a5530, x, .68, z + .01); caixaEm(.6, .06, .11, 0x7a5530, x, .55, z + .01); }
+    else if (o.tipo === "muro"){ caixaEm(1, 1.5, .6, 0xa8a49b, x, .75, z); [-.3, .3].forEach(dx => caixaEm(.3, .28, .6, 0x8d897f, x + dx, 1.64, z)); if (/^AQUI/.test(o.texto || "")) caixaEm(1, .5, .05, 0xe9e4d8, x, .95, z + .31); }
+    else if (o.tipo === "estatua"){ caixaEm(.74, .6, .74, 0x8d897f, x, .3, z); caixaEm(.36, .8, .28, 0x6e7a70, x, 1, z); caixaEm(.24, .24, .24, 0x6e7a70, x, 1.52, z); caixaEm(.06, .95, .06, 0xbfc7c9, x + .27, 1, z + .06); caixaEm(.3, .42, .06, 0x9aa5a0, x - .22, .95, z + .15); }
+    else if (o.tipo === "padrao"){ [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => caixaEm(.12, 1.25, .12, 0xa8a49b, x + a * .36, .62, z + b * .36)); const t = new THREE.Mesh(new THREE.ConeGeometry(.78, .7, 4), mat(0x8d897f)); t.rotation.y = Math.PI / 4; t.position.set(x, 1.6, z); cena.add(t); caixaEm(.08, .7, .08, 0x8d897f, x, .35, z); caixaEm(.34, .08, .08, 0x8d897f, x, .55, z); }
+    else if (o.tipo === "oliveira"){ const tr = new THREE.Mesh(new THREE.CylinderGeometry(.12, .2, .7, 6), mat(0x6e5a44)); tr.position.set(x, .35, z); cena.add(tr); const co = new THREE.Mesh(new THREE.IcosahedronGeometry(.6, 0), mat(0x7d9a5a)); co.position.set(x, 1.1, z); cena.add(co); caixaEm(.9, .14, .9, 0xa8a49b, x, .07, z); }
+    else if (o.tipo === "cancela"){ [-.42, .42].forEach(dx => caixaEm(.1, .7, .1, 0x7a5530, x + dx, .35, z)); caixaEm(1, .14, .08, 0xc84030, x, .6, z); caixaEm(.3, .15, .09, 0xf4f0e6, x, .6, z); }
+    else if (o.tipo === "correio"){ caixaEm(.1, .55, .1, 0x8d897f, x, .28, z); caixaEm(.42, .32, .34, 0xc84030, x, .68, z); }
+    else if (o.tipo === "fonte"){ const b = new THREE.Mesh(new THREE.CylinderGeometry(.46, .5, .36, 8), mat(0xa8a49b)); b.position.set(x, .18, z); cena.add(b);
+      const a = new THREE.Mesh(new THREE.CylinderGeometry(.36, .36, .05, 8), mat(0x5fa8e6)); a.position.set(x, .36, z); cena.add(a); caixaEm(.14, .62, .14, 0x8d897f, x, .5, z); }
+    else if (o.tipo === "nevoeiro"){ [[0, .5, 0, 1.2], [.2, 1.1, -.2, 1], [-.2, .8, .25, .9]].forEach(([dx, y, dz, s], k) => { const m = new THREE.Mesh(new THREE.BoxGeometry(s, .5, s), new THREE.MeshBasicMaterial({color: 0xf2f4f6, transparent: true, opacity: .5, depthWrite: false})); m.position.set(x + dx, y, z + dz); m.userData.nevoa = k + o.x + o.y; cena.add(m); nevoas.push(m); }); }
+    else if (o.tipo === "rabelo" || o.tipo === "bote"){
+      const gr = new THREE.Group(), L = o.tipo === "rabelo" ? 3.2 : 1.5, y0 = -.22;
+      const casco = new THREE.Mesh(new THREE.BoxGeometry(L, .34, .82), mat(0x4a3424)); casco.position.set(0, y0 + .1, 0); gr.add(casco);
+      [-1, 1].forEach(s => { const p = new THREE.Mesh(new THREE.BoxGeometry(.5, .3, .6), mat(0x4a3424)); p.position.set(s * (L / 2 + .12), y0 + .28, 0); gr.add(p); });
+      if (o.tipo === "rabelo"){ const ma = new THREE.Mesh(new THREE.BoxGeometry(.09, 2.1, .09), mat(0x7a5530)); ma.position.set(-.2, y0 + 1.25, 0); gr.add(ma);
+        const ve = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.15, .05), mat(0xf1ead9)); ve.position.set(-.2, y0 + 1.55, .06); gr.add(ve);
+        [-.9, -.3, .5].forEach(dx => { const pi = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .42, 8), mat(0x8c6238)); pi.rotation.z = Math.PI / 2; pi.position.set(dx + .4, y0 + .46, 0); gr.add(pi); }); }
+      gr.position.set(o.x, 0, o.y); cena.add(gr);
+    }
+  });
+  /* guardas das pontes */
+  G.filter(c => c.tipo === "ponte").forEach(c => { [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dx, dy]) => { const v = cel(c.x + dx, c.y + dy); if (v && v.tipo === "agua") caixaEm(dx ? .14 : 1, .36, dy ? .14 : 1, 0x8d897f, c.x + .5 + dx * .43, .24, c.y + .5 + dy * .43); }); });
+
+  /* ---------- personagem e companheiro (desenhos próprios) ---------- */
+  const PAL = {K: "#20202a", H: "#2f8f5f", W: "#f0f0f0", S: "#f0c090", J: "#3d6fd0", B: "#c84030", P: "#404860", F: "#802020", E: "#20202a", R: "#5a3a20"};
+  const FR = {
+    f: ["................", ".....KKKKKK.....", "....KHHHHHHK....", "...KHHHHHHHHK...", "...KHHWWWWHHK...", "...KKKKKKKKKK...", "...KSSSSSSSSK...", "...KSESSSSESK...", "...KSSSSSSSSK...", "....KSSSSSSK....", "...KKJJJJJJKK...", "..KJKJJJJJJKJK..", "..KSKJJJJJJKSK..", "..KKKJJJJJJKKK..", "....KPPPPPPK...."],
+    c: ["................", ".....KKKKKK.....", "....KHHHHHHK....", "...KHHHHHHHHK...", "...KHHHHHHHHK...", "...KKHHHHHHKK...", "...KRRRRRRRRK...", "...KRRRRRRRRK...", "...KSRRRRRRSK...", "....KSSSSSSK....", "...KKJBBBBJKK...", "..KJKBBBBBBKJK..", "..KSKBBBBBBKSK..", "..KKKJBBBBJKKK..", "....KPPPPPPK...."],
+    e: ["................", ".....KKKKKK.....", "....KHHHHHHK....", "...KHHHHHHHHK...", "..KWWHHHHHHHK...", "..KKKKHHHHHKK...", "....KSSSSRRK....", "....KESSSRRK....", "....KSSSSSRK....", ".....KSSSSK.....", ".....KJJJJKK....", "....KJJJJJBBK...", "....KSJJJJBBK...", "....KKJJJJBBK...", ".....KPPPPK....."]
+  };
+  const PERNAS = {
+    f: [["....KPPKKPPK....", "....KPPKKPPK....", "....KFFKKFFK....", "....KKK..KKK....", "................"], ["....KPPKKPPK....", "....KPPKKFFK....", "....KFFK.KK.....", "....KKK.........", "................"]],
+    e: [[".....KPPPPK.....", ".....KPPPPK.....", "....KFFFFFK.....", "....KKKKKKK.....", "................"], [".....KPPKPPK....", "....KPPK.KPPK...", "...KFFK...KFFK..", "...KKK....KKK...", "................"]]
+  };
+  const [folha, gf] = lona(128, 20);
+  function quadro(n, corpo, pernas, espelho){ corpo.concat(pernas).forEach((linha, y) => { for (let x = 0; x < 16; x++){ const ch = linha[espelho ? 15 - x : x]; if (ch !== "."){ gf.fillStyle = PAL[ch]; gf.fillRect(n * 16 + x, y, 1, 1); } } }); }
+  quadro(0, FR.f, PERNAS.f[0]); quadro(1, FR.f, PERNAS.f[1]); quadro(2, FR.c, PERNAS.f[0]); quadro(3, FR.c, PERNAS.f[1]);
+  quadro(4, FR.e, PERNAS.e[0]); quadro(5, FR.e, PERNAS.e[1]); quadro(6, FR.e, PERNAS.e[0], true); quadro(7, FR.e, PERNAS.e[1], true);
+  const texJ = textura(folha, false); texJ.repeat.set(1 / 8, 1);
+  const boneco = new THREE.Sprite(new THREE.SpriteMaterial({map: texJ, alphaTest: .5})); boneco.scale.set(1, 1.25, 1); boneco.center.set(.5, 0); cena.add(boneco);
+  const QUADRO = {s: 0, n: 2, o: 4, e: 6};
+  const PALS = {D: "#1f5a2a", G: "#5cbb4c", L: "#cdeea4", V: "#2f8f3f", K: "#20202a", W: "#ffffff", P: "#e08a8a"};
+  const SEG = {
+    f: ["................", "......DD........", ".....DVVD.......", "..DD..DD..DD....", ".DGGDDDDDDGGD...", ".DGGGGGGGGGGD...", ".DGKWGGGGWKGD...", ".DGKKGGGGKKGD...", ".DGGGGPPGGGGD...", "..DGGLLLLGGD....", "..DGLLLLLLGD....", ".DGGLLLLLLGGD...", ".DGDGGGGGGDGD...", "..DD.DDDD.DD...."],
+    c: ["................", "......DD........", ".....DVVD.......", "..DD..DD..DD....", ".DGGDDDDDDGGD...", ".DGGGGGGGGGGD...", ".DGGGGGGGGGGD...", ".DGGGGGGGGGGD...", ".DGGGGGGGGGGD...", "..DGGGGGGGGD....", "..DGGGGDGGGD....", ".DGGGGDGDGGGD...", ".DGDGGGDGGDGD...", "..DD.DDDD.DD...."],
+    e: ["................", "....DD..........", "...DVVD.........", "..DDDDDDD.......", ".DGGGGGGGD......", ".DKWGGGGGDD.DD..", ".DKKGGGGGGGDGGD.", ".DGGGGGGGGGGDD..", "..DLLGGGGGGGD...", "..DLLLGGGGGGD...", "..DGGDDDDGGD....", "..DGD....DGD....", "..DD.....DD....."]
+  };
+  const [folhaS, gs] = lona(128, 16);
+  function quadroS(n, linhas, espelho, salto){ linhas.forEach((linha, y) => { const yy = y + 16 - linhas.length - (salto && y < linhas.length - 2 ? 1 : 0);
+    for (let x = 0; x < 16; x++){ const ch = linha[espelho ? 15 - x : x]; if (ch !== "."){ gs.fillStyle = PALS[ch]; gs.fillRect(n * 16 + x, yy, 1, 1); } } }); }
+  quadroS(0, SEG.f); quadroS(1, SEG.f, false, true); quadroS(2, SEG.c); quadroS(3, SEG.c, false, true);
+  quadroS(4, SEG.e); quadroS(5, SEG.e, false, true); quadroS(6, SEG.e, true); quadroS(7, SEG.e, true, true);
+  const texS = textura(folhaS, false); texS.repeat.set(1 / 8, 1);
+  const bicho = new THREE.Sprite(new THREE.SpriteMaterial({map: texS, alphaTest: .5})); bicho.scale.set(.9, .9, 1); bicho.center.set(.5, 0); bicho.visible = false; cena.add(bicho);
+  const seg = {c: null, x: 0, y: 0, z: 0, dir: "s", mov: null, on: true};
+  const [telaT, gt] = lona(16, 8); gt.fillStyle = "#2a6f30"; [[1, 3, 2, 5], [5, 1, 2, 7], [9, 3, 2, 5], [13, 2, 2, 6]].forEach(r => gt.fillRect(...r)); gt.fillStyle = "#62bd58"; [[2, 2, 1, 3], [6, 0, 1, 4], [10, 2, 1, 3], [14, 1, 1, 3]].forEach(r => gt.fillRect(...r));
+  const tufo = new THREE.Sprite(new THREE.SpriteMaterial({map: textura(telaT, false), alphaTest: .5})); tufo.scale.set(.95, .48, 1); tufo.center.set(.5, 0); tufo.visible = false; cena.add(tufo);
+  let tufoAte = 0;
+  /* marca do sítio escolhido, na vista de cima */
+  const marca = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([0, 1, 2, 3].map(() => new THREE.Vector3())), new THREE.LineBasicMaterial({color: 0xf2b33d})); cena.add(marca);
+  function marcar(n){ const a = porN[n].area, y = .14, p = marca.geometry.attributes.position; [[a[0], a[1]], [a[2] + 1, a[1]], [a[2] + 1, a[3] + 1], [a[0], a[3] + 1]].forEach(([x, z], i) => p.setXYZ(i, x, y, z)); p.needsUpdate = true; marca.geometry.computeBoundingSphere(); }
+
+  const altura = c => Math.max(ALT(c), -.1);
+  const pos = c => ({x: c.x + .5, y: altura(c), z: c.y + .5});
+  const jog = {c: cel(VILA.inicio[0], VILA.inicio[1]), dir: "s", passo: 0, mov: null, x: 0, y: 0, z: 0, perto: 0};
+  function pousar(c){ const p = pos(c); jog.c = c; jog.x = p.x; jog.y = p.y; jog.z = p.z; jog.mov = null; boneco.position.set(p.x, p.y, p.z); seg.c = null; seg.mov = null; bicho.visible = false; }
+  pousar(jog.c);
+  let placaT = 0;
+  function mostrarPlaca(txt){ placa.textContent = txt; placa.classList.add("ver"); clearTimeout(placaT); placaT = setTimeout(() => placa.classList.remove("ver"), 2600); }
+  const DIRS = {n: [0, -1], s: [0, 1], o: [-1, 0], e: [1, 0]}, teclas = new Set(); let correr = false, passos = 0;
+  function tentar(dir){
+    jog.dir = dir; const d = DIRS[dir], de = jog.c, alvo = cel(de.x + d[0], de.y + d[1]);
+    if (!alvo){ if (de.saida && de.saida.dx === d[0] && de.saida.dy === d[1]) mostrarPlaca("Saída: " + de.saida.texto); return; }
+    if (alvo.bloq){ if (alvo.obj && alvo.obj.texto) mostrarPlaca(alvo.obj.texto); return; }
+    const agora = performance.now(), dur = correr || teclas.has("shift") ? 125 : 240, p = pos(alvo);
+    jog.mov = {de: {x: jog.x, y: jog.y, z: jog.z}, para: p, t0: agora, dur};
+    jog.c = alvo; jog.passo ^= 1; passos++;
+    if (seg.on){
+      const pd = pos(de);
+      if (!seg.c){ seg.x = pd.x; seg.y = pd.y; seg.z = pd.z; seg.dir = dir; }
+      else { const dx = de.x - seg.c.x, dy = de.y - seg.c.y; seg.dir = dx > 0 ? "e" : dx < 0 ? "o" : dy > 0 ? "s" : dy < 0 ? "n" : dir; seg.mov = {de: {x: seg.x, y: seg.y, z: seg.z}, para: pd, t0: agora, dur}; }
+      seg.c = de; bicho.visible = true;
+    }
+  }
+  function chegou(){
+    const c = jog.c;
+    if (c.tipo === "alta"){ tufo.position.set(jog.x, jog.y, jog.z + .05); tufo.visible = true; tufoAte = performance.now() + 300; }
+    if (c.porta && c.porta !== jog.perto){ mostrarPlaca(porN[c.porta].nome); mostrar(c.porta); }
+    jog.perto = c.porta; atualizarE2();
+  }
+
+  /* ---------- ecrã de baixo ---------- */
+  const e2 = $("ecra2"), mm = $("e2-mapa"); mm.width = W; mm.height = H;
+  { const k = Math.min(88 / W, 68 / H); mm.style.width = `calc(${(W * k).toFixed(1)}*var(--u))`; mm.style.height = `calc(${(H * k).toFixed(1)}*var(--u))`; }
+  const gm = mm.getContext("2d"), [fundoMM, gfm] = lona(W, H);
+  { const COR = {erva: "#6cc050", alta: "#3f9540", flores: "#8fd070", areia: "#e6d79c", caminho: "#d9bd84", calcada: "#e9e4d8", ponte: "#a9a59c", cais: "#b98a55", vinha: "#6b8f3a", agua: "#3f93da"};
+    G.forEach(c => { gfm.fillStyle = c.predio ? "#c9553c" : c.arv ? "#2f7d3a" : c.obj && c.obj.tipo === "nevoeiro" ? "#f2f4f6" : c.obj && c.obj.tipo === "muro" ? "#8d897f" : COR[c.tipo]; gfm.fillRect(c.x, c.y, 1, 1); }); }
+  function desenharMM(agora){
+    gm.drawImage(fundoMM, 0, 0);
+    const a = porN[selecionado].area; gm.fillStyle = "rgba(242,179,61,.55)"; gm.fillRect(a[0], a[1], a[2] - a[0] + 1, a[3] - a[1] + 1);
+    if (Math.floor(agora / 320) % 2 || semMov){ gm.fillStyle = "#ffffff"; gm.fillRect(jog.c.x - 1, jog.c.y - 1, 3, 3); gm.fillStyle = "#e0203a"; gm.fillRect(jog.c.x, jog.c.y, 1, 1); }
+  }
+  function livrePerto(x, y){ let melhor = null, dm = 99; G.forEach(c => { if (c.bloq) return; const d = Math.abs(c.x - x) + Math.abs(c.y - y); if (d < dm){ dm = d; melhor = c; } }); return melhor; }
+  mm.addEventListener("pointerdown", e => {
+    const r = mm.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * W), y = Math.floor((e.clientY - r.top) / r.height * H), c = cel(x, y);
+    if (!c) return;
+    if (c.predio){ escolher(c.predio); return; }
+    const l = livrePerto(x, y); if (l){ pousar(l); v.alvo.set(jog.x, jog.y, jog.z); aplicar(); jog.perto = 0; chegou(); }
+  });
+  const LUZ = {
+    manha: {nome: "Manhã", hem: [0xfff2e2, 0x9aa0b4, .80], sol: [0xffe0b8, .38], janela: 0x000000},
+    dia:   {nome: "Dia", hem: [0xffffff, 0x8aa0b0, .82], sol: [0xffffff, .42], janela: 0x000000},
+    tarde: {nome: "Fim de tarde", hem: [0xffd8b8, 0x8a7a90, .78], sol: [0xff9050, .40], janela: 0x1a1206},
+    noite: {nome: "Noite", hem: [0x7080d0, 0x202848, .80], sol: [0x8898ff, .15], janela: 0x4a3810}
+  };
+  let horaEscolha = "auto", periodoAtual = "", modo = "mapa";
+  function periodoReal(){ const h = new Date().getHours(); return h >= 5 && h < 10 ? "manha" : h >= 10 && h < 18 ? "dia" : h >= 18 && h < 20 ? "tarde" : "noite"; }
+  const corAux = new THREE.Color(), corLuz = new THREE.Color();
+  function iluminar(p){
+    if (p === periodoAtual) return; periodoAtual = p; const L = LUZ[p];
+    hem.color.setHex(L.hem[0]); hem.groundColor.setHex(L.hem[1]); hem.intensity = L.hem[2]; sol.color.setHex(L.sol[0]); sol.intensity = L.sol[1];
+    corLuz.setHex(L.hem[0]).multiplyScalar(L.hem[2]).add(corAux.setHex(L.sol[0]).multiplyScalar(L.sol[1] * .82));
+    corLuz.r = Math.min(1, corLuz.r); corLuz.g = Math.min(1, corLuz.g); corLuz.b = Math.min(1, corLuz.b);
+    cena.background.copy(corAux.setHex(COR_FUNDO).multiply(corLuz));
+    boneco.material.color.copy(corLuz); bicho.material.color.copy(corLuz); tufo.material.color.copy(corLuz);
+    paredes.forEach(m => m.emissive.setHex(L.janela));
+  }
+  let relogioT = 0;
+  function relogio(agora){
+    if (agora < relogioT) return; relogioT = agora + 1000;
+    const p = modo === "jogo" ? (horaEscolha === "auto" ? periodoReal() : horaEscolha) : "dia"; iluminar(p);
+    const d = new Date(); $("e2-hora").textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") + " · " + LUZ[p].nome;
+  }
+  document.querySelector(".e2-horas").addEventListener("click", ev => {
+    const b = ev.target.closest("button[data-hora]"); if (!b) return; horaEscolha = b.dataset.hora;
+    document.querySelectorAll(".e2-horas button").forEach(x => x.setAttribute("aria-pressed", x === b)); relogioT = 0;
+  });
+  $("e2-seg").addEventListener("click", ev => { seg.on = !seg.on; ev.currentTarget.setAttribute("aria-pressed", seg.on); if (!seg.on){ seg.c = null; seg.mov = null; bicho.visible = false; } });
+  function atualizarE2(){ $("e2-local").textContent = jog.c.porta ? porN[jog.c.porta].nome : VILA.nome; }
+
+  /* ---------- rótulos da vista de cima ---------- */
+  const rotulos = ITENS.map(i => { const el = document.createElement("div"); el.className = "rotulo"; el.innerHTML = `<b>${i.n}</b>${i.nome}`; caixaRot.appendChild(el);
+    const a = i.area; return {el, n: i.n, p: new THREE.Vector3((a[0] + a[2] + 1) / 2, i.topo || .6, (a[1] + a[3] + 1) / 2)}; })
+    .concat(VILA.saidas.map(s => { const el = document.createElement("div"); el.className = "rotulo saida"; el.textContent = "SAÍDA " + s.lado.toUpperCase(); caixaRot.appendChild(el);
+      return {el, n: 0, p: new THREE.Vector3((s.x0 + s.x1 + 1) / 2 + s.dx * 2.5, .6, (s.y0 + s.y1 + 1) / 2 + s.dy * 2.5)}; }));
+  const pv = new THREE.Vector3(); let verNomes = true;
+  function rotular(){
+    const w = palco.clientWidth, h = palco.clientHeight;
+    rotulos.forEach(r => {
+      pv.copy(r.p).project(cam); const fora = !verNomes || pv.z > 1 || Math.abs(pv.x) > 1.05 || Math.abs(pv.y) > 1.05;
+      r.el.style.display = fora ? "none" : "";
+      if (!fora){ const m = r.el.offsetWidth / 2 + 4, x = Math.min(w - m, Math.max(m, (pv.x + 1) / 2 * w)); r.el.style.transform = `translate(${Math.round(x)}px,${Math.round(Math.max(22, (1 - pv.y) / 2 * h))}px) translate(-50%,-100%)`; r.el.classList.toggle("sel", r.n === selecionado); }
+    });
+  }
+  $("ver-nomes").addEventListener("change", e => { verNomes = e.target.checked; });
+
+  /* ---------- câmara ---------- */
+  const CENTRO = new THREE.Vector3(W / 2, 0, H / 2 + 1);
+  const v = {teta: 0, fi: .62, raio: 60, alvo: CENTRO.clone()};
+  const semMov = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let voo = null;
+  function aplicar(){
+    const s = Math.sin(v.fi), c = Math.cos(v.fi);
+    cam.position.set(v.alvo.x + v.raio * s * Math.sin(v.teta), v.alvo.y + v.raio * c, v.alvo.z + v.raio * s * Math.cos(v.teta)); cam.lookAt(v.alvo);
+  }
+  function raioInicial(){ const a = palco.clientWidth / Math.max(1, palco.clientHeight); return Math.min(150, Math.max((H > W ? 1.8 : 1.53) * H, 1.864 * W / a)); }
+  function medir(){
+    const w = palco.clientWidth, h = palco.clientHeight; if (!w || !h) return;
+    if (modo === "jogo"){
+      const cima = 46, folga = 8;
+      const lw = Math.max(128, Math.floor(Math.min(w - 8, (h - cima - folga - 6) / 1.5))), lh = Math.floor(lw * 3 / 4), ox = Math.floor((w - lw) / 2), oy = cima + Math.max(0, Math.floor((h - cima - 2 * lh - folga) / 2));
+      tela.style.cssText = `inset:auto;left:${ox}px;top:${oy}px;width:${lw}px;height:${lh}px`;
+      e2.style.left = ox + "px"; e2.style.top = oy + lh + folga + "px"; e2.style.setProperty("--u", lw / 256 + "px");
+      placa.style.left = ox + Math.round(lw * .02) + "px"; placa.style.top = oy + Math.round(lh * .03) + "px"; placa.style.fontSize = Math.max(10, Math.round(lw / 256 * 9)) + "px"; placa.style.maxWidth = Math.round(lw * .94) + "px";
+      render.setPixelRatio(1); render.setSize(256, 192, false); cam.aspect = 4 / 3; cam.fov = 30;
+    } else {
+      tela.style.cssText = ""; render.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); render.setSize(w, h, false); cam.aspect = w / h; cam.fov = 34;
+    }
+    cam.updateProjectionMatrix();
+  }
+  function mudarModo(m){
+    modo = m; palco.classList.toggle("jogo", m === "jogo"); $("app").classList.toggle("jogo", m === "jogo"); marca.visible = m === "mapa";
+    $("modo-mapa").setAttribute("aria-pressed", m === "mapa"); $("modo-jogo").setAttribute("aria-pressed", m === "jogo");
+    toqueDir = null; voo = null; relogioT = 0;
+    if (m === "jogo"){ v.teta = 0; v.fi = .70; v.raio = 22; v.alvo.set(jog.x, jog.y, jog.z); mostrarPlaca(VILA.nome); }
+    else { v.teta = 0; v.fi = .62; v.raio = raioInicial(); v.alvo.copy(CENTRO); placa.classList.remove("ver"); }
+    medir(); aplicar(); relogio(performance.now()); atualizarE2();
+  }
+  $("modo-mapa").addEventListener("click", () => mudarModo("mapa")); $("modo-jogo").addEventListener("click", () => mudarModo("jogo"));
+  aoEscolher = n => {
+    const i = porN[n]; marcar(n);
+    if (modo === "jogo"){ const c = cel(i.foco[0], i.foco[1]), l = c && !c.bloq ? c : livrePerto(i.foco[0], i.foco[1]); pousar(l); jog.dir = "n"; v.alvo.set(jog.x, jog.y, jog.z); aplicar(); jog.perto = l.porta; mostrarPlaca(i.nome); atualizarE2(); }
+    else { const a = i.area, para = new THREE.Vector3((a[0] + a[2] + 1) / 2, 0, (a[1] + a[3] + 1) / 2 + 1);
+      if (semMov){ v.alvo.copy(para); v.raio = 26; aplicar(); } else voo = {de: v.alvo.clone(), para, r0: v.raio, r1: 26, t0: performance.now()}; }
+  };
+  marcar(selecionado);
+
+  /* ---------- gestos ---------- */
+  const dedos = new Map(); let arrasto = null, moveu = 0, toqueDir = null, dedoJogo = null;
+  function dirToque(e){ const r = tela.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+    return Math.hypot(dx, dy) < r.width * .05 ? null : Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "e" : "o") : (dy > 0 ? "s" : "n"); }
+  tela.addEventListener("pointerdown", e => {
+    tela.setPointerCapture(e.pointerId);
+    if (modo === "jogo"){ e.preventDefault(); dedoJogo = e.pointerId; toqueDir = dirToque(e); return; }
+    dedos.set(e.pointerId, {x: e.clientX, y: e.clientY}); voo = null; moveu = 0;
+    if (dedos.size === 1){ arrasto = {x: e.clientX, y: e.clientY, pan: e.shiftKey || e.button === 2}; tela.classList.add("a-arrastar"); }
+    else if (dedos.size === 2){ const [a, b] = [...dedos.values()]; arrasto = {d: Math.hypot(a.x - b.x, a.y - b.y), r: v.raio}; }
+  });
+  tela.addEventListener("pointermove", e => {
+    if (modo === "jogo"){ if (e.pointerId === dedoJogo) toqueDir = dirToque(e); return; }
+    const d = dedos.get(e.pointerId); if (!d || !arrasto) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y; d.x = e.clientX; d.y = e.clientY; moveu += Math.abs(dx) + Math.abs(dy);
+    if (dedos.size === 2 && arrasto.d){ const [a, b] = [...dedos.values()]; v.raio = Math.min(160, Math.max(12, arrasto.r * arrasto.d / Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)))); }
+    else if (arrasto.pan){ const k = v.raio / 700; v.alvo.x -= (dx * Math.cos(v.teta) + dy * Math.sin(v.teta)) * k; v.alvo.z -= (-dx * Math.sin(v.teta) + dy * Math.cos(v.teta)) * k; }
+    else { v.teta -= dx * .006; v.fi = Math.min(1.25, Math.max(.12, v.fi - dy * .005)); }
+    aplicar();
+  });
+  const raio = new THREE.Raycaster(), rato = new THREE.Vector2();
+  function largar(e){
+    if (e.pointerId === dedoJogo){ dedoJogo = null; toqueDir = null; }
+    const tinha = dedos.delete(e.pointerId); tela.classList.remove("a-arrastar");
+    if (modo === "mapa" && tinha && dedos.size === 0 && moveu < 6 && e.type === "pointerup"){
+      const r = tela.getBoundingClientRect(); rato.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height * 2 - 1)); raio.setFromCamera(rato, cam);
+      const a = raio.intersectObjects(alvos, false)[0]; if (a) escolher(a.object.userData.n);
+    }
+    arrasto = dedos.size === 1 ? {x: 0, y: 0, pan: false} : null;
+  }
+  tela.addEventListener("pointerup", largar); tela.addEventListener("pointercancel", largar);
+  tela.addEventListener("contextmenu", e => e.preventDefault());
+  tela.addEventListener("wheel", e => { if (modo !== "mapa") return; e.preventDefault(); voo = null; v.raio = Math.min(160, Math.max(12, v.raio * (e.deltaY > 0 ? 1.1 : .9))); aplicar(); }, {passive: false});
+  $("btn-mais").addEventListener("click", () => { voo = null; v.raio = Math.max(12, v.raio * .8); aplicar(); });
+  $("btn-menos").addEventListener("click", () => { voo = null; v.raio = Math.min(160, v.raio * 1.25); aplicar(); });
+  $("btn-norte").addEventListener("click", () => { voo = null; v.teta = 0; v.fi = .62; v.raio = raioInicial(); v.alvo.copy(CENTRO); aplicar(); });
+  const TECLA = {arrowup: "n", w: "n", arrowdown: "s", s: "s", arrowleft: "o", a: "o", arrowright: "e", d: "e"};
+  addEventListener("keydown", e => { if (modo !== "jogo" || /^(input|select|textarea)$/i.test(e.target.tagName)) return; const k = e.key.toLowerCase();
+    if (k === "shift") teclas.add("shift"); else if (TECLA[k]){ e.preventDefault(); teclas.delete(TECLA[k]); teclas.add(TECLA[k]); } }, SIG);
+  addEventListener("keyup", e => { const k = e.key.toLowerCase(); if (k === "shift") teclas.delete("shift"); else if (TECLA[k]) teclas.delete(TECLA[k]); }, SIG);
+  addEventListener("blur", () => { teclas.clear(); toqueDir = null; }, SIG);
+  [["pad-c", "n"], ["pad-b", "s"], ["pad-e", "o"], ["pad-d", "e"]].forEach(([id, d]) => { const b = $(id);
+    const on = e => { e.preventDefault(); teclas.add(d); b.classList.add("on"); }, off = () => { teclas.delete(d); b.classList.remove("on"); };
+    b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointerleave", off); b.addEventListener("pointercancel", off); });
+  $("pad-correr").addEventListener("click", e => { correr = !correr; e.currentTarget.setAttribute("aria-pressed", correr); });
+
+  { const ro = new ResizeObserver(() => { medir(); if (modo === "mapa" && !voo) aplicar(); }); ro.observe(palco); fins.push(() => ro.disconnect()); }
+  v.raio = raioInicial(); medir(); aplicar();
+
+  let antes = performance.now();
+  function ciclo(agora){
+    if (!vivo) return;
+    const dt = Math.min(.05, (agora - antes) / 1000); antes = agora;
+    if (!semMov){ TEX.agua.offset.x = Math.floor(agora / 450) % 4 * .25; nevoas.forEach(m => { m.position.x += Math.sin(agora / 900 + m.userData.nevoa) * dt * .12; }); }
+    if (modo === "jogo"){
+      if (jog.mov){ const m = jog.mov, t = Math.min(1, (agora - m.t0) / m.dur);
+        jog.x = m.de.x + (m.para.x - m.de.x) * t; jog.y = m.de.y + (m.para.y - m.de.y) * t; jog.z = m.de.z + (m.para.z - m.de.z) * t;
+        if (t >= 1){ jog.mov = null; chegou(); } }
+      if (seg.mov){ const m = seg.mov, t = Math.min(1, (agora - m.t0) / m.dur);
+        seg.x = m.de.x + (m.para.x - m.de.x) * t; seg.y = m.de.y + (m.para.y - m.de.y) * t; seg.z = m.de.z + (m.para.z - m.de.z) * t; if (t >= 1) seg.mov = null; }
+      if (!jog.mov){ const d = [...teclas].filter(k => k !== "shift").pop() || toqueDir; if (d) tentar(d); }
+      boneco.position.set(jog.x, jog.y, jog.z); texJ.offset.x = (QUADRO[jog.dir] + (jog.mov ? jog.passo : 0)) / 8;
+      if (bicho.visible){ bicho.position.set(seg.x, seg.y, seg.z); texS.offset.x = (QUADRO[seg.dir] + (seg.mov ? jog.passo : 0)) / 8; }
+      if (tufo.visible && agora > tufoAte) tufo.visible = false;
+      desenharMM(agora);
+      v.alvo.x += (jog.x - v.alvo.x) * .25; v.alvo.y += (jog.y - v.alvo.y) * .25; v.alvo.z += (jog.z - v.alvo.z) * .25; aplicar();
+    } else if (voo){
+      const t = Math.min(1, (agora - voo.t0) / 700), s = t * t * (3 - 2 * t);
+      v.alvo.lerpVectors(voo.de, voo.para, s); v.raio = voo.r0 + (voo.r1 - voo.r0) * s; if (t >= 1) voo = null; aplicar();
+    }
+    relogio(agora);
+    render.render(cena, cam);
+    if (modo === "mapa") rotular();
+    requestAnimationFrame(ciclo);
+  }
+  atualizarE2();
+  window.plantaEstado = () => ({vila: VILA.id, itens: ITENS.length, x: jog.c.x, y: jog.c.y, tipo: jog.c.tipo, porta: jog.c.porta, seguidor: bicho.visible && seg.c ? [seg.c.x, seg.c.y] : null, periodo: periodoAtual, passos, modo, selecionado, placa: placa.textContent, raio: v.raio});
+  requestAnimationFrame(ciclo);
+}
+try { if (!window.THREE) throw new Error("sem biblioteca 3D"); iniciar3D(); }
+catch (erro){ $("mapa").style.display = "none"; $("falha").style.display = "grid"; document.querySelector(".comandos").style.display = "none"; document.querySelectorAll(".dica").forEach(d => d.style.display = "none"); console.error(erro); }
+return () => { vivo = false; AC.abort(); fins.forEach(f => { try { f(); } catch (e){} }); };
+}
+const MOLDE = $("app").innerHTML; let parar = null;
+function abrir(id){ if (parar) parar(); $("app").innerHTML = MOLDE; $("app").classList.remove("jogo"); parar = montar(VILAS[id]); }
+abrir(INICIAL);
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

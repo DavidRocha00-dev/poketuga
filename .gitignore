@@ -1,0 +1,8 @@
+# Nunca por aqui o jogo original nem jogos montados
+*.nds
+*.dst
+*.dsv
+__pycache__/
+base/
+build/
+orig/

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plantas das localidades</title>
+<meta name="claude:search" content="Plantas das localidades de um jogo de aventura passado numa região inspirada em Portugal, à escala do jogo. Cada localidade vê-se de cima em 3D, com rios, pontes, calçada, casas caiadas de telha, capela, laboratório e cais, e pode-se andar por ela com uma personagem em dois ecrãs de 256 por 192 píxeis. Uma lista explica cada prédio: o que é, o papel na aventura e a inspiração na vida real. Primeira planta: Entre-os-Rios, no encontro do Tâmega com o Douro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+/* Plano: o mesmo mundo visual do mapa da região (tinta escura, âmbar, telha). Palco 3D a toda a altura; painel de leitura ao lado, em baixo no telemóvel. */
+:root{
+  --fundo:#0a1a14; --tinta:#0b1c27; --tinta-2:#12303f; --papel:#f1ead9; --suave:#9fb6c0; --azul:#3d7be0; --ambar:#f2b33d; --telha:#d0553a;
+  --f-titulo:"Silkscreen","Courier New",monospace; --f-texto:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--fundo);color:var(--papel);font-family:var(--f-texto);font-size:15px;line-height:1.45}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ambar);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 360px}
+#palco{position:relative;min-height:0;overflow:hidden;background:#1d4a2a}
+#mapa{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#mapa.a-arrastar{cursor:grabbing}
+#rotulos{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.rotulo{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:12px;padding:1px 7px 1px 2px;border-radius:10px;background:rgba(11,28,39,.82);color:var(--papel);will-change:transform;display:flex;align-items:center;gap:5px}
+.rotulo b{font-family:var(--f-titulo);font-weight:400;font-size:10px;min-width:17px;height:17px;border-radius:9px;background:var(--ambar);color:var(--tinta);display:grid;place-items:center}
+.rotulo.sel{outline:2px solid var(--ambar);z-index:5}
+.rotulo.saida{background:rgba(61,123,224,.9);padding:1px 7px;border-radius:3px;font-family:var(--f-titulo);font-weight:400;font-size:10px}
+.topo{position:absolute;left:16px;top:14px;right:230px;pointer-events:none}
+.topo h1{font-family:var(--f-titulo);font-weight:400;font-size:20px;letter-spacing:.5px;margin:0;text-wrap:balance;text-shadow:0 2px 0 var(--tinta)}
+.topo p{margin:2px 0 0;opacity:.9;font-size:13px;max-width:46ch;text-shadow:0 1px 0 var(--tinta)}
+.selo{display:inline-block;font-family:var(--f-titulo);font-size:10px;background:var(--telha);color:var(--papel);padding:1px 6px;border-radius:2px;margin-bottom:6px}
+.modos{position:absolute;right:16px;top:14px;display:flex;gap:4px;background:rgba(11,28,39,.85);border:1px solid var(--tinta-2);border-radius:6px;padding:4px;z-index:3}
+.modos button{border:0;border-radius:4px;background:transparent;cursor:pointer;font-weight:600;padding:7px 10px;font-size:13px}
+.modos button[aria-pressed="true"]{background:var(--ambar);color:var(--tinta)}
+#placa{position:absolute;left:0;top:0;font-family:var(--f-titulo);background:#f6ecd0;color:#3a2a14;border:3px solid #7a5a30;border-radius:4px;padding:2px 10px;box-shadow:0 3px 0 rgba(0,0,0,.35);opacity:0;transform:translateY(-12px);transition:opacity .2s,transform .2s;pointer-events:none;z-index:2;max-width:90%}
+#placa.ver{opacity:1;transform:none}
+#palco.jogo{background:#05090d} #palco.jogo #mapa{image-rendering:pixelated;cursor:default} #palco.jogo .topo,#palco.jogo #rotulos,#palco.jogo .so-mapa{display:none}
+#palco:not(.jogo) .so-jogo{display:none}
+#ecra2{position:absolute;left:0;top:0;--u:1px;width:calc(256*var(--u));height:calc(192*var(--u));background:#12303f;color:var(--papel);
+  font-size:calc(8*var(--u));line-height:1.2;display:grid;grid-template-columns:calc(98*var(--u)) minmax(0,1fr);grid-template-rows:calc(17*var(--u)) minmax(0,1fr);overflow:hidden;z-index:2;border-radius:calc(2*var(--u))}
+.e2-barra{grid-column:1/3;display:flex;justify-content:space-between;align-items:center;gap:calc(6*var(--u));padding:0 calc(6*var(--u));background:var(--ambar);color:var(--tinta);font-family:var(--f-titulo);font-size:calc(8*var(--u));white-space:nowrap}
+#e2-local{overflow:hidden;text-overflow:ellipsis}
+.e2-esq{grid-column:1;grid-row:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(5*var(--u));min-width:0}
+#e2-mapa{width:calc(88*var(--u));height:calc(68*var(--u));image-rendering:pixelated;background:#2f7fc4;outline:calc(1*var(--u)) solid #07212e;cursor:pointer;touch-action:none}
+.e2-esq p{margin:0;font-size:calc(7*var(--u));color:var(--suave);text-align:center;padding:0 calc(5*var(--u))}
+.e2-lado{grid-column:2;grid-row:2;padding:calc(6*var(--u)) calc(6*var(--u)) calc(6*var(--u)) calc(2*var(--u));display:flex;flex-direction:column;gap:calc(4*var(--u));min-width:0}
+.e2-lado button{border:0;border-radius:calc(3*var(--u));background:#24506a;color:var(--papel);font-size:calc(8*var(--u));font-weight:600;padding:0 calc(3*var(--u));height:calc(19*var(--u));cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;touch-action:manipulation}
+.e2-lado button[aria-pressed="true"]{background:var(--ambar);color:var(--tinta)}
+.e2-par{display:grid;grid-template-columns:1fr 1fr;gap:calc(3*var(--u))}
+.e2-tit{font-family:var(--f-titulo);font-size:calc(7*var(--u));color:var(--suave);margin:calc(1*var(--u)) 0 calc(-2*var(--u))}
+.e2-horas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(2*var(--u))}
+.e2-lado .e2-horas button{font-size:calc(7*var(--u));font-weight:500;padding:0;height:calc(17*var(--u))}
+.e2-baixo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:calc(7*var(--u));margin-top:auto;align-items:end}
+.e2-baixo p{margin:0;font-size:calc(7*var(--u));color:var(--suave)}
+.cruz{display:grid;grid-template-columns:repeat(3,calc(25*var(--u)));grid-template-rows:repeat(3,calc(23*var(--u)));gap:calc(1*var(--u))}
+.e2-lado .cruz button{height:auto;padding:0;font-size:calc(10*var(--u));touch-action:none}
+.cruz button.on{background:var(--ambar);color:var(--tinta)}
+#pad-c{grid-column:2;grid-row:1} #pad-e{grid-column:1;grid-row:2} #pad-d{grid-column:3;grid-row:2} #pad-b{grid-column:2;grid-row:3}
+.comandos{position:absolute;left:16px;bottom:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:calc(100% - 32px)}
+.grupo{display:flex;gap:4px;background:rgba(11,28,39,.85);border:1px solid var(--tinta-2);border-radius:6px;padding:4px}
+.grupo button{min-width:36px;height:34px;border:0;border-radius:4px;background:var(--tinta-2);cursor:pointer;font-weight:600;padding:0 10px}
+.grupo button:hover{background:var(--azul)}
+.grupo label{display:flex;align-items:center;gap:6px;padding:0 8px;height:34px;font-size:13px;cursor:pointer}
+.grupo input{accent-color:var(--ambar);width:16px;height:16px;margin:0}
+.dica{position:absolute;right:16px;bottom:16px;margin:0;font-size:12px;color:var(--suave);background:rgba(11,28,39,.7);padding:4px 8px;border-radius:4px;max-width:34ch}
+.dica.so-jogo{max-width:22ch}
+#falha{position:absolute;inset:0;display:none;place-items:center;padding:24px;text-align:center}
+#falha p{max-width:40ch}
+</style>
+<div id="app">
+<div id="palco">
+  <canvas id="mapa" aria-label="Planta da localidade em três dimensões"></canvas>
+  <div id="rotulos" aria-hidden="true"></div>
+  <div class="topo">
+    <span class="selo">PLANTAS DE TESTE · VERSÃO 3</span>
+    <h1 id="t-nome">Entre-os-Rios</h1>
+    <p>Planta à escala do jogo: um mosaico aqui é um passo da personagem.</p>
+  </div>
+  <div class="modos" role="group" aria-label="Modo de vista">
+    <button id="modo-mapa" type="button" aria-pressed="true">Ver de cima</button>
+    <button id="modo-jogo" type="button" aria-pressed="false">Andar na vila</button>
+  </div>
+  <div id="placa" aria-live="polite"></div>
+  <div id="ecra2" class="so-jogo" aria-label="Ecrã de baixo">
+    <div class="e2-barra"><span id="e2-local"></span><span id="e2-hora"></span></div>
+    <div class="e2-esq">
+      <canvas id="e2-mapa" width="44" height="34" aria-label="Planta pequena: toca num sítio para saltar para lá"></canvas>
+      <p>Toca na planta para saltar para lá.</p>
+    </div>
+    <div class="e2-lado">
+      <div class="e2-par">
+        <button id="pad-correr" type="button" aria-pressed="false">Correr</button>
+        <button id="e2-seg" type="button" aria-pressed="true">Seguidor</button>
+      </div>
+      <p class="e2-tit" id="e2-tit-hora">HORA DO DIA</p>
+      <div class="e2-horas" role="group" aria-labelledby="e2-tit-hora">
+        <button type="button" data-hora="auto" aria-pressed="true">Auto</button>
+        <button type="button" data-hora="manha" aria-pressed="false">Manhã</button>
+        <button type="button" data-hora="dia" aria-pressed="false">Dia</button>
+        <button type="button" data-hora="tarde" aria-pressed="false">Tarde</button>
+        <button type="button" data-hora="noite" aria-pressed="false">Noite</button>
+      </div>
+      <div class="e2-baixo">
+        <div class="cruz" role="group" aria-label="Andar">
+          <button id="pad-c" type="button" aria-label="Andar para norte">▲</button>
+          <button id="pad-e" type="button" aria-label="Andar para oeste">◀</button>
+          <button id="pad-d" type="button" aria-label="Andar para leste">▶</button>
+          <button id="pad-b" type="button" aria-label="Andar para sul">▼</button>
+        </div>
+        <p>Encosta-te a uma placa para a ler.</p>
+      </div>
+    </div>
+  </div>
+  <div class="comandos">
+    <div class="grupo so-mapa" role="group" aria-label="Vista">
+      <button id="btn-menos" type="button" aria-label="Afastar">−</button>
+      <button id="btn-mais" type="button" aria-label="Aproximar">+</button>
+      <button id="btn-norte" type="button">Vista inicial</button>
+    </div>
+    <div class="grupo so-mapa" role="group" aria-label="Camadas">
+      <label for="ver-nomes"><input type="checkbox" id="ver-nomes" checked> Números e nomes</label>
+    </div>
+  </div>
+  <p class="dica so-mapa">Arrasta para rodar. Roda do rato ou dois dedos para aproximar. Toca num prédio para ver o que é.</p>
+  <p class="dica so-jogo">Anda com as setas ou W A S D, ou carrega no ecrã de cima do lado para onde queres ir. Shift para correr.</p>
+  <div id="falha"><p>Este dispositivo não conseguiu abrir a planta em 3D. A lista ao lado continua a explicar cada prédio.</p></div>
+</div>
+
+<style>
+#painel{background:var(--tinta);border-left:1px solid var(--tinta-2);overflow-y:auto;min-height:0;padding:16px;display:flex;flex-direction:column;gap:18px}
+#painel h2{font-family:var(--f-titulo);font-weight:400;font-size:13px;letter-spacing:.5px;color:var(--ambar);margin:0 0 8px}
+#painel label.tit{display:block;font-family:var(--f-titulo);font-size:13px;letter-spacing:.5px;color:var(--ambar);margin:0 0 8px}
+#sel-vila{width:100%;background:var(--tinta-2);border:1px solid rgba(159,182,192,.35);border-radius:6px;padding:8px 10px;font-weight:600}
+.ideia{margin:10px 0 0;font-size:14px} .ideia + .ideia{color:var(--suave);margin-top:6px}
+#detalhe{background:var(--tinta-2);border-radius:8px;padding:14px;border-left:4px solid var(--ambar)}
+#detalhe h3{margin:0;font-size:19px;line-height:1.2;text-wrap:balance;display:flex;gap:8px;align-items:baseline}
+#detalhe h3 b{font-family:var(--f-titulo);font-weight:400;font-size:12px;background:var(--ambar);color:var(--tinta);border-radius:10px;padding:1px 7px}
+#detalhe .tipo{color:var(--suave);font-size:13px;margin:4px 0 10px}
+#detalhe dl{margin:0;display:grid;gap:8px}
+#detalhe dt{font-family:var(--f-titulo);font-size:10px;color:var(--ambar);letter-spacing:.5px}
+#detalhe dd{margin:1px 0 0;font-size:14px}
+.passos{display:flex;gap:6px;margin-top:12px}
+.passos button{flex:1;border:0;border-radius:5px;background:var(--tinta);padding:7px 8px;cursor:pointer;font-weight:600}
+.passos button:hover{background:var(--azul)}
+#lista,#saidas{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+#lista button{width:100%;display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:center;text-align:left;border:0;background:transparent;border-radius:5px;padding:5px 6px;cursor:pointer}
+#lista button:hover{background:var(--tinta-2)}
+#lista button[aria-current="true"]{background:var(--tinta-2);box-shadow:inset 3px 0 0 var(--ambar)}
+.num{font-family:var(--f-titulo);font-size:10px;background:var(--ambar);color:var(--tinta);border-radius:9px;height:18px;display:grid;place-items:center}
+#saidas li{display:grid;grid-template-columns:54px 1fr;gap:8px;font-size:14px;padding:3px 6px}
+#saidas .lado{font-family:var(--f-titulo);font-size:10px;color:var(--tinta);background:#8ec5ff;border-radius:3px;text-align:center;align-self:start;padding:2px 0}
+.legenda{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:13px;color:var(--suave)}
+.mos{width:18px;height:18px;border-radius:2px;border:1px solid rgba(0,0,0,.35)}
+.nota-fim{font-size:12px;color:var(--suave);margin:0}
+@media (max-width:820px){
+  #app{grid-template-columns:1fr;grid-template-rows:minmax(0,56%) minmax(0,44%)}
+  #app.jogo{grid-template-rows:minmax(0,74%) minmax(0,26%)}
+  #painel{border-left:0;border-top:1px solid var(--tinta-2)}
+  .dica{display:none}
+  .topo{left:10px;top:50px;right:10px} .topo h1{font-size:15px} .topo p{display:none} .selo{margin-bottom:2px}
+  .comandos{left:8px;bottom:8px;gap:6px}
+  .modos{right:8px;top:8px} .modos button{padding:5px 7px;font-size:12px}
+  .grupo button{height:30px;min-width:30px;padding:0 8px;font-size:13px} .grupo label{height:30px;padding:0 5px;font-size:12px}
+  .rotulo:not(.saida){font-size:0;padding:1px 2px;gap:0} .rotulo.sel:not(.saida){font-size:12px;padding:1px 7px 1px 2px;gap:5px} .rotulo.saida{font-size:9px}
+}
+</style>
+<aside id="painel" aria-label="Detalhes da localidade">
+  <section>
+    <label class="tit" for="sel-vila">LOCALIDADE</label>
+    <select id="sel-vila"></select>
+    <p class="ideia" id="v-ideia"></p>
+    <p class="ideia" id="v-real"></p>
+    <p class="ideia" id="v-nota"></p>
+  </section>
+  <section id="detalhe" aria-live="polite">
+    <h3><b id="d-num"></b><span id="d-nome"></span></h3>
+    <p class="tipo" id="d-tipo"></p>
+    <dl>
+      <div><dt>NA HISTÓRIA</dt><dd id="d-hist"></dd></div>
+      <div><dt>NA VIDA REAL</dt><dd id="d-real"></dd></div>
+      <div><dt>PASSAR PARA O JOGO</dt><dd id="d-jogo"></dd></div>
+    </dl>
+    <div class="passos">
+      <button id="btn-ant" type="button">Anterior</button>
+      <button id="btn-seg" type="button">Seguinte</button>
+    </div>
+  </section>
+  <section>
+    <h2>PRÉDIOS E SÍTIOS</h2>
+    <ol id="lista"></ol>
+  </section>
+  <section>
+    <h2>SAÍDAS</h2>
+    <ul id="saidas"></ul>
+  </section>
+  <section>
+    <h2>LEGENDA</h2>
+    <div class="legenda">
+      <span class="mos" style="background:#e9e4d8"></span><span>Calçada portuguesa (ruas e praça)</span>
+      <span class="mos" style="background:#d9bd84"></span><span>Caminho de terra</span>
+      <span class="mos" style="background:#3f9540"></span><span>Erva alta, com Pokémon selvagens</span>
+      <span class="mos" style="background:#3f93da"></span><span>Rio (não se atravessa a pé)</span>
+      <span class="mos" style="background:#a9a59c"></span><span>Ponte de pedra</span>
+      <span class="mos" style="background:#6b8f3a"></span><span>Vinha em socalcos (não se atravessa)</span>
+      <span class="mos" style="background:#2f7d3a"></span><span>Mata (não se atravessa)</span>
+      <span class="mos" style="background:#8d897f"></span><span>Muralha e castelo de granito (formas novas)</span>
+    </div>
+  </section>
+  <p class="nota-fim">É um rascunho para acertarmos o desenho antes de mexer no jogo. Os gráficos são meus, ao estilo da consola; no jogo os prédios terão o aspeto do HeartGold.</p>
+</aside>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
