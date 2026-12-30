@@ -7,7 +7,7 @@ TEXTOS = {
          'A água sai quente da terra.\\rCheira um bocado a ovo.'],
  '379': ['Braga tem o primeiro ginásio\\nda viagem. É de Planta.\\rLeva Pokémon de Fogo\\nou que saibam voar.',
          'O socalco da rota só se desce.\\rPara Braga vai-se pelas termas.',
-         'A estrada para Braga ainda está\\nem obras. Volta em breve!'],
+         'Sais por ali e estás em Braga.\\rO ginásio é a estufa de vidro,\\nao cimo do jardim.'],
  '377': ['Bem-vindo às Termas das Taipas!\\rA água quente faz bem a pessoas\\ne a Pokémon.\\rQueres descansar um bocadinho?\\r',
          'Pronto, a tua equipa\\nestá como nova!'],
 }

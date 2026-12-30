@@ -939,9 +939,67 @@ index 1cee48421..3d2c482f8 100644
          .shadowSize = 3,
      },
 diff --git a/data/Trainers.c b/data/Trainers.c
-index 73b4afe6a..d23d4f474 100644
+index 73b4afe6a..f05eee6d2 100644
 --- a/data/Trainers.c
 +++ b/data/Trainers.c
+@@ -826,46 +826,46 @@ const TrainerData sTrainerData[] = {
+     },
+ 
+     [20] = {
+-        .name = "Falkner",
++        .name = "Hortênsia",
+         .data = {
+             .trainerType = TRAINER_DATA_TYPE_MOVES | TRAINER_DATA_TYPE_ITEMS,
+-            .trainerClass = TRAINERCLASS_LEADER_FALKNER,
++            .trainerClass = TRAINERCLASS_LEADER_ERIKA,
+             .items = { ITEM_NONE, ITEM_NONE, ITEM_NONE, ITEM_NONE },
+             .aiFlags = F_PRIORITIZE_SUPER_EFFECTIVE | F_EVALUATE_ATTACKS,
+             .battleType = SINGLE_BATTLE,
+         },
+         .party = {
+             {
+-                .ivs = 50,
++                .ivs = 40,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 9,
+-                .species = SPECIES_PIDGEY,
++                .level = 10,
++                .species = SPECIES_HOPPIP,
+                 .item = ITEM_NONE,
+-                .moves = { MOVE_TACKLE, MOVE_SAND_ATTACK, MOVE_NONE, MOVE_NONE },
++                .moves = { MOVE_TACKLE, MOVE_TAIL_WHIP, MOVE_POISON_POWDER, MOVE_NONE },
+                 .ballSeal = 0,
+             },
+             {
+                 .ivs = 50,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+                 .level = 13,
+-                .species = SPECIES_PIDGEOTTO,
++                .species = SPECIES_ROSELIA,
+                 .item = ITEM_NONE,
+-                .moves = { MOVE_TACKLE, MOVE_ROOST, MOVE_GUST, MOVE_NONE },
++                .moves = { MOVE_ABSORB, MOVE_POISON_STING, MOVE_GROWTH, MOVE_STUN_SPORE },
+                 .ballSeal = 0,
+             },
+         },
+         .text = {
+             {
+                 .type = TRMSG_LAST_POKE,
+-                .text = "The wind is finally with us!\\n",
++                .text = "Ainda me falta a rosa mais bonita!\\n",
+             },
+             {
+                 .type = TRMSG_LAST_POKE_HALF,
+-                .text = "We can still fly!\\n",
++                .text = "Aguenta firme, minha flor!\\n",
+             },
+             {
+                 .type = TRMSG_LOSE,
+-                .text = "I understand...\\nI’ll bow out gracefully.\\n",
++                .text = "Lá se foi o jardim...\\n",
+             },
+         },
+     },
 @@ -1032,7 +1032,7 @@ const TrainerData sTrainerData[] = {
      },
  
@@ -1042,6 +1100,60 @@ index 73b4afe6a..d23d4f474 100644
              },
          },
      },
+@@ -1203,42 +1203,42 @@ const TrainerData sTrainerData[] = {
+     },
+ 
+     [29] = {
+-        .name = "Rod",
++        .name = "Rosa",
+         .data = {
+             .trainerType = TRAINER_DATA_TYPE_NOTHING,
+-            .trainerClass = TRAINERCLASS_BIRD_KEEPER_GS,
++            .trainerClass = TRAINERCLASS_PICNICKER,
+             .items = { ITEM_NONE, ITEM_NONE, ITEM_NONE, ITEM_NONE },
+             .aiFlags = F_PRIORITIZE_SUPER_EFFECTIVE,
+             .battleType = SINGLE_BATTLE,
+         },
+         .party = {
+             {
+-                .ivs = 30,
++                .ivs = 10,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 7,
+-                .species = SPECIES_PIDGEY,
++                .level = 8,
++                .species = SPECIES_ODDISH,
+                 .ballSeal = 0,
+             },
+             {
+-                .ivs = 30,
++                .ivs = 10,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 7,
+-                .species = SPECIES_PIDGEY,
++                .level = 8,
++                .species = SPECIES_BELLSPROUT,
+                 .ballSeal = 0,
+             },
+         },
+         .text = {
+             {
+                 .type = TRMSG_INTRO,
+-                .text = "Ho ho!\\rYou some kind of big shot? We’ll see\\fwhat happens if you get pushed around\\nup here. Think you’ll stagger and fall?\\rPeople here are training night and\\nday to become bird Pokémon masters.\\rBring it on!\\r",
++                .text = "Pisaste um canteiro!\\nVais pagar por isso!\\r",
+             },
+             {
+                 .type = TRMSG_LOSE,
+-                .text = "Gaaah!\\n",
++                .text = "Murcharam todas...\\n",
+             },
+             {
+                 .type = TRMSG_AFTER,
+-                .text = "Falkner’s skills are for real!\\rDon’t get cocky!",
++                .text = "A Hortênsia está mesmo ao fundo.\\rNão pises mais nada, sim?\\n",
+             },
+         },
+     },
 @@ -1992,7 +1992,7 @@ const TrainerData sTrainerData[] = {
      },
  
@@ -1089,7 +1201,55 @@ index 73b4afe6a..d23d4f474 100644
              },
          },
      },
-@@ -2153,12 +2153,12 @@ const TrainerData sTrainerData[] = {
+@@ -2119,46 +2119,53 @@ const TrainerData sTrainerData[] = {
+     },
+ 
+     [50] = {
+-        .name = "Abe",
++        .name = "Violeta",
+         .data = {
+             .trainerType = TRAINER_DATA_TYPE_NOTHING,
+-            .trainerClass = TRAINERCLASS_BIRD_KEEPER_GS,
++            .trainerClass = TRAINERCLASS_LASS,
+             .items = { ITEM_NONE, ITEM_NONE, ITEM_NONE, ITEM_NONE },
+             .aiFlags = F_PRIORITIZE_SUPER_EFFECTIVE,
+             .battleType = SINGLE_BATTLE,
+         },
+         .party = {
+             {
+-                .ivs = 30,
++                .ivs = 10,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+                 .level = 9,
+-                .species = SPECIES_SPEAROW,
++                .species = SPECIES_SUNKERN,
++                .ballSeal = 0,
++            },
++            {
++                .ivs = 10,
++                .abilitySlot = TRAINER_POKEMON_ABILITY_1,
++                .level = 9,
++                .species = SPECIES_HOPPIP,
+                 .ballSeal = 0,
+             },
+         },
+         .text = {
+             {
+                 .type = TRMSG_INTRO,
+-                .text = "I can’t believe how ridiculously high\\nthis is! But from up here, you can tell\\fwhat it feels like to be a bird Pokémon!\\rLet me see if you’re good enough to\\nface Falkner!\\r",
++                .text = "Aqui dentro é sempre primavera.\\nCombates comigo?\\r",
+             },
+             {
+                 .type = TRMSG_LOSE,
+-                .text = "This can’t be true!\\n",
++                .text = "Levou-me o vento!\\n",
+             },
+             {
+                 .type = TRMSG_AFTER,
+-                .text = "Even though you’re a rookie Trainer,\\nyou’re not bothered by these heights\\fat all... You’re really something!\\n",
++                .text = "A Roselia dela paralisa.\\rLeva um Paralyze Heal.\\n",
+             },
+         },
      },
  
      [51] = {
@@ -1105,7 +1265,7 @@ index 73b4afe6a..d23d4f474 100644
              .battleType = SINGLE_BATTLE,
          },
          .party = {
-@@ -2166,36 +2166,22 @@ const TrainerData sTrainerData[] = {
+@@ -2166,36 +2173,22 @@ const TrainerData sTrainerData[] = {
                  .ivs = 0,
                  .abilitySlot = TRAINER_POKEMON_ABILITY_1,
                  .level = 3,
@@ -1146,7 +1306,7 @@ index 73b4afe6a..d23d4f474 100644
              },
          },
      },
-@@ -2516,7 +2502,7 @@ const TrainerData sTrainerData[] = {
+@@ -2516,7 +2509,7 @@ const TrainerData sTrainerData[] = {
      },
  
      [60] = {
@@ -1155,7 +1315,7 @@ index 73b4afe6a..d23d4f474 100644
          .data = {
              .trainerType = TRAINER_DATA_TYPE_NOTHING,
              .trainerClass = TRAINERCLASS_FISHERMAN,
-@@ -2528,30 +2514,30 @@ const TrainerData sTrainerData[] = {
+@@ -2528,30 +2521,30 @@ const TrainerData sTrainerData[] = {
              {
                  .ivs = 0,
                  .abilitySlot = TRAINER_POKEMON_ABILITY_1,
@@ -1193,7 +1353,7 @@ index 73b4afe6a..d23d4f474 100644
              },
          },
      },
-@@ -4823,7 +4809,7 @@ const TrainerData sTrainerData[] = {
+@@ -4823,7 +4816,7 @@ const TrainerData sTrainerData[] = {
          .text = {
              {
                  .type = TRMSG_INTRO,
@@ -1202,7 +1362,7 @@ index 73b4afe6a..d23d4f474 100644
              },
              {
                  .type = TRMSG_LOSE,
-@@ -4835,7 +4821,7 @@ const TrainerData sTrainerData[] = {
+@@ -4835,7 +4828,7 @@ const TrainerData sTrainerData[] = {
              },
              {
                  .type = TRMSG_PHONE_REMATCH_INTRO,
@@ -1211,7 +1371,7 @@ index 73b4afe6a..d23d4f474 100644
              },
          },
      },
-@@ -10201,10 +10187,10 @@ const TrainerData sTrainerData[] = {
+@@ -10201,10 +10194,10 @@ const TrainerData sTrainerData[] = {
      },
  
      [249] = {
@@ -1224,7 +1384,7 @@ index 73b4afe6a..d23d4f474 100644
              .items = { ITEM_NONE, ITEM_NONE, ITEM_NONE, ITEM_NONE },
              .aiFlags = F_PRIORITIZE_SUPER_EFFECTIVE,
              .battleType = SINGLE_BATTLE,
-@@ -10221,22 +10207,22 @@ const TrainerData sTrainerData[] = {
+@@ -10221,22 +10214,22 @@ const TrainerData sTrainerData[] = {
                  .ivs = 0,
                  .abilitySlot = TRAINER_POKEMON_ABILITY_1,
                  .level = 3,

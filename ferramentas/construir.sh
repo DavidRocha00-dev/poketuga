@@ -2,7 +2,7 @@
 # textos -> mapas -> make -> cores. uso: construir.sh saida.nds
 set -e
 cp -r /home/claude/poketuga/hg-engine-alteracoes/data/. /home/claude/hg/hg-engine/data/
-python3 /home/claude/hg/portugal/texto/aplicar_texto.py > /tmp/txt.log; python3 /home/claude/hg/portugal/texto/vila_texto.py; python3 /home/claude/hg/portugal/mapa/entre_guiao.py /home/claude/hg/ref /home/claude/hg/hg-engine/data/scr_seq/scr_seq_00842_entre.s; python3 /home/claude/hg/portugal/texto/rota1_texto.py; python3 /home/claude/hg/portugal/texto/rota2_texto.py
+python3 /home/claude/hg/portugal/texto/aplicar_texto.py > /tmp/txt.log; python3 /home/claude/hg/portugal/texto/vila_texto.py; python3 /home/claude/hg/portugal/mapa/entre_guiao.py /home/claude/hg/ref /home/claude/hg/hg-engine/data/scr_seq/scr_seq_00842_entre.s; python3 /home/claude/hg/portugal/texto/rota1_texto.py; python3 /home/claude/hg/portugal/texto/rota2_texto.py; python3 /home/claude/hg/portugal/texto/braga_texto.py
 python3 /home/claude/hg/portugal/mapa/guim_jogo.py > /tmp/ger.log 2>&1 || { tail -5 /tmp/ger.log; exit 1; }
 tail -3 /tmp/ger.log | cut -c1-300
 cd /home/claude/hg/hg-engine; make -j2 > /tmp/make_g.log 2>&1 || { grep -i "error" /tmp/make_g.log | head; exit 1; }

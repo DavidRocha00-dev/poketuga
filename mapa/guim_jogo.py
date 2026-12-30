@@ -194,12 +194,12 @@ for x, y in [(x, 18) for x in range(19, 30)] + [(21, 32), (22, 32), (26, 32), (2
 # topo da Rota 1: as colunas 0 e 31 ficavam sem arvore (a mata tem largura impar) e viam-se de Guimaraes. Arvores a meio passo, um pouco a frente das vizinhas para nao lutarem com elas.
 REMATE = [(bx, by) for bx in (0, 30) for by in range(0, 12, 2)]
 CIDADE = T
-def gerar_bloco(T, perm, ARV, CAIXAS, yo, pred, Wt=32, extra=None, alta=None, sem=()):
+def gerar_bloco(T, perm, ARV, CAIXAS, yo, pred, Wt=32, extra=None, alta=None, sem=(), relevo=None, alturas=None, molde=None, sem_borda=(), claro=(), forro_rua=False):
     """gera o ficheiro de mapa do bloco cujas linhas da planta sao yo..yo+31."""
     Hh = len(T); cidade = T is CIDADE; cel = lambda t: [(x, y) for y in range(Hh) for x in range(Wt) if T[y][x] == t]
     loc = lambda cs: [(x, y - yo) for x, y in cs if yo <= y < yo + 32]
     rua = set((x, y - yo) for x, y in cel('calcada'))
-    borda, usados, sem = G.rebordos(rua, loc(cel('erva')))
+    borda, usados, sem = G.rebordos(rua, [q for q in loc(cel('erva')) if q not in sem_borda])
     assert not sem, ('rebordos sem peca', sem)
     copas, chao_arv = arvores(loc(ARV)); agua = loc(cel('agua'))
     if Hh == 128 and yo == 0 and min(a[0] for a in ARV if a[1] == 0) == 1:
@@ -253,6 +253,12 @@ def gerar_bloco(T, perm, ARV, CAIXAS, yo, pred, Wt=32, extra=None, alta=None, se
             t = T[y + yo][x]
             if t != 'agua': forro.setdefault({'calcada': 'road01', 'terra': 'cliff01'}.get(t, 'grass01'), []).append((x, y))
     for c, cs in forro.items(): mat[c] = mat.get(c, []) + chao(cs, y=G.FUNDO)      # o mesmo material e o mesmo desenho do chao de cima, bem mais abaixo
+    if forro_rua:                                      # a calcada estende-se um pouco por baixo do rebordo: nas juntas ve-se pedra e nao relva
+        for (x0, y0, x1, y1) in G.retangulos(loc(cel('calcada'))):
+            for ya in range(y0, y1, 6):
+                for xa in range(x0, x1, 6):
+                    a0, b0, a1, b1 = xa - .18, ya - .18, min(xa + 6, x1) + .18, min(ya + 6, y1) + .18; a0, a1 = max(a0, 0), min(a1, 32); q4 = [(a0, b1), (a1, b1), (a1, b0), (a0, b0)]
+                    mat['road01'] = mat.get('road01', []) + [(G.N_CIMA, [(int(G.mx(u)), G.FUNDO + 80, int(G.mx(w)), int((u - xa) * 256) + 256 * (xa % 2), int((w - ya) * 256) + 256 * (ya % 2)) for u, w in q4])]
     ra = alta if alta is not None else set(cel('alta'))
     for k, qs in G.erva_alta(set((x, y - yo) for (x, y) in ra), lambda x, y: 0 <= x < Wt and 0 <= y + yo < Hh and T[y + yo][x] in ('agua', 'arvore')).items(): mat[k] = mat.get(k, []) + qs
     # dentro da mata, o chao entre as copas passa a folhagem escura (viam-se pintas de erva clara)
@@ -279,7 +285,7 @@ def gerar_bloco(T, perm, ARV, CAIXAS, yo, pred, Wt=32, extra=None, alta=None, se
                 larg = larg if (y + k) % 2 == 0 else .85 - larg
                 x0, x1 = (x + 1 - larg, x + 1) if oeste else (x, x + larg); z0, z1 = y + k * .5, y + k * .5 + .5
                 escuro.append((G.N_CIMA, G.orientar([(int(G.mx(x0)), 1030, int(G.mx(z0)), 316, 700), (int(G.mx(x1)), 1030, int(G.mx(z0)), 356, 700), (int(G.mx(x1)), 1030, int(G.mx(z1)), 356, 740), (int(G.mx(x0)), 1030, int(G.mx(z1)), 316, 740)], (0, 1, 0))))
-    dentro = [c for c in dentro if c not in sem]
+    dentro = [c for c in dentro if c not in sem and c not in claro]
     dentro_tudo = frozenset(dentro)
     if Hh == 128 and yo == 0 and min(a[0] for a in ARV if a[1] == 0) == 1: dentro += [(x, y) for x in (0, 31) for y in range(11)]
     for y in range(32):
@@ -291,10 +297,11 @@ def gerar_bloco(T, perm, ARV, CAIXAS, yo, pred, Wt=32, extra=None, alta=None, se
     mat['tree01_re'] = mat.get('tree01_re', []) + escuro
     pe = lambda impar: chao([(bx + i, by + j - yo) for (bx, by) in ARV if yo <= by < yo + 32 and bx % 2 == impar for i in (0, 1) for j in (0, 1) if (bx + i, by + j - yo) not in dentro_tudo], partir=6)
     mat['tree01_un'] = pe(0) + [(n, [(v[0], v[1], v[2], v[3] + 256) + tuple(v[4:]) for v in q]) for n, q in pe(1)]      # arvores em colunas impares: o tronco desenhado no chao anda um mosaico com elas
+    if relevo: mat = relevo(mat)
     for k, qs in (extra or {}).items(): mat[k] = mat.get(k, []) + qs
-    modelo, info = G.novo_modelo(E.molde_mdl, mat)
+    modelo, info = G.novo_modelo(molde or E.molde_mdl, mat)
     pb = b''.join(struct.pack('<H', perm[y][x]) for y in range(yo, yo + 32) for x in range(Wt))
-    return G.ficheiro_mapa(MODELO_BASE, pb, pred, modelo, G.alturas_planas(16.0)), info
+    return G.ficheiro_mapa(MODELO_BASE, pb, pred, modelo, alturas or G.alturas_planas(16.0)), info
 
 guim_norte, i_n = gerar_bloco(T, perm, ARV, CAIXAS, 0, PRED[0], extra=edificios(0))
 guim_sul, i_s = gerar_bloco(T, perm, ARV, CAIXAS, 32, PRED[1], extra=edificios(32))
@@ -318,6 +325,34 @@ def junto_da_cidade(y0): return set((x, y) for y in range(32) for x in (30, 31) 
 for c in (0, 1):
     Tc = [r[32 * c:32 * c + 32] for r in R2T]; pc = [r[32 * c:32 * c + 32] for r in r2perm]; ac = [(bx - 32 * c, by) for (bx, by) in R2ARV if 32 * c <= bx < 32 * c + 32]
     for r in (0, 1): ROTA2[(c, r)], i_2 = gerar_bloco(Tc, pc, ac, [], 32 * r, R2PRED.get((c, r), b''), extra=R2.formas_do_bloco(c, r), alta=set((x - 32 * c, y) for y in range(64) for x in range(32 * c - 1, 32 * c + 33) if 0 <= x < 64 and R2T[y][x] == 'alta'), sem=junto_da_cidade(32 * r) if c else ()); print('rota 2', (c, r), i_2)
+# ---------- Braga: 4 blocos (2 x 2), ver braga_jogo.py ----------
+import braga_jogo as BR, braga_tex
+BRT, brperm, BRARV, BRPRED = BR.preparar(mapas); BRAGA = {}; MOLDE_BRAGA = braga_tex.molde(E.molde_mdl)
+for bx, by in BRARV:
+    for i in (0, 1):
+        for j in (0, 1): BRT[by + j][bx + i] = 'arvore'
+for c in (0, 1):
+    Tc = [r[32 * c:32 * c + 32] for r in BRT]; pc = [r[32 * c:32 * c + 32] for r in brperm]; ac = [(bx - 32 * c, by) for (bx, by) in BRARV if 32 * c <= bx < 32 * c + 32]
+    for r in (0, 1):
+        BRAGA[(c, r)], i_b = gerar_bloco(Tc, pc, ac, [], 32 * r, BRPRED.get((c, r), b''), extra=BR.formas_do_bloco(c, r), alta=set(), relevo=(lambda m: BR.relevar(m, 32, 0)) if (c, r) == (1, 0) else None, alturas=BR.alturas(c, r), molde=MOLDE_BRAGA,
+                                         sem_borda=set((x - 32 * c, y - 32 * r) for (x, y) in BR.SEM_BORDA), claro=set((x - 32 * c, y - 32 * r) for (x, y) in BR.CLARO), forro_rua=True); print('braga', (c, r), i_b); assert i_b['bytes'] < 61440, 'modelo grande demais para o jogo'
+MATA_SEM = set()
+# mata com o rio Este a passar, para os dois lados de Braga
+Tr = [['agua' if 23 <= y <= 26 else 'arvore' if y < 22 or y >= 28 else 'erva' for x in range(32)] for y in range(32)]
+mt_ = lambda: [['arvore'] * 32 for _ in range(32)] + [list(r) for r in Tr]                  # dois blocos de altura, para a estrada de Vila Real ter rebordo dos dois lados da costura
+OESTE, LESTE = mt_(), mt_()
+def estrada(M_, x0, x1, y):                                                                  # a estrada segue por entre a mata ate se perder de vista
+    for x in range(x0, x1 + 1):
+        for k in (-2, -1, 2, 3): M_[y + k][x] = 'erva'
+        for k in (0, 1): M_[y + k][x] = 'calcada'
+estrada(OESTE, 22, 31, 46); estrada(LESTE, 0, 9, 30)
+for y in (8, 9, 14, 15, 20, 21):
+    for x in range(32): LESTE[y][x] = 'erva'                                                 # ao pe dos muros da encosta nao ha arvores
+def bloco_viz(M_, col, cols, y0):
+    leste_n = col == 63 and y0 == 0; arv_ = [(bx, by) for by in range(0, 64, 2) for bx in range(0, 32, 2) if all(M_[by + j][bx + i] == 'arvore' for i in (0, 1) for j in (0, 1))]
+    return gerar_bloco(M_, [[0x8000] * 32 for _ in range(64)], arv_, [], y0, b'', alta=set(), forro_rua=True, relevo=(lambda m: BR.relevar(m, 64, 0)) if leste_n else None, extra=BR.mata_leste() if leste_n else None,
+                       claro=set((x, y) for y in BR.beira(BRT, col, y0) for x in cols) | (set((x, y) for x in range(32) for y in (6, 7, 12, 13, 18, 19)) if leste_n else set()))[0]
+VIZ_BRAGA = [bloco_viz(OESTE, 0, (30, 31), 0), bloco_viz(OESTE, 0, (30, 31), 32), bloco_viz(LESTE, 63, (0, 1), 0), bloco_viz(LESTE, 63, (0, 1), 32)]      # oeste (norte, sul), leste (norte, sul)
 # mata nossa para os blocos vizinhos (a mata de enchimento do jogo deixava ver pintas de erva entre as copas)
 MATA_SEM = set()
 def bloco_de_mata(sem):
@@ -344,7 +379,10 @@ for cy in range(8, 12):
     for cx in (20, 23): cel_m(cx, cy, N_GN + 1, 0, 0)                                                                                                    # mata dos dois lados da rota
 
 ORDEM_ROTA2 = [(c, r) for r in (0, 1) for c in (0, 1)]
-for (cx, cy) in [(18, 5), (19, 5), (20, 5), (18, 6), (18, 7), (18, 8), (19, 8)]: cel_m(cx, cy, N_GN + 1, 0, 0)                                                # mata a volta da Rota 2 (a norte ha de ser Braga)
+for (cx, cy) in [(18, 6), (18, 7), (18, 8), (19, 8)] + [(x, 3) for x in range(18, 22)] + [(18, 4), (21, 4)]: cel_m(cx, cy, N_GN + 1, 0, 0)                  # mata a volta da Rota 2 e de Braga
+ORDEM_BRAGA = [(c, r) for r in (0, 1) for c in (0, 1)]
+for k, (c, r) in enumerate(ORDEM_BRAGA): cel_m(BR.CX + c, BR.CY + r, N_GN + 18 + k, 0, BR.CAB)
+for k, (cx, cy) in enumerate(((18, 4), (18, 5), (21, 4), (21, 5))): cel_m(cx, cy, N_GN + 22 + k, 0, 0)
 for k, (c, r) in enumerate(ORDEM_ROTA2): cel_m(R2.CX + c, R2.CY + r, N_GN + 14 + k, 0, R2.CAB_ROTA)
 for cy in (12, 13):
     for cx in (20, 23): cel_m(cx, cy, N_GN + 1, 0, 0)      # mata dos dois lados de Entre-os-Rios (eram a Rota 29 e a Rota 27 antigas)
@@ -389,7 +427,10 @@ def regressos():
     for k, (cab_in, cab_out, pos) in enumerate(((63, 60, casa), (69, 67, centro))):
         r = struct.unpack_from('<HBBHHHHHHH', d, o + 18 * k); assert r[0] == cab_in and r[3] == cab_out and r[6] == cab_out, r
         struct.pack_into('<HBBHHHHHHH', d, o + 18 * k, r[0], r[1], r[2], cab_out, pos[0], pos[1], cab_out, pos[0], pos[1], r[9])
-    R1.cabecalhos(d); R2.cabecalhos(d)
+    for (k, cab_in, cab_out, pos) in ((2, 158, 73, (BR.GX + 49, BR.GY + 44)),):
+        r = struct.unpack_from('<HBBHHHHHHH', d, o + 18 * k); assert r[0] == cab_in and r[3] == cab_out, r
+        struct.pack_into('<HBBHHHHHHH', d, o + 18 * k, r[0], r[1], r[2], cab_out, *pos, cab_out, *pos, r[9])
+    R1.cabecalhos(d); R2.cabecalhos(d); BR.cabecalhos(d)
     assert d[0x2acb6:0x2acbe] in (bytes.fromhex('0f20814301200843'), bytes.fromhex('0f20814302200843')); d[0x2acba] = 2      # opcoes de origem: velocidade do texto 1 (media) -> 2 (rapida)
     open(p, 'wb').write(d); return casa, centro
 
@@ -402,11 +443,18 @@ if __name__ == '__main__':
     print('blocos:', i_n, i_s, i_r, '| ficheiros', len(guim_norte), len(guim_sul), len(rota1), '| caixas', len(CAIXAS))
     if '--so-ver' not in sys.argv:
         mapas2 = list(mapas); mapas2[E.FICHEIRO[0]], mapas2[E.FICHEIRO[1]] = E.novos
-        mapas2 += E.sul + [rota1, guim_sul, guim_norte] + MATAS + [ROTA[k] for k in ORDEM_ROTA] + [ROTA2[k] for k in ORDEM_ROTA2]; assert len(mapas2) == N_GN + 18
+        mapas2 += E.sul + [rota1, guim_sul, guim_norte] + MATAS + [ROTA[k] for k in ORDEM_ROTA] + [ROTA2[k] for k in ORDEM_ROTA2] + [BRAGA[k] for k in ORDEM_BRAGA] + VIZ_BRAGA; assert len(mapas2) == N_GN + 26
         eventos2 = list(eventos); eventos2[57] = bytes(E.out); eventos2[64] = bytes(out)
-        for k, v_ in {**R1.eventos(ROTA_PLACAS), **R2.eventos()}.items(): eventos2[k] = v_
+        for k, v_ in {**R1.eventos(ROTA_PLACAS), **R2.eventos(), **BR.eventos(), **BR.interiores(eventos)}.items(): eventos2[k] = v_
         matrizes2 = list(E.matrizes); matrizes2[0] = bytes(m0)
         open(RAIZ + '0/6/5', 'wb').write(G.narc_escrever(E.MAPAS, mapas2)); open(RAIZ + '0/3/2', 'wb').write(G.narc_escrever(E.EVENTOS, eventos2)); open(RAIZ + '0/4/1', 'wb').write(G.narc_escrever(E.MATRIZES, matrizes2))
+        # pacote de texturas de Braga (area 3): o mesmo que o das outras terras, ja com as cores de Portugal, mais as texturas proprias
+        import entre_os_rios as EO, aplicar
+        for q_ in ('0/4/2', '0/4/4'):
+            if not os.path.exists(ORIG + q_.replace('/', '')): shutil.copy(RAIZ + q_, ORIG + q_.replace('/', ''))
+        tx = open(ORIG + '044', 'rb').read(); tl = G.narc_ler(tx); pk = bytearray(tl[2]); aplicar.calcada_completa(pk, 0); EO.granito_e_terra(pk, 0); EO.telhas_e_pormenores(pk, 0); EO.remate_da_terra(pk, 0)
+        tl[3] = braga_tex.pacote(pk); open(RAIZ + '0/4/4', 'wb').write(G.narc_escrever(tx, tl))
+        ax = open(ORIG + '042', 'rb').read(); al = G.narc_ler(ax); al[3] = struct.pack('<4H', 0, 3, 0, 257); open(RAIZ + '0/4/2', 'wb').write(G.narc_escrever(ax, al))
         # objetos do chao e bagas: o nome sai sem o artigo ingles ("a Potion" -> "Potion"): comando 843 -> 194 nos guioes 141, 145 e 146
         gd = open(RAIZ + '0/1/2', 'rb').read(); gs = G.narc_ler(gd)
         for k in (141, 145, 146):

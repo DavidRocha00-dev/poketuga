@@ -14,7 +14,7 @@ def preparar(P):
                 if x in p.get('passa', []): continue
                 assert g[y][x] in ('erva', 'arvore') or p['tipo'] in ('passagem', 'arco'), (p['nome'], 'em cima de', g[y][x], x, y)
                 oc[(x, y)] = p['nome']; g[y][x] = 'erva'
-        for (x, y) in p['portas']: assert g[y][x] in RUA, ('porta sem rua', p['nome'], x, y, g[y][x])
+        for (x, y) in p['portas']: assert y < 0 or g[y][x] in RUA, ('porta sem rua', p['nome'], x, y, g[y][x])
         if p['tipo'] not in ('passagem', 'centro', 'loja', 'casa', 'azul', 'arco', 'torre'): assert p['w'] % 2 and p['portas'][0][0] == p['x'] + p['w'] // 2, ('porta fora do centro', p['nome'])
     arv = []
     for by in range(0, H, 2):
@@ -41,7 +41,7 @@ def preparar(P):
         for n in viz:
             if n not in vis and n not in fech and livre(*n): vis[n] = vis[q] + (9 if n == passa.get(q) else 1); f.append(n)
     for p in P.PREDIOS:
-        for q in p['portas']: assert q in vis, ('porta onde nao se chega', p['nome'], q)
+        for q in p['portas']: assert q[1] < 0 or q in vis, ('porta onde nao se chega', p['nome'], q)
     for (n, t, x, y) in P.PONTOS: assert any((x + i, y + j) in vis for i in range(-3, 4) for j in range(-3, 4)), ('sitio onde nao se chega', t)
     return g, arv, vis, oc
 S = 24
@@ -123,5 +123,5 @@ def desenhar(P):
 from folha2 import pdf
 if __name__ == '__main__':
     for P, n in ((rota2, 'rota2'), (braga, 'braga')):
-        g, arv, vis, oc = preparar(P); print(n, 'passos:', vis.get((42, 0) if n == 'rota2' else (63, 31)), '| manchas', len(getattr(P, 'ALTA', [])))
+        g, arv, vis, oc = preparar(P); print(n, 'passos:', vis.get((42, 9) if n == 'rota2' else (63, 31)), '| manchas', len(getattr(P, 'ALTA', [])))
     pdf(sys.argv[1], desenhar, rota2, braga)

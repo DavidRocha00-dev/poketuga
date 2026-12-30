@@ -33,7 +33,7 @@ def preparar(mapas):
         for y in range(p['y'], p['y'] + p['h']):
             for x in range(p['x'], p['x'] + p['w']): T[y][x] = 'erva'
         fecha(p['x'], p['y'], p['x'] + p['w'] - 1, p['y'] + p['h'] - 1)
-        for i in (0, 1): reserva[(sx + i, sy)] = 0x066e; reserva[(nx + i, ny)] = 0x006f
+        for i in (0, 1): reserva[(sx + i, sy)] = 0x066e; reserva[(nx + i, ny)] = 0x006f      # a porta norte da casa de Braga cai ja na cidade (linha -1): ver braga_jogo.py
         predio(r2[0:48], sx - 18, sy - 5, sx, sy)
     # termas: predio nosso, com a porta das casas do HeartGold (registo 7 do mapa 5, original em (3, 15))
     t = TERMAS
@@ -64,7 +64,8 @@ def preparar(mapas):
         for x in range(RW):
             if T[y][x] == 'arvore' and (x, y) not in feito: T[y][x] = 'erva'
     perm = [[{'alta': 0x0002, 'agua': 0x0015}.get(T[y][x], 0) for x in range(RW)] for y in range(RH)]
-    for (x, y), v in reserva.items(): perm[y][x] = v
+    for (x, y), v in reserva.items():
+        if y >= 0: perm[y][x] = v
     for (x, y) in pontes: perm[y][x] = 0
     for (x, y) in feito: perm[y][x] = 0x8000
     for (bx, by) in ARV:                                              # as duas linhas a norte de cada arvore ficam debaixo da copa: fecha-se, para ninguem andar escondido
@@ -144,13 +145,14 @@ def eventos():
     po = []
     for p, cab in ((PASS_SUL, CAB_PASS_SUL), (PASS_NORTE, CAB_PASS_NORTE)):
         for k, (x, y) in enumerate(portas_de(p)):
+            if y < 0: continue                                       # essa porta pertence aos eventos de Braga
             for i in (0, 1): po.append(porta(*g((x + i, y)), cab, k))
     po.append(porta(*g((TERMAS['portas'][0][0], TERMAS['portas'][0][1] - 1)), CAB_TERMAS, 0))
     balcao = pessoa(0, 0x18a, 1, 1, 8, L, mov=17)
     return {31: R1.ficheiro(pl, pe, po, []),
             94: R1.ficheiro([], [balcao, pessoa(1, 346, 2, 7, 6, N, mov=3, rx=1, rz=1)], [porta(5, 12, CAB_ROTA, 0), porta(5, 2, CAB_ROTA, 2)], []),
-            100: R1.ficheiro([], [balcao, pessoa(1, 34, 3, 5, 3, S)], [porta(5, 12, CAB_ROTA, 4), porta(5, 2, CAB_ROTA, 6)], []),      # o agente tapa a porta de Braga ate a cidade existir
-            139: R1.ficheiro([], [pessoa(0, 168, 1, 5, 5, S)], [porta(5, 9, CAB_ROTA, 8)], [])}
+            100: R1.ficheiro([], [balcao, pessoa(1, 319, 3, 7, 6, N, mov=3, rx=1, rz=1)], [porta(5, 12, CAB_ROTA, 4), porta(5, 2, 73, 0)], []),      # a norte sai-se ja em Braga
+            139: R1.ficheiro([], [pessoa(0, 168, 1, 5, 5, S)], [porta(5, 9, CAB_ROTA, 6)], [])}
 def cabecalhos(arm9):
     h = lambda k: 0xF6BE0 + 24 * k; pp = lambda k, o, v: struct.pack_into('<H', arm9, h(k) + o, v)
     molde_pass, molde_termas, sec = bytes(arm9[h(134):h(134) + 24]), bytes(arm9[h(233):h(233) + 24]), arm9[h(CAB_ROTA) + 18]
