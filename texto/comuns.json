@@ -1,0 +1,58 @@
+{
+ "190": {
+  "0": "Prof. Elm: Toca numa Poké Ball\\npara veres que Pokémon tem!",
+  "1": "Prof. Elm: Gostas do {COLOR 3}REBENTIM{COLOR 0},\\no Pokémon de Planta?",
+  "2": "Prof. Elm: Ficas com o {COLOR 1}BRASITO{COLOR 0},\\no Pokémon de Fogo?",
+  "3": "Prof. Elm: Queres o {COLOR 2}GOTIÇO{COLOR 0},\\no Pokémon de Água?",
+  "4": "{COLOR 3}REBENTIM{COLOR 0}, de Planta,\\nestá nesta Poké Ball!",
+  "5": "{COLOR 1}BRASITO{COLOR 0}, de Fogo,\\nestá nesta Poké Ball!",
+  "6": "{COLOR 2}GOTIÇO{COLOR 0}, de Água,\\nestá nesta Poké Ball!",
+  "7": "Quando decidires, toca na Poké Ball!",
+  "8": "Toca na Poké Ball para escolher.\\nToca fora para mudar."
+ },
+ "199": {
+  "0": "{STRVAR_1 3, 0, 0} recebeu\\n{STRVAR_1 8, 1, 0}!",
+  "1": "A mochila está cheia...",
+  "2": "{STRVAR_1 3, 0, 0} guardou {STRVAR_1 8, 1, 0}\\nem {STRVAR_1 8, 2, 0}.",
+  "3": "{STRVAR_1 3, 0, 0} encontrou\\n{STRVAR_1 8, 1, 0}!",
+  "4": "Encontraste {STRVAR_1 8, 0, 0}!\\rQue pena!\\nA mochila está cheia...",
+  "5": "{STRVAR_1 3, 0, 0} guardou {STRVAR_1 8, 1, 0}\\nna mochila.",
+  "6": "{STRVAR_1 3, 0, 0} encontrou\\n{STRVAR_1 8, 1, 0} {STRVAR_1 6, 2, 0}!",
+  "7": "{STRVAR_1 3, 0, 0} recebeu\\n{COLOR 2}{STRVAR_1 8, 1, 0}{COLOR 0}!",
+  "8": "{STRVAR_1 3, 0, 0} recebeu\\n{COLOR 1}{STRVAR_1 8, 1, 0}{COLOR 0}!",
+  "9": "{STRVAR_1 3, 0, 0} guardou {STRVAR_1 8, 1, 0}\\nem {COLOR 2}{STRVAR_1 31, 2, 0}{COLOR 0}."
+ },
+ "210": {
+  "3": "{STRVAR_1 3, 0, 0} encontrou\\n{STRVAR_1 8, 1, 0}!",
+  "4": "Encontraste {STRVAR_1 8, 0, 0}!\\rQue pena!\\nA mochila está cheia...",
+  "6": "{STRVAR_1 3, 0, 0} encontrou\\n{STRVAR_1 8, 1, 0} {STRVAR_1 6, 2, 0}!",
+  "9": "{STRVAR_1 3, 0, 0} guardou {STRVAR_1 8, 1, 0}\\nem {COLOR 2}{STRVAR_1 31, 2, 0}{COLOR 0}."
+ },
+ "040": {
+  "0": "Olá! Bem-vindo ao Centro Pokémon.\\rAqui tratamos dos Pokémon cansados.\\rQueres pôr os teus a descansar?{YESNO 0}",
+  "1": "Muito bem, fico com eles\\nsó uns segundos.",
+  "2": "Obrigada por esperares.\\rOs teus Pokémon estão como novos.\\r",
+  "3": "Volta sempre que quiseres!",
+  "6": "Que bom ver-te, {STRVAR_1 3, 0, 0}!\\nO costume, não é? {YESNO 0}",
+  "7": "Fico com os teus Pokémon\\nsó uns segundos.",
+  "8": "Obrigada por esperares.",
+  "9": "Até à próxima!",
+  "11": "{STRVAR_1 3, 0, 0} já não tem\\nPokémon para combater!\\r{STRVAR_1 3, 0, 0} viu tudo escuro!",
+  "13": "Queres gravar\\na tua aventura? {YESNO 0}",
+  "14": "Já há uma gravação.\\nGravar por cima? {YESNO 0}",
+  "15": "A gravar a tua aventura...\\nNão desligues.",
+  "16": "Aventura gravada!",
+  "21": "A gravar muita coisa...\\nNão desligues.",
+  "25": "Recebeste {STRVAR_1 8, 0, 0}!",
+  "27": "Que pena!\\nA mochila está cheia...",
+  "28": "{STRVAR_1 3, 0, 0} recebeu\\n{COLOR 2}{STRVAR_1 8, 1, 0}{COLOR 0}!",
+  "29": "{STRVAR_1 3, 0, 0} recebeu\\n{COLOR 1}{STRVAR_1 8, 1, 0}{COLOR 0}!",
+  "30": "{STRVAR_1 3, 0, 0} guardou {STRVAR_1 8, 1, 0}\\nem {COLOR 2}{STRVAR_1 31, 2, 0}{COLOR 0}.",
+  "31": "{STRVAR_1 3, 0, 0} guardou {STRVAR_1 8, 1, 0}\\nem {COLOR 2}{STRVAR_1 31, 2, 0}{COLOR 0}.",
+  "38": "Bem-vindo!\\nO que vai ser?",
+  "81": "Queres gravar\\na tua aventura?",
+  "82": "Já há uma gravação.\\nGravar por cima?",
+  "84": "Olá! Bem-vindo ao Centro Pokémon.\\rAqui tratamos dos Pokémon cansados.\\rQueres pôr os teus a descansar? {YESNO 0}",
+  "89": "{STRVAR_1 3, 0, 0} guardou {STRVAR_1 8, 1, 0}\\nem {COLOR 2}{STRVAR_1 27, 2, 0}{COLOR 0}.\\r"
+ }
+}

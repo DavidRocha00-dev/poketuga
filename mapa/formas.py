@@ -3,7 +3,7 @@ Coordenadas em mosaicos da planta (podem ter casas decimais); alturas em mosaico
 {material: [quads]}. Materiais: wall01_g (face de granito), wall01_d (topo de granito), egrass_ri (telha), egrass_ro (tijolo),
 egrass_u (porta), egrass_v (janela). As quatro texturas pequenas (16x16) NAO repetem: cada quad usa a textura inteira ou parte dela."""
 from genmapa import Y0, M_, orientar
-G, D, TELHA, TIJOLO, PORTA, JANELA = 'wall01_g', 'wall01_d', 'egrass_ri', 'egrass_ro', 'egrass_u', 'egrass_v'
+G, D, TELHA, TIJOLO, PORTA, JANELA = 'wall01_g', 'wall01_d', 'sea_rock', 'sea_line02', 'bridge_b', 'bridge_c'
 class Forma:
     def __init__(self, zo=0): self.q = {}; self.zo = zo
     def X(self, x): return int(round((x - 16) * M_))
@@ -63,7 +63,7 @@ class Forma:
     # --- pormenores ---
     def painel(self, mat, x0, x1, z, h0, h1):
         """porta ou janela pousada numa parede virada a sul (um pouco a frente dela, para nao piscar)."""
-        self.sul(mat, x0, x1, z + .02, h0, h1, uv=(0, 256, 0, 256))
+        self.sul(mat, x0, x1, z + .06, h0, h1, uv=(0, 256, 0, 256))
     def chamine(self, x, z, h0, h1, l=.5):
         a = l / 2; alt = h1 - h0; v = min(256, int(alt * 128))
         self.sul(G, x - a, x + a, z + a, h0, h1); self.lado(G, x + a, z - a, z + a, h0, h1, True); self.lado(G, x - a, z - a, z + a, h0, h1, False)      # chamines de granito (a textura de tijolo passou a oliveira + inscricao)
@@ -101,11 +101,21 @@ class Forma:
             for b in (.12, 1.52): self.caixa(x + a, z + b, x + a + .36, z + b + .36, 1.5, base=.16)
         self.caixa(x + .04, z + .04, x + 1.96, z + 1.96, .22, base=1.66); self.piramide(x + .04, z + .04, x + 1.96, z + 1.96, 1.88, 3.1)
         self.caixa(x + .9, z + .9, x + 1.1, z + 1.1, 1.15, base=.16); self.caixa(x + .62, z + .92, x + 1.38, z + 1.08, .16, base=.9)
-    def chafariz(self, x, z, agua='sea_un'):
+    def agua(self, x0, z0, x1, z1, h):
+        """agua do HeartGold (sea_un + sea_on, que o jogo anima), a escala do mundo; h = altura da superficie."""
+        uv = (int(x0 * 256) % 512, int(x0 * 256) % 512 + int((x1 - x0) * 256), int(z0 * 256) % 512, int(z0 * 256) % 512 + int((z1 - z0) * 256))
+        self.tampo('sea_un', x0, z0, x1, z1, h - .09, uv=uv); self.tampo('sea_on', x0, z0, x1, z1, h, uv=uv)
+    def bacia(self, x0, z0, x1, z1, h, b=.2, base=0, fundo=.14):
+        """tanque de granito: quatro muretes e a agua um pouco abaixo do rebordo."""
+        self.sul(G, x0, x1, z1, base, base + h); self.lado(G, x1, z0, z1, base, base + h, True); self.lado(G, x0, z0, z1, base, base + h, False); t = base + h
+        self.tampo(D, x0, z0, x1, z0 + b, t); self.tampo(D, x0, z1 - b, x1, z1, t); self.tampo(D, x0, z0 + b, x0 + b, z1 - b, t); self.tampo(D, x1 - b, z0 + b, x1, z1 - b, t)
+        self.sul(G, x0 + b, x1 - b, z0 + b, t - fundo - .1, t)
+        self.agua(x0 + b, z0 + b, x1 - b, z1 - b, t - fundo)
+    def chafariz(self, x, z):
         """chafariz 2x2: tanque de granito com agua, coluna, taca e remate."""
-        self.caixa(x + .1, z + .1, x + 1.9, z + 1.9, .46); self.tampo(agua, x + .28, z + .28, x + 1.72, z + 1.72, .47, uv=(0, 256, 0, 256))
-        self.caixa(x + .82, z + .82, x + 1.18, z + 1.18, 1.0, base=.46); self.caixa(x + .5, z + .5, x + 1.5, z + 1.5, .15, base=1.46)
-        self.tampo(agua, x + .62, z + .62, x + 1.38, z + 1.38, 1.62, uv=(0, 128, 0, 128)); self.caixa(x + .9, z + .9, x + 1.1, z + 1.1, .42, base=1.61)
+        self.bacia(x + .06, z + .06, x + 1.94, z + 1.94, .5, b=.24)
+        self.caixa(x + .82, z + .82, x + 1.18, z + 1.18, 1.0, base=.3); self.bacia(x + .52, z + .52, x + 1.48, z + 1.48, .26, b=.16, base=1.3, fundo=.1)
+        self.caixa(x + .9, z + .9, x + 1.1, z + 1.1, .5, base=1.4)
     def oliveira(self, x, z):
         """oliveira 2x2: tronco grosso a vista, copa larga, baixa e irregular, verde-acinzentada (textura propria na metade de cima de egrass_ro)."""
         cx, cz = x + 1, z + 1.25; fol = (0, 256, 0, 92)
@@ -117,10 +127,8 @@ class Forma:
         self.caixa_de(TIJOLO, fol, cx - .6, cz - .7, cx + .62, cz + .14, .36, base=1.55); self.caixa_de(TIJOLO, fol, cx - .3, cz - .45, cx + .34, cz - .02, .22, base=1.91)
     def tanques(self, x0, z0, x1, z1):
         """tanques de curtir: um macico de granito com tres tanques de agua em cima."""
-        self.caixa(x0, z0, x1, z1, .32); n = 3; l = (x1 - x0 - .25) / n
-        for i in range(n):
-            a = x0 + .25 + i * l
-            self.tampo('sea_un', a, z0 + .25, a + l - .25, z1 - .25, .33, uv=(0, 256, 0, 256))
+        n = 3; l = (x1 - x0) / n
+        for i in range(n): self.bacia(x0 + i * l, z0, x0 + (i + 1) * l, z1, .46, b=.18)
     def cancela(self, x, z0, z1):
         """barreira a toda a largura de uma estrada que corre de oeste para leste: tres marcos de granito e duas traves vermelhas."""
         for z in (z0 + .16, (z0 + z1) / 2, z1 - .16): self.caixa(x - .15, z - .15, x + .15, z + .15, 1.05)

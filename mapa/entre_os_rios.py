@@ -19,16 +19,18 @@ def paleta(rom, pos, nome, regra, n=16):
         if nv and tuple(nv) != tuple(c): struct.pack_into('<H', rom, a + 2 * i, bgr555(nv)); mud += 1
     return mud
 
+SOCO = {0: (128, 126, 118), 1: (152, 150, 140)}      # soco de granito das casas pequenas
 CAL_A, CAL_B = cores.cal(.47, .75), cores.cal(.63, .94)
 def predios(rom):
     pos = localizar(rom, '0/7/0', 0); r = {}
     # casa do jogador: telhado azul -> telha; tabuas -> cal (as traves escuras ficam cor de granito)
     r['wk_hh_a'] = paleta(rom, pos, 'wk_hh_a_pl', lambda i, c: cores.telha(c) if 3 <= i <= 7 else CAL_A(c) if 8 <= i <= 13 else None)
     r['wk_hh_b'] = paleta(rom, pos, 'wk_hh_b_pl', lambda i, c: cores.telha(c) if 8 <= i <= 12 else None)
-    # casas dos vizinhos: telhado verde-agua -> telha; paredes -> cal; a barra azul fica (barra pintada)
-    r['wak_h01_a'] = paleta(rom, pos, 'wak_h01_a_pl', lambda i, c: cores.telha(c) if 4 <= i <= 8 else CAL_B(c) if 10 <= i <= 13 else None)
+    # casas dos vizinhos: telhado verde-agua -> telha; paredes -> cal; a barra azul passa a soco de granito
+    r['wak_h01_a'] = paleta(rom, pos, 'wak_h01_a_pl', lambda i, c: cores.telha(c) if 4 <= i <= 8 else CAL_B(c) if 10 <= i <= 13 else SOCO.get(i - 2))
     # laboratorio: telhado -> telha; paredes cinzentas ficam (granito)
     r['wk_labo_a'] = paleta(rom, pos, 'wk_labo_a_pl', lambda i, c: cores.telha(c) if i <= 4 else None)
+    r['wk_labo_b'] = paleta(rom, pos, 'wk_labo_b_pl', lambda i, c: {3: (92, 100, 96), 4: (116, 124, 118), 5: (152, 160, 152)}.get(i))      # canos azuis -> zinco
     # porta azul das casas -> verde-garrafa
     r['wk_door2'] = paleta(rom, pos, 'wk_door2_pl', lambda i, c: cores.verde_porta(c) if i <= 3 else None)
     return r
@@ -62,10 +64,10 @@ def telhas_e_pormenores(rom, pos2):
     import telha, struct
     from por_textura import por, bgr555
     from nitro import btx_tex0
-    for tex, pl, f in (('egrass_ri', 'egrass_ri_pl', telha.telha), ('egrass_v', 'egrass_v_pl', telha.janela), ('egrass_ro', 'egrass_ro_pl', telha.oliva_letreiro), ('egrass_u', 'egrass_u_pl', telha.porta)):
+    for tex, pl, f in (('beach_sub', 'beach_sub_pl', telha.telha), ('pond_un', 'pond_un', telha.janela), ('r_climb', 'r_climb_pl', telha.oliva_letreiro), ('pond_edge', 'pond_edge', telha.porta)):
         por(rom, pos2, tex, pl, f(), None)
     t = btx_tex0(rom, pos2)
-    for nome, cores in (('egrass_ri_pl', telha.PAL_TJ), ('egrass_ro_pl', telha.PAL_OL), ('egrass_u_pl', telha.PAL_PORTA)):
+    for nome, cores in (('beach_sub_pl', telha.PAL_TJ), ('r_climb_pl', telha.PAL_OL), ('pond_edge', telha.PAL_PORTA)):
         a = t.pal_abs(next(p for p in t.pal if p['name'] == nome))
         for i, c in enumerate(cores): struct.pack_into('<H', rom, a + 2 * i, bgr555(c))
 
@@ -79,13 +81,13 @@ def casas_de_guimaraes(rom, pos):
     """casas que vieram de Cherrygrove: telhado cor-de-rosa -> telha de barro; tabuas -> cal; porta vermelha -> verde-garrafa."""
     CAL = cores.cal(.56, .9); r = {}
     TELHA = {0: (150, 62, 40), 1: (176, 78, 48), 2: (198, 96, 58), 3: (214, 116, 72), 13: (228, 140, 92), 5: (228, 140, 92)}      # rampa de telha de barro, do escuro para o claro
-    r['yo_h01_a'] = paleta(rom, pos, 'yo_h01_a_pl', lambda i, c: TELHA[i] if i in (0, 1, 2, 3, 13) else CAL(c) if 9 <= i <= 12 else None)
+    r['yo_h01_a'] = paleta(rom, pos, 'yo_h01_a_pl', lambda i, c: TELHA[i] if i in (0, 1, 2, 3, 13) else CAL(c) if 9 <= i <= 12 else SOCO.get(i - 6))
     r['yo_h01_b'] = paleta(rom, pos, 'yo_h01_b_pl', lambda i, c: TELHA[i] if i in (0, 1, 2, 3, 5) else None)
     r['yo_door1'] = paleta(rom, pos, 'yo_door1_pl', lambda i, c: cores.verde_porta(c) if i in (0, 1, 2, 6) else None)
     return r
 
 def aplicar_tudo(rom):
-    pos2, _ = aplicar.localizar(rom, 2); aplicar.calcada_completa(rom, pos2); ponte_de_pedra(rom, pos2); vinhas(rom, pos2); granito_e_terra(rom, pos2); telhas_e_pormenores(rom, pos2); remate_da_terra(rom, pos2)
+    pos2, _ = aplicar.localizar(rom, 2); aplicar.calcada_completa(rom, pos2); vinhas(rom, pos2); granito_e_terra(rom, pos2); telhas_e_pormenores(rom, pos2); remate_da_terra(rom, pos2)
     pos7 = localizar(rom, '0/7/0', 0)             # antes de mexer nas paletas, senao ja nao se encontra o pacote
     r = predios(rom); r.update(casas_de_guimaraes(rom, pos7)); return r
 

@@ -1,7 +1,7 @@
 """Textos da Rota 1, das casas de passagem, da quinta e das saidas de Entre-os-Rios. Correr DEPOIS de aplicar_texto.py."""
 T = '/home/claude/hg/portugal/texto'; DEST = '/home/claude/hg/hg-engine/data/text/custom'
 NOME = '{STRVAR_1 3, 0, 0}'
-R1 = [f'Lyra: {NOME}!\\rJá tens o teu Pokémon!\\r', f'Ethan: {NOME}!\\rJá tens o teu Pokémon!\\r',
+R1 = [f'Lyra: {NOME}! Espera por mim!\\rJá tens o teu Pokémon!\\r', f'Ethan: {NOME}! Espera por mim!\\rJá tens o teu Pokémon!\\r',
       'Lyra: Sabes apanhar Pokémon\\nselvagens com Poké Balls?\\rVê como se faz!\\r', 'Ethan: Sabes apanhar Pokémon\\nselvagens com Poké Balls?\\rVê como se faz!\\r',
       'Lyra: É assim!\\rPrimeiro cansa-se o Pokémon,\\ndepois atira-se a Poké Ball.\\rToma, leva estas.\\r', 'Ethan: É assim!\\rPrimeiro cansa-se o Pokémon,\\ndepois atira-se a Poké Ball.\\rToma, leva estas.\\r',
       'Lyra: Guimarães é sempre em frente,\\npelo caminho de terra.\\rAté já!\\r', 'Ethan: Guimarães é sempre em frente,\\npelo caminho de terra.\\rAté já!\\r',
@@ -24,7 +24,11 @@ gravar('373', R1); gravar('374', PASSAGEM); gravar('376', QUINTA)
 m = open(f'{DEST}/542.txt', encoding='utf-8', newline='').read().split('\r\n')
 if m[-1] == '': m.pop()
 m = m[:38]; assert len(m) == 38, len(m)
-m += ['A estrada do Porto está fechada.\\rNão se vê um palmo à frente\\ncom este nevoeiro.', 'A estrada da Régua está cortada.\\rCaiu um muro em cima do caminho.']
+m += ['A estrada do Porto está fechada.\\rNão se vê um palmo à frente\\ncom este nevoeiro.', 'A estrada da Régua está cortada.\\rCaiu um muro em cima do caminho.',
+      'Capela da vila. A porta só abre\\nem dia de festa.', 'Um chafariz de granito.\\rA água vem fresca, mesmo no verão.',
+      'Um barco rabelo, carregado de pipas.\\rAntes da estrada, o vinho descia\\no Douro nestes barcos até ao Porto.']
+m = m[:43]; assert len(m) == 43, len(m)
+m += [f'Lyra: Olá, {NOME}!\\rDesculpa lá o meu Marill,\\nnão para quieto um segundo.\\rO professor Elm anda à tua procura.\\nEle está no laboratório.\\r', f'Ethan: Olá, {NOME}!\\rDesculpa lá o meu Marill,\\nnão para quieto um segundo.\\rO professor Elm anda à tua procura.\\nEle está no laboratório.\\r']
 gravar('542', m)
 for n in ('373', '374', '376', '542'):
     for l in open(f'{DEST}/{n}.txt', encoding='utf-8').read().split('\n'):

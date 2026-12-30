@@ -103,6 +103,49 @@ def novo_modelo(molde, por_material):
     struct.pack_into('<I', novo, M.mdl0 + 4, (m - M.mdl0) + tam); struct.pack_into('<I', novo, 8, len(novo))
     return bytes(novo), dict(quads=nq, vertices=nv, bytes=len(novo))
 
+# ---------- materiais livres do molde religados a texturas nossas (nomes de textura e de paleta trocados dentro do modelo) ----------
+RELIGAR = {'sea_rock': ('beach_sub', 'beach_sub_pl'), 'sea_line02': ('r_climb', 'r_climb_pl'), 'bridge_b': ('pond_edge', 'pond_edge'), 'bridge_c': ('pond_un', 'beach_sub_pl')}      # telha, folhagem/inscricao, porta, janela (paleta da telha)
+def religar(molde):
+    """devolve o molde com os materiais de RELIGAR ligados as texturas novas, com as marcas de uma textura de 16x16."""
+    from nsbmd import dic
+    M = Modelo(molde); d = bytearray(molde); mo = M.m + M.o_mat; o_tex, o_pal = struct.unpack_from('<HH', d, mo)
+    for k, o in enumerate((o_tex, o_pal)):
+        nomes, dados, tam, pd = dic(molde, mo + o); esz = struct.unpack_from('<H', molde, pd - 4)[0]; ini = pd + esz * len(nomes)
+        for mat, novo in RELIGAR.items():
+            i = M.mat_nomes.index(mat); velho = (M.tex if k == 0 else M.pal)[i]; j = nomes.index(velho); d[ini + 16 * j: ini + 16 * (j + 1)] = novo[k].encode().ljust(16, b'\0')
+    base = M.mat_off[M.mat_nomes.index('egrass')]
+    for mat in RELIGAR: o = M.mat_off[M.mat_nomes.index(mat)]; d[o + 4: o + 44] = molde[base + 4: base + 44]
+    N = Modelo(bytes(d))
+    for mat, (t, p) in RELIGAR.items(): i = N.mat_nomes.index(mat); assert N.tex[i] == t and N.pal[i] == p, (mat, N.tex[i], N.pal[i])
+    return bytes(d)
+
+def erva_alta(alta, evitar=lambda x, y: False):
+    """erva alta como no HeartGold: miolo nos mosaicos e, a volta, uma orla de meio mosaico (lados, cantos de fora e cantos de dentro) com contorno e sombra.
+    alta: conjunto de mosaicos em coordenadas do bloco (pode ter mosaicos fora de 0..31, dos blocos vizinhos)."""
+    DZ = .12; q = {'egrass': [], 'egrass_u': [], 'egrass_v': [], 'egrass_ro': [], 'egrass_ri': []}
+    def quad(mat, x0, z0, x1, z1, s0, t0, s1, t1):
+        X0, X1, Z0, Z1 = int(mx(x0)), int(mx(x1)), int(mx(z0 + DZ)), int(mx(z1 + DZ))
+        q[mat].append((N_CIMA, [(X0, 1152, Z1, s0, t1), (X1, 1152, Z1, s1, t1), (X1, 1152, Z0, s1, t0), (X0, 1152, Z0, s0, t0)]))
+    for (x0, y0, x1, y1) in retangulos([c for c in alta if 0 <= c[0] < 32 and 0 <= c[1] < 32]):
+        for ya in range(y0, y1, 6):
+            for xa in range(x0, x1, 6): xb, yb = min(xa + 6, x1), min(ya + 6, y1); quad('egrass', xa, ya, xb, yb, 0, 0, (xb - xa) * 256, (yb - ya) * 256)
+    em = lambda hx, hy: (hx // 2, hy // 2) in alta                      # meio mosaico
+    for hy in range(64):
+        for hx in range(64):
+            if em(hx, hy) or evitar(hx // 2, hy // 2): continue
+            e, d_, c, b = em(hx - 1, hy), em(hx + 1, hy), em(hx, hy - 1), em(hx, hy + 1); x, y = hx / 2, hy / 2
+            lado = (e or d_); cima = (c or b); sq = lambda m, s, t: quad(m, x, y, x + .5, y + .5, s, t, s + 128, t + 128)
+            ss = 128 if e else 0; tt = 128 if c else 0
+            if lado and cima: sq('egrass_ri', 0 if e else 128, 0 if c else 128)
+            elif lado: sq('egrass_v', ss, 128 * (hy % 2))
+            elif cima: sq('egrass_u', 128 * (hx % 2), tt)
+            else:
+                diag = [(dx, dy) for dx in (-1, 1) for dy in (-1, 1) if em(hx + dx, hy + dy)]
+                if diag: sq('egrass_ro', 128 if diag[0][0] == -1 else 0, 128 if diag[0][1] == -1 else 0)
+    return {k: v for k, v in q.items() if v}
+
+FUNDO = 864                                       # altura do forro: bem abaixo do chao (o Delta/melonDS nao separa camadas a menos de ~16 unidades)
+
 # ---------- alturas, colisoes, predios ----------
 def alturas_planas(y=16.0):
     f = lambda v: int(round(v * 4096))

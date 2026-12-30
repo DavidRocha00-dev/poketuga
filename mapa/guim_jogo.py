@@ -64,7 +64,7 @@ c = pr[1]; x0, y0, x1, y1 = c['x'], c['y'], c['x'] + c['w'], c['y'] + c['h']    
 fechar(x0, y0, x1 - 1, y1 - 1)                                                          # por baixo do castelo fica erva (a terra dava uma franja ao longo dos flancos)
 pg = c['x'] + c['px']                                                                   # coluna da porta (15); a porta tem 2 mosaicos
 TORRES = [(x0, y0), (x1 - 2, y0), (x0, y1 - 2), (x1 - 2, y1 - 2), (x0, y0 + 4), (x1 - 2, y0 + 4), (pg - 2, y1 - 2), (pg + 2, y1 - 2)]
-HM, HT, HK = 2.8, 4.0, 6.5                                                              # alturas: muros, torres, torre de menagem
+HM, HT, HK = 3.1, 4.2, 6.5                                                              # alturas: muros, torres, torre de menagem
 alt_torre = lambda k: HT + (.5 if k >= 6 else 0)                                        # as duas torres da porta sao mais altas
 for k, (tx, ty) in enumerate(TORRES): caixa(tx, ty, tx + 2, ty + 2, alt_torre(k))
 caixa(x0 + 2, y0, x1 - 2, y0 + 1, HM)                                                   # muro norte
@@ -83,7 +83,7 @@ def edificios(yo):
     """Os predios ficam encostados ao lado sul da sua pegada: as linhas de tras sao a zona que o telhado tapa (0,625 linhas por mosaico de altura)."""
     F = formas.Forma(yo)
     for (a0, b0, a1, b1, h, base) in CAIXAS:      # soco de granito escuro ao pe de muros e torres (faz de sombra na base)
-        if base == 0 and yo <= b0 < yo + 32: F.tampo(formas.G, a0 - .04, b1, a1 + .04, b1 + .2, .03, uv=(0, 256, 0, 52))
+        if base == 0 and yo <= b0 < yo + 32: F.tampo(formas.G, a0 - .04, b1, a1 + .04, b1 + .2, .07, uv=(0, 256, 0, 52))
     for n, tipo in ((11, 'ns'), (12, 'ew'), (16, 'ns')):          # casas de granito e telha, no desenho da capela de que o dono gostou
         p = pr[n]; x, y = p['x'], p['y']
         if not (yo <= y < yo + 32): continue
@@ -93,8 +93,8 @@ def edificios(yo):
         else: F.telhado_ew(x - .05, y + 1.6, x + 4.05, zf + .1, 1.5, 2.4); F.chamine(x + 3.2, y + 2.6, 1.9, 2.9, l=.42)
         F.painel(JANELA, x + 2.5, x + 3.3, zf, .55, 1.25)
         if n == 12: F.caixa_de(PORTA, F.MADEIRA, x + 2.35, zf, x + 3.45, zf + .16, .1, base=.42)      # peitoril de madeira na casa do velho das quinas
-        F.tampo(formas.G, x, zf, x + 4, zf + .2, .03, uv=(0, 256, 0, 52))
-        F.caixa(x + 4.12, y + 4.15, x + 4.88, y + 4.75, .34); F.tampo(formas.TIJOLO, x + 4.2, y + 4.22, x + 4.8, y + 4.68, .35, uv=(0, 256, 0, 120))      # floreira de granito onde estava a caixa do correio
+        F.tampo(formas.G, x, zf, x + 4, zf + .2, .07, uv=(0, 256, 0, 52))
+        F.caixa(x + 4.12, y + 4.15, x + 4.88, y + 4.75, .34); F.tampo(formas.TIJOLO, x + 4.2, y + 4.22, x + 4.8, y + 4.68, .42, uv=(0, 256, 0, 120))      # floreira de granito onde estava a caixa do correio
     if yo == 0:
         F.estatua(12, 20)
         for cx in (13, 18): F.caixa(cx - .08, 29.92, cx + 1.08, 31.08, 2.8); F.ameias(cx - .08, 29.92, cx + 1.08, 31.08, 2.8, n=2, l=.4, alt=.3)      # cunhais da porta da muralha norte
@@ -105,22 +105,22 @@ def edificios(yo):
         pass      # vedacao das arvores de cima as de baixo: o que esta fechado ve-se fechado
         F.caixa(10.45, 51, 11.02, 52, 2.0)                    # a muralha encosta ao Centro
         for cx in (14, 17): F.caixa(cx - .08, 50.92, cx + 1.08, 52.08, 2.8); F.ameias(cx - .08, 50.92, cx + 1.08, 52.08, 2.8, n=2, l=.4, alt=.3)      # cunhais da porta da vila (Toural)
-        for lx in (11, 12, 13, 18, 19): F.sul(formas.TIJOLO, lx, lx + 1, 52.03, .65, 1.6, uv=(0, 256, 128, 256))                                      # faixa com a inscricao na face da muralha
+        for lx in (11, 12, 13, 18, 19): F.sul(formas.TIJOLO, lx, lx + 1, 52.07, .65, 1.6, uv=(0, 256, 128, 256))                                      # faixa com a inscricao na face da muralha
         for cx in (14, 17): F.caixa(cx + .15, 63.15, cx + .85, 63.85, 1.1); F.piramide(cx + .15, 63.15, cx + .85, 63.85, 1.1, 1.5)                   # marcos de granito da porta sul
-        F.tampo(formas.G, 21, 39, 27, 39.22, .03, uv=(0, 256, 0, 52))                                                                                # soco da igreja
+        F.tampo(formas.G, 21, 39, 27, 39.22, .07, uv=(0, 256, 0, 52))                                                                                # soco da igreja
     if yo == 0:
         # castelo: portao de madeira recuado na passagem, e ameias nas torres e na torre de menagem
-        F.sul(PORTA, pg + .1, pg + 1, y1 + .02, 0, 2.0, uv=(56, 184, 40, 216)); F.sul(PORTA, pg + 1, pg + 1.9, y1 + .02, 0, 2.0, uv=(184, 56, 40, 216))      # duas folhas juntas, sem pilar ao meio
+        F.sul(PORTA, pg + .1, pg + 1, y1 + .06, 0, 2.6, uv=(56, 184, 40, 216)); F.sul(PORTA, pg + 1, pg + 1.9, y1 + .06, 0, 2.6, uv=(184, 56, 40, 216))      # duas folhas juntas, sem pilar ao meio
         for k, (tx, ty) in enumerate(TORRES): F.ameias(tx, ty, tx + 2, ty + 2, alt_torre(k))
         F.ameias(x0 + 5, y0 + 2, x0 + 9, y0 + 6, HK, n=3)
         # Capela de Sao Miguel (pegada x4-7, y18-22): nave pequena com empena virada a sul
-        F.caixa(4, 20, 8, 23, 1.7, topo=False); F.telhado_ns(4, 20, 8, 23, 1.7, 2.6); F.painel(PORTA, 5.5, 6.5, 23, 0, 1.3)
-        F.painel(JANELA, 5.7, 6.3, 23, 1.45, 2.0); F.caixa(5.92, 22.8, 6.08, 22.96, .62, base=2.6); F.caixa(5.72, 22.8, 6.28, 22.96, .13, base=2.9)      # fresta e cruz de pedra na empena
-        F.tampo(formas.G, 4, 23, 8, 23.22, .03, uv=(0, 256, 0, 52)); F.tampo(formas.G, 19, 26, 29, 26.22, .03, uv=(0, 256, 0, 52))                         # socos da capela e do Paco
+        F.caixa(4, 20, 8, 23, 2.3, topo=False); F.telhado_ns(4, 20, 8, 23, 2.3, 3.2); F.painel(PORTA, 5.25, 6.75, 23, 0, 1.95)
+        F.painel(JANELA, 5.7, 6.3, 23, 2.1, 2.65); F.caixa(5.92, 22.8, 6.08, 22.96, .62, base=3.2); F.caixa(5.72, 22.8, 6.28, 22.96, .13, base=3.5)      # fresta e cruz de pedra na empena
+        F.tampo(formas.G, 4, 23, 8, 23.22, .07, uv=(0, 256, 0, 52)); F.tampo(formas.G, 19, 26, 29, 26.22, .07, uv=(0, 256, 0, 52))                         # socos da capela e do Paco
         # Paco dos Duques (pegada x19-28, y18-25): corpo com telhado de duas aguas, dois torreoes a frente e chamines altas de tijolo
         F.caixa(19.2, 21, 28.8, 25.6, 2.2, topo=False); F.telhado_ew(19.2, 21, 28.8, 25.6, 2.2, 3.5)
         for tx in (19, 27): F.caixa(tx, 24, tx + 2, 26, 3.2); F.painel(JANELA, tx + .5, tx + 1.5, 26, 1.7, 2.7)
-        F.painel(PORTA, 23.5, 24.5, 25.6, 0, 1.5)
+        F.painel(PORTA, 23.2, 24.8, 25.6, 0, 2.05)
         for wx in (21.4, 22.5, 25.5, 26.6): F.painel(JANELA, wx - .5, wx + .5, 25.6, .8, 1.8)
         for cx in (20.6, 22.6, 25.4, 27.4): F.chamine(cx, 23.3, 3.0, 4.9)
     else:
@@ -128,7 +128,7 @@ def edificios(yo):
         F.sul(formas.G, 23, 27, 39, 0, 2.6); F.lado(formas.G, 27, 35, 39, 0, 2.6, True); F.lado(formas.G, 23, 35, 37, 0, 2.6, False)
         F.telhado_ns(23, 35, 27, 39, 2.6, 3.8)
         F.caixa(21, 37, 23, 39, 4.6); F.caixa(21, 35, 23, 37, 1.4, leste=False)
-        F.painel(PORTA, 24.5, 25.5, 39, 0, 1.5); F.painel(JANELA, 24.5, 25.5, 39, 1.9, 2.9); F.painel(JANELA, 21.5, 22.5, 39, 3.3, 4.3)
+        F.painel(PORTA, 24.15, 25.85, 39, 0, 2.15); F.painel(JANELA, 24.55, 25.45, 39, 2.3, 3.2); F.painel(JANELA, 21.5, 22.5, 39, 3.3, 4.3)
         F.ameias(21, 37, 23, 39, 4.6, n=2, l=.42, alt=.32); F.piramide(21.5, 37.5, 22.5, 38.5, 4.6, 5.6, mat=formas.TELHA)      # torre sineira: ameias nos cantos e coruchéu de telha
     return F.q
 # muralha e pedestais
@@ -137,8 +137,6 @@ while muros:
     x, y = muros.pop(0); xb = x
     while (xb + 1, y) in muros: muros.remove((xb + 1, y)); xb += 1
     caixa(x, y, xb + 1, y + 1, 2.0); fechar(x, y, xb, y)
-    for xx in range(x, xb + 1):                   # o topo do muro tapa a linha a norte dele: fica fechada, para ninguem andar escondido
-        if T[y - 1][xx] == 'erva': perm[y - 1][xx] = 0x8000
 fechar(12, 19, 12, 20); fechar(24, 42, 25, 43); fechar(10, 54, 11, 55); fechar(18, 40, 19, 41)      # estatua (e a linha atras dela), padrao 2x2, chafariz 2x2, oliveira 2x2
 fechar(14, 63, 14, 63); fechar(17, 63, 17, 63)                                                      # marcos da porta sul
 fechar(0, 52, 1, 55); fechar(30, 52, 31, 55)      # atras das barreiras de Braga e da Penha nao se passa (nem pelo lado)
@@ -181,15 +179,13 @@ for y in range(H):
 for bx, by in ARV:
     for i in (0, 1):
         for j in (0, 1): perm[by + j][bx + i] = 0x8000; T[by + j][bx + i] = 'arvore'
-def fechar_debaixo_das_copas(T, perm, ARV):
-    """as copas tapam as duas linhas a norte de cada arvore: a erva que la fica deixa de ser pisavel, para ninguem andar escondido."""
-    for bx, by in ARV:
-        for x in (bx, bx + 1):
-            for y in (by - 1, by - 2):
-                if y >= 0 and T[y][x] == 'erva': perm[y][x] = 0x8000
-fechar_debaixo_das_copas(T, perm, ARV)
 
-def gerar_bloco(T, perm, ARV, CAIXAS, yo, pred, Wt=32, extra=None):
+# chao limpo que ficava fechado pela pegada dos predios e das vinhas (encontrado com ferramentas/fechados.py)
+for x, y in [(x, 18) for x in range(19, 29)] + [(x, 25) for x in range(5, 13)] + [(21, 32), (22, 32), (26, 32), (13, 36), (13, 37), (25, 49), (25, 50), (25, 51), (6, 57), (5, 59), (5, 60), (5, 61)]: perm[y][x] = 0
+
+# topo da Rota 1: as colunas 0 e 31 ficavam sem arvore (a mata tem largura impar) e viam-se de Guimaraes. Arvores a meio passo, um pouco a frente das vizinhas para nao lutarem com elas.
+REMATE = [(bx, by) for bx in (0, 30) for by in range(0, 12, 2)]
+def gerar_bloco(T, perm, ARV, CAIXAS, yo, pred, Wt=32, extra=None, alta=None):
     """gera o ficheiro de mapa do bloco cujas linhas da planta sao yo..yo+31."""
     Hh = len(T); cel = lambda t: [(x, y) for y in range(Hh) for x in range(Wt) if T[y][x] == t]
     loc = lambda cs: [(x, y - yo) for x, y in cs if yo <= y < yo + 32]
@@ -197,13 +193,15 @@ def gerar_bloco(T, perm, ARV, CAIXAS, yo, pred, Wt=32, extra=None):
     borda, usados, sem = G.rebordos(rua, loc(cel('erva')))
     assert not sem, ('rebordos sem peca', sem)
     copas, chao_arv = arvores(loc(ARV)); agua = loc(cel('agua'))
+    if Hh == 128 and yo == 0 and min(a[0] for a in ARV if a[1] == 0) == 1:
+        copas = copas + [(n, [(v[0], v[1], v[2] + 256) + tuple(v[3:]) for v in q]) for n, q in arvores(REMATE)[0]]
     erva = [c for c in loc(cel('erva')) if c not in usados]
     topos, lados = [], []
     for (a0, b0, a1, b1, h, base) in CAIXAS:
         if not (yo <= b0 < yo + 32): continue
         topos += G.tampo(a0, b0 - yo, a1, b1 - yo, h, base); lados += G.faces(a0, b0 - yo, a1, b1 - yo, h, base)
     mat = {'grass01': chao(erva + loc(cel('alta')) + loc(cel('tanque'))), 'road01': chao(loc(cel('calcada'))), 'road01_r': borda, 'cliff01': chao(loc(cel('terra'))),
-           'egrass': chao(loc(cel('alta')), y=1152), 'sea_un': chao(agua, y=448), 'sea_on': chao(agua, y=512), 'pond_line': G.margens(agua, W=32, x_off=0),
+           'sea_un': chao(agua, y=448), 'sea_on': chao(agua, y=512), 'pond_line': G.margens(agua, W=32, x_off=0),
            'tree01_re': copas, 'tree01_un': chao_arv, 'wall01_d': topos, 'wall01_g': lados}
     franja, D16 = [], 1 / 16
     UVF = {(0, -1): 'NW NE SE SW', (1, 0): 'NE SE SW NW', (0, 1): 'SE SW NW NE', (-1, 0): 'SW NW NE SE'}      # para que lado fica a terra -> ordem dos cantos na textura
@@ -216,7 +214,7 @@ def gerar_bloco(T, perm, ARV, CAIXAS, yo, pred, Wt=32, extra=None):
                 if not (0 <= nx < Wt and 0 <= ny < Hh) or T[ny][nx] != 'terra': continue
                 ax, ay = x + dx * D16, y - yo + dy * D16      # a franja entra 1 texel pela terra dentro: como esta levantada, a direito deixava ver um fio de erva
                 cant = {'NW': (ax, ay), 'NE': (ax + 1, ay), 'SE': (ax + 1, ay + 1), 'SW': (ax, ay + 1)}; uvs = [(0, 0), (256, 0), (256, 244), (0, 244)]
-                vs = [(int(G.mx(cant[c][0])), 1024 + 18 + 6 * k, int(G.mx(cant[c][1])), u, w) for c, (u, w) in zip(ordem.split(), uvs)]
+                vs = [(int(G.mx(cant[c][0])), 1024 + 56 + 16 * k, int(G.mx(cant[c][1])), u, w) for c, (u, w) in zip(ordem.split(), uvs)]
                 franja.append((G.N_CIMA, G.orientar(vs, (0, 1, 0)))); k += 1
     mat['road01_sub'] = franja
     # lancil de granito onde a calcada toca na terra batida (e na saida sul, onde a Rota 1 continua em terra)
@@ -234,24 +232,20 @@ def gerar_bloco(T, perm, ARV, CAIXAS, yo, pred, Wt=32, extra=None):
                 elif dy == 1: b0 = b1 - .2
                 elif dx == -1: a1 = a0 + .2
                 else: a0 = a1 - .2
-                vs = [(int(G.mx(a0)), 1034, int(G.mx(b0)), 0, 0), (int(G.mx(a1)), 1034, int(G.mx(b0)), 256 if dy else 52, 0), (int(G.mx(a1)), 1034, int(G.mx(b1)), 256 if dy else 52, 52 if dy else 256), (int(G.mx(a0)), 1034, int(G.mx(b1)), 0, 52 if dy else 256)]
+                vs = [(int(G.mx(a0)), 1088, int(G.mx(b0)), 0, 0), (int(G.mx(a1)), 1088, int(G.mx(b0)), 256 if dy else 52, 0), (int(G.mx(a1)), 1088, int(G.mx(b1)), 256 if dy else 52, 52 if dy else 256), (int(G.mx(a0)), 1088, int(G.mx(b1)), 0, 52 if dy else 256)]
                 lancil.append((G.N_CIMA, G.orientar(vs, (0, 1, 0))))
     mat['wall01_d'] = mat.get('wall01_d', []) + lancil
     mat['slope'] = [(G.N_CIMA, [(G.mx(x), 1024, G.mx(y + 1), (x % 2) * 256, (y % 2) * 256 + 256), (G.mx(x + 1), 1024, G.mx(y + 1), (x % 2) * 256 + 256, (y % 2) * 256 + 256),
                                 (G.mx(x + 1), 1024, G.mx(y), (x % 2) * 256 + 256, (y % 2) * 256), (G.mx(x), 1024, G.mx(y), (x % 2) * 256, (y % 2) * 256)]) for (x, y) in loc(cel('vinha'))]
     # forro por baixo de tudo (menos da agua, que fica mais funda), do material do chao de cima: as frinchas entre pecas deixam de se ver
-    forro = {'grass01': [], 'wall01_d': [], 'cliff01': []}
-    cls = lambda x, y: None if T[y + yo][x] == 'agua' else {'calcada': 'wall01_d', 'terra': 'cliff01'}.get(T[y + yo][x], 'grass01')
+    forro = {}
     for y in range(32):
-        x = 0
-        while x < Wt:
-            c = cls(x, y)
-            if c is None: x += 1; continue
-            x1 = x
-            while x1 < Wt and cls(x1, y) == c: x1 += 1
-            vs = [(G.mx(x), 1012, G.mx(y), 0, 0), (G.mx(x1), 1012, G.mx(y), 256 * (x1 - x), 0), (G.mx(x1), 1012, G.mx(y + 1), 256 * (x1 - x), 256), (G.mx(x), 1012, G.mx(y + 1), 0, 256)]
-            forro[c].append((G.N_CIMA, G.orientar(vs, (0, 1, 0)))); x = x1
-    for c, qs in forro.items(): mat[c] = mat.get(c, []) + qs
+        for x in range(Wt):
+            t = T[y + yo][x]
+            if t != 'agua': forro.setdefault({'calcada': 'road01', 'terra': 'cliff01'}.get(t, 'grass01'), []).append((x, y))
+    for c, cs in forro.items(): mat[c] = mat.get(c, []) + chao(cs, y=G.FUNDO)      # o mesmo material e o mesmo desenho do chao de cima, bem mais abaixo
+    ra = alta if alta is not None else set(cel('alta'))
+    for k, qs in G.erva_alta(set((x, y - yo) for (x, y) in ra), lambda x, y: 0 <= x < Wt and 0 <= y + yo < Hh and T[y + yo][x] in ('agua', 'arvore')).items(): mat[k] = mat.get(k, []) + qs
     # dentro da mata, o chao entre as copas passa a folhagem escura (viam-se pintas de erva clara)
     arv = set((x, y) for y in range(Hh) for x in range(Wt) if T[y][x] == 'arvore'); fora = lambda x, y: not (0 <= x < Wt and 0 <= y < Hh)
     def arv_a_sul(x, y):
@@ -274,13 +268,16 @@ def gerar_bloco(T, perm, ARV, CAIXAS, yo, pred, Wt=32, extra=None):
                 larg = larg if (y + k) % 2 == 0 else .85 - larg
                 x0, x1 = (x + 1 - larg, x + 1) if oeste else (x, x + larg); z0, z1 = y + k * .5, y + k * .5 + .5
                 escuro.append((G.N_CIMA, G.orientar([(int(G.mx(x0)), 1030, int(G.mx(z0)), 316, 700), (int(G.mx(x1)), 1030, int(G.mx(z0)), 356, 700), (int(G.mx(x1)), 1030, int(G.mx(z1)), 356, 740), (int(G.mx(x0)), 1030, int(G.mx(z1)), 316, 740)], (0, 1, 0))))
+    dentro_tudo = frozenset(dentro)
+    if Hh == 128 and yo == 0 and min(a[0] for a in ARV if a[1] == 0) == 1: dentro += [(x, y) for x in (0, 31) for y in range(11)]
     for y in range(32):
         xs = sorted(x for (x, yy) in dentro if yy == y)
         while xs:
             x = xs.pop(0); x1 = x + 1
             while xs and xs[0] == x1: xs.pop(0); x1 += 1
-            escuro.append((G.N_CIMA, G.orientar([(G.mx(x), 1030, G.mx(y), 316, 700), (G.mx(x1), 1030, G.mx(y), 356, 700), (G.mx(x1), 1030, G.mx(y + 1), 356, 740), (G.mx(x), 1030, G.mx(y + 1), 316, 740)], (0, 1, 0))))
+            escuro.append((G.N_CIMA, G.orientar([(G.mx(x), 1024, G.mx(y), 316, 700), (G.mx(x1), 1024, G.mx(y), 356, 700), (G.mx(x1), 1024, G.mx(y + 1), 356, 740), (G.mx(x), 1024, G.mx(y + 1), 316, 740)], (0, 1, 0))))
     mat['tree01_re'] = mat.get('tree01_re', []) + escuro
+    mat['tree01_un'] = chao([(bx + i, by + j - yo) for (bx, by) in ARV if yo <= by < yo + 32 for i in (0, 1) for j in (0, 1) if (bx + i, by + j - yo) not in dentro_tudo], partir=6)
     for k, qs in (extra or {}).items(): mat[k] = mat.get(k, []) + qs
     modelo, info = G.novo_modelo(E.molde_mdl, mat)
     pb = b''.join(struct.pack('<H', perm[y][x]) for y in range(yo, yo + 32) for x in range(Wt))
@@ -296,7 +293,7 @@ for bx, by in RTARV:
 ROTA = {}
 for c in (0, 1):
     Tc = [r[32 * c:32 * c + 32] for r in RT]; pc = [r[32 * c:32 * c + 32] for r in rtperm]; ac = [(bx - 32 * c, by) for (bx, by) in RTARV if 32 * c <= bx < 32 * c + 32]
-    for r in range(4): ROTA[(c, r)], i_r = gerar_bloco(Tc, pc, ac, [], 32 * r, ROTA_PRED.get((c, r), b''), extra=R1.formas_do_bloco(c, r))
+    for r in range(4): ROTA[(c, r)], i_r = gerar_bloco(Tc, pc, ac, [], 32 * r, ROTA_PRED.get((c, r), b''), extra=R1.formas_do_bloco(c, r), alta=set((x - 32 * c, y) for y in range(RH) for x in range(32 * c - 1, 32 * c + 33) if 0 <= x < RW and RT[y][x] == 'alta'))
 rota1 = ROTA[(0, 0)]                              # o lugar 678 (rota antiga, de um bloco) deixou de ser usado; fica preenchido para nao mudar os numeros seguintes
 # mata nossa para os blocos vizinhos (a mata de enchimento do jogo deixava ver pintas de erva entre as copas)
 MATA_SEM = set()
@@ -367,13 +364,14 @@ def regressos():
         r = struct.unpack_from('<HBBHHHHHHH', d, o + 18 * k); assert r[0] == cab_in and r[3] == cab_out and r[6] == cab_out, r
         struct.pack_into('<HBBHHHHHHH', d, o + 18 * k, r[0], r[1], r[2], cab_out, pos[0], pos[1], cab_out, pos[0], pos[1], r[9])
     R1.cabecalhos(d)
+    assert d[0x2acb6:0x2acbe] in (bytes.fromhex('0f20814301200843'), bytes.fromhex('0f20814302200843')); d[0x2acba] = 2      # opcoes de origem: velocidade do texto 1 (media) -> 2 (rapida)
     open(p, 'wb').write(d); return casa, centro
 
 if __name__ == '__main__':
     L = {'erva': '.', 'calcada': '#', 'terra': '-', 'alta': '"', 'agua': '~', 'arvore': 'T'}
     def ver(Tm, pm, titulo):
         print(titulo)
-        for y, r in enumerate(Tm): print('%2d ' % y + ''.join(('D' if (pm[y][x] & 0xFF) in (0x69, 0x6d) else 'X') if pm[y][x] & 0x8000 and Tm[y][x] != 'arvore' else L[Tm[y][x]] for x in range(32)))
+        for y, r in enumerate(Tm): print('%2d ' % y + ''.join(('D' if (pm[y][x] & 0xFF) in (0x69, 0x6d) else 'X') if pm[y][x] & 0x8000 and Tm[y][x] != 'arvore' else L.get(Tm[y][x], 'v') for x in range(32)))
     ver(T, perm, 'Guimaraes (X = fechado, D = porta)'); 
     print('blocos:', i_n, i_s, i_r, '| ficheiros', len(guim_norte), len(guim_sul), len(rota1), '| caixas', len(CAIXAS))
     if '--so-ver' not in sys.argv:

@@ -65,9 +65,7 @@ def preparar(mapas):
     for (bx, by) in ARV:
         for i in (0, 1):
             for j in (0, 1): perm[by + j][bx + i] = 0x8000
-        for x in (bx, bx + 1):                                        # as copas tapam as duas linhas a norte: erva fechada
-            for y in (by - 1, by - 2):
-                if y >= 0 and T[y][x] == 'erva' and perm[y][x] == 0: perm[y][x] = 0x8000
+    for x in range(55, 62): perm[70][x] = 0      # a bordadura da vinha e relva limpa: anda-se
     return T, perm, ARV, pred, PLACAS
 
 class F2(Forma):
@@ -168,3 +166,4 @@ def cabecalhos(arm9):
     for k in (CAB_PASS_NORTE, CAB_QUINTA): arm9[h(k) + 18] = arm9[h(CAB_ROTA) + 18]
     for o in (6, 8, 10, 12, 14): arm9[h(CAB_PASS_NORTE) + o:h(CAB_PASS_NORTE) + o + 2] = arm9[h(CAB_PASS_SUL) + o:h(CAB_PASS_SUL) + o + 2]
     struct.pack_into('<H', arm9, h(CAB_QUINTA) + 4, 96)      # interior de casa com soalho (o da casa original tinha tatami)
+    struct.pack_into('<H', arm9, h(65) + 4, 96)              # casa do Ti Albano: o mesmo interior com soalho, em vez de tatami

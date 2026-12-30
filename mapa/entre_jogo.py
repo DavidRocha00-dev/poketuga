@@ -5,6 +5,8 @@ import struct, sys, os, shutil
 sys.path.insert(0, '/home/claude/hg/calcada'); sys.path.insert(0, '/home/claude/hg/portugal/mapa')
 import genmapa as G
 from genmapa import chao, arvores
+import formas
+from formas import Forma, PORTA, JANELA, TELHA, G as GRANITO, D as TOPO
 
 RAIZ = '/home/claude/hg/hg-engine/base/root/a/'
 ORIG = '/home/claude/hg/portugal/mapa/orig/'
@@ -61,6 +63,41 @@ for nome, g in GRUPOS.items():
     for y in range(y0, y1 + 1):
         for x in range(x0, x1 + 1): reservado.add((x + dx, y + dy))
 
+# ---------- marcos da planta aprovada: capela, chafariz da praca, cais com o barco rabelo ----------
+CAPELA = (32, 4); CHAFARIZ = (30, 9); CAIS = (23, 21, 31)                 # canto da pegada 4x5; canto 2x2; x0, linha da margem, x1
+ret('calcada', 33, 9, 34, 10)                                             # caminho da capela para a rua principal
+for x in range(32, 36):
+    for y in range(4, 9): reservado.add((x, y))
+def marcos(xo):
+    """formas proprias do bloco que comeca na coluna xo."""
+    class F2(Forma):
+        def X(s, x): return Forma.X(s, x - xo)
+    F = F2(0)
+    if xo <= CAPELA[0] < xo + 32:
+        x, y = CAPELA; z = y + 5                                          # capela caiada de granito, empena virada a sul, sineira e cruz
+        F.caixa(x, y + 2, x + 4, z, 2.3, topo=False); F.telhado_ns(x, y + 2, x + 4, z, 2.3, 3.1); F.painel(PORTA, x + 1.25, x + 2.75, z, 0, 1.95); F.painel(JANELA, x + 1.72, x + 2.28, z, 2.08, 2.6)
+        for a in (1.45, 2.27): F.caixa(x + a, z - .3, x + a + .28, z - .02, .75, base=2.95)      # sineira de dois pilares por cima da empena, com o sino e a cruz
+        F.caixa(x + 1.38, z - .34, x + 2.62, z + .02, .2, base=3.7); F.caixa_de(PORTA, F.MADEIRA, x + 1.86, z - .24, x + 2.14, z - .06, .34, base=3.3)
+        F.caixa(x + 1.93, z - .22, x + 2.07, z - .08, .55, base=3.9); F.caixa(x + 1.76, z - .22, x + 2.24, z - .08, .12, base=4.16)
+        F.tampo(GRANITO, x, z, x + 4, z + .22, .07, uv=(0, 256, 0, 52))
+    if xo <= CHAFARIZ[0] < xo + 32: F.chafariz(*CHAFARIZ)
+    if xo <= CAIS[0] < xo + 32:
+        x0, yb, x1 = CAIS; MAD = F.MADEIRA
+        F.caixa(x0, yb + .55, x1 + 1, yb + 1.25, .5, base=-.42); 
+        for a in (x0 + .4, (x0 + x1 + 1) / 2, x1 + .4): F.caixa(a, yb + .95, a + .22, yb + 1.17, .42, base=.08)                       # cabecos de amarracao
+        # barco rabelo: fundo chato, proa e popa levantadas, espadela comprida a re, mastro com a vela colhida e pipas de vinho
+        w0, wz = x0 + 1.6, yb + 2.15; b = -.5
+        F.caixa_de(PORTA, MAD, w0 + .8, wz, w0 + 5.6, wz + 1.0, .34, base=b); F.caixa_de(PORTA, MAD, w0 + .3, wz + .12, w0 + .8, wz + .88, .34, base=b + .16); F.caixa_de(PORTA, MAD, w0, wz + .26, w0 + .3, wz + .74, .34, base=b + .36)
+        F.caixa_de(PORTA, MAD, w0 + 5.6, wz + .12, w0 + 6.1, wz + .88, .34, base=b + .16); F.caixa_de(PORTA, MAD, w0 + 6.1, wz + .26, w0 + 6.4, wz + .74, .34, base=b + .36)
+        F.caixa_de(PORTA, MAD, w0 + .7, wz + .1, w0 + 1.5, wz + .9, .5, base=b + .34)                                                 # apegada: estrado do arrais
+        F.caixa_de(PORTA, MAD, w0 - .9, wz + .44, w0 + 1.0, wz + .56, .1, base=b + .98)                                              # espadela
+        F.caixa_de(PORTA, MAD, w0 + 3.0, wz + .42, w0 + 3.16, wz + .58, 2.2, base=b + .3)                                            # mastro
+        F.caixa(w0 + 1.9, wz + .36, w0 + 4.3, wz + .64, .24, base=b + 1.95)                                                          # vela colhida na verga
+        for i in range(4):
+            a = w0 + 1.75 + i * .92 + (.25 if i > 1 else 0)
+            F.caixa_de(PORTA, (56, 120, 72, 216), a, wz + .2, a + .6, wz + .8, .42, base=b + .34); F.caixa(a + .12, wz + .16, a + .2, wz + .84, .44, base=b + .34); F.caixa(a + .4, wz + .16, a + .48, wz + .84, .44, base=b + .34)      # pipas com arcos
+    return F.q
+
 # ---------- mata ----------
 # As copas tapam cerca de dois mosaicos a norte da arvore: a sul de uma rua, a mata so comeca duas linhas abaixo.
 ARV = []
@@ -91,15 +128,20 @@ for nome, g in GRUPOS.items():
                 assert T[ny][nx] == 'erva' or (nome == 'placa' and T[ny][nx] == 'calcada'), ('predio em cima de', T[ny][nx], nome, nx, ny)
                 perm[ny][nx] = 0x8000 if g.get('sem_porta') else v; ocupado.add((nx, ny))
 
+for x in range(CAPELA[0], CAPELA[0] + 4):
+    for y in range(CAPELA[1], CAPELA[1] + 5): perm[y][x] = 0x8000
+for x in (0, 1):
+    for y in (0, 1): perm[CHAFARIZ[1] + y][CHAFARIZ[0] + x] = 0x8000
 # O telhado do laboratorio tapa pouco mais de tres linhas a norte dele: a rua passa mais acima e as tres linhas atras do predio (x 35 a 42) ficam fechadas, para ninguem andar escondido.
 for y in (14, 15, 16):
-    for x in range(35, 43): perm[y][x] = 0x8000
+    for x in range(35, 43): perm[y][x] = 0x8000; T[y][x] = 'vinha'      # quintal com vinha atras do laboratorio: o que esta fechado ve-se fechado
+for x, y in [(32, 17), (32, 18), (32, 19), (32, 20), (33, 17)]: perm[y][x] = 0      # relva limpa ao lado do laboratorio (ferramentas/fechados.py)
 # ---------- chao, por bloco ----------
 cel = lambda t: [(x, y) for y in range(32) for x in range(W) if T[y][x] == t]
 agua = cel('agua') + cel('ponte'); rua = cel('calcada') + cel('ponte')
 molde = mapas[28]
 mp0 = 16 + (4 + struct.unpack_from('<H', molde, 18)[0] if struct.unpack_from('<H', molde, 16)[0] == 0x1234 else 0)
-a_, b_, c_, _ = struct.unpack_from('<4I', molde, 0); molde_mdl = molde[mp0 + a_ + b_: mp0 + a_ + b_ + c_]
+a_, b_, c_, _ = struct.unpack_from('<4I', molde, 0); molde_mdl = G.religar(molde[mp0 + a_ + b_: mp0 + a_ + b_ + c_])
 novos = []; infos = []; sem_peca = []
 def franja_da_terra(xo):
     """remate da terra batida: uma franja por cima da erva vizinha, 1 texel dentro da terra (igual a Guimaraes)."""
@@ -113,7 +155,7 @@ def franja_da_terra(xo):
                 if not (0 <= nx < W and 0 <= ny < 32) or T[ny][nx] != 'calcada': continue
                 ax, ay = x - xo + dx * D16, y + dy * D16
                 cant = {'NW': (ax, ay), 'NE': (ax + 1, ay), 'SE': (ax + 1, ay + 1), 'SW': (ax, ay + 1)}; uvs = [(0, 0), (256, 0), (256, 244), (0, 244)]
-                vs = [(int(G.mx(cant[c][0])), 1024 + 18 + 6 * k, int(G.mx(cant[c][1])), u, w) for c, (u, w) in zip(ordem.split(), uvs)]
+                vs = [(int(G.mx(cant[c][0])), 1024 + 56 + 16 * k, int(G.mx(cant[c][1])), u, w) for c, (u, w) in zip(ordem.split(), uvs)]
                 q.append((G.N_CIMA, G.orientar(vs, (0, 1, 0)))); k += 1
     return q
 for b in range(NB):
@@ -127,14 +169,31 @@ for b in range(NB):
     mat = {
         'grass01': chao(loc(erva + cel('alta'))),
         'cliff01': chao(loc(cel('calcada'))), 'road01_sub': franja_da_terra(xo),
-        'bridge_c': chao(loc(cel('ponte')), y=1088), 'bridge_b': guardas,
-        'egrass': chao(loc(cel('alta')), y=1152),
+        'wall01_d': chao(loc(cel('ponte')), y=1088), 'wall01_g': guardas,      # pontes de granito (as texturas de ponte passaram a porta e janela)
         'slope': [(G.N_CIMA, [(G.mx(x), 1024, G.mx(y + 1), (x % 2) * 256, (y % 2) * 256 + 256), (G.mx(x + 1), 1024, G.mx(y + 1), (x % 2) * 256 + 256, (y % 2) * 256 + 256),
                               (G.mx(x + 1), 1024, G.mx(y), (x % 2) * 256 + 256, (y % 2) * 256), (G.mx(x), 1024, G.mx(y), (x % 2) * 256, (y % 2) * 256)]) for x, y in loc(cel('vinha'))],   # um quad por mosaico: nao depende de a textura repetir
         'sea_un': chao(loc(agua), y=448), 'sea_on': chao(loc(agua), y=512),
         'pond_line': G.margens(agua, W=W, x_off=xo),
         'tree01_re': copas, 'tree01_un': chao_arv,
     }
+    for k, qs in marcos(xo).items(): mat[k] = mat.get(k, []) + qs
+    # forro por baixo do chao (frinchas) e chao escuro dentro da mata, como em Guimaraes
+    forro = {}
+    for y in range(32):
+        for x in range(32):
+            t = T[y][x + xo]
+            if t not in ('agua', 'ponte'): forro.setdefault('cliff01' if t == 'calcada' else 'grass01', []).append((x, y))
+    for c, cs in forro.items(): mat[c] = mat.get(c, []) + chao(cs, y=G.FUNDO)
+    for k, qs in G.erva_alta(set((x - xo, y) for (x, y) in cel('alta')), lambda x, y: 0 <= x + xo < W and 0 <= y < 32 and T[y][x + xo] in ('agua', 'arvore')).items(): mat[k] = mat.get(k, []) + qs
+    escuros = set()
+    arv = lambda x, y: not (0 <= x < W) or (y >= 32 and (y >= 34 or T[31][x] == 'arvore')) or (y < 32 and T[y][x] == 'arvore')
+    for (bx, by) in ARV:
+        if not (xo <= bx < xo + 32) or not (arv(bx, by + 2) or arv(bx + 1, by + 2)): continue
+        for y in (by, by + 1):
+            cols = [x for x in (bx, bx + 1) if arv(x - 1, y) and arv(x + 1, y)]
+            escuros.update((x - xo, y) for x in cols)
+            if cols: mat['tree01_re'].append((G.N_CIMA, G.orientar([(G.mx(cols[0] - xo), 1024, G.mx(y), 316, 700), (G.mx(cols[-1] + 1 - xo), 1024, G.mx(y), 356, 700), (G.mx(cols[-1] + 1 - xo), 1024, G.mx(y + 1), 356, 740), (G.mx(cols[0] - xo), 1024, G.mx(y + 1), 316, 740)], (0, 1, 0))))
+    mat['tree01_un'] = chao([c for bx, by in loc(ARV) for c in ((bx, by), (bx + 1, by), (bx, by + 1), (bx + 1, by + 1)) if c not in escuros], partir=6)
     modelo, info = G.novo_modelo(molde_mdl, mat); infos.append(info)
     perm_b = b''.join(struct.pack('<H', perm[y][x]) for y in range(32) for x in range(xo, xo + 32))
     pred = b''
@@ -151,7 +210,9 @@ for b in range(NB):
     xo = 32 * b
     blocos = [(bx, by) for by in range(0, 12, 2) for bx in range(0, 32, 2) if by >= 2 or T[31][xo + bx] == 'arvore']
     copas, chao_arv = arvores(blocos); ocup = set((bx + i, by + j) for bx, by in blocos for i in (0, 1) for j in (0, 1))
-    mat = {'grass01': chao([(x, y) for y in range(32) for x in range(32) if (x, y) not in ocup]), 'tree01_re': copas, 'tree01_un': chao_arv}
+    escuro = [(G.N_CIMA, G.orientar([(G.mx(bx), 1024, G.mx(by), 316, 700), (G.mx(bx + 2), 1024, G.mx(by), 356, 700), (G.mx(bx + 2), 1024, G.mx(by + 2), 356, 740), (G.mx(bx), 1024, G.mx(by + 2), 316, 740)], (0, 1, 0))) for (bx, by) in blocos if (bx, by + 2) in blocos and (bx in (0, 30) or ((bx - 2, by) in blocos and (bx + 2, by) in blocos))]
+    esc = set((bx + i, by + j) for (bx, by) in blocos if (bx, by + 2) in blocos and (bx in (0, 30) or ((bx - 2, by) in blocos and (bx + 2, by) in blocos)) for i in (0, 1) for j in (0, 1))
+    mat = {'grass01': chao([(x, y) for y in range(32) for x in range(32) if (x, y) not in ocup]), 'tree01_re': copas + escuro, 'tree01_un': chao([c for c in ocup if c not in esc], partir=6)}
     modelo, info = G.novo_modelo(molde_mdl, mat); infos.append(info)
     sul.append(G.ficheiro_mapa(mapas[FICHEIRO[b]], struct.pack('<H', 0x8000) * 1024, b'', modelo, G.alturas_planas(16.0)))
 N_SUL = len(mapas)                                # os ficheiros novos entram no fim do arquivo de mapas: 676 e 677
@@ -169,7 +230,7 @@ celula(22, 11, 208, 2)                                      # a norte do bloco l
 
 # ---------- eventos ----------
 ev = eventos[57]; q = 0
-FIXOS = {(13, 24): (28, 28), (11, 15): (27, 10), (31, 0): (62, 29)}   # (31,0): figurante guardado num canto; fica escondido debaixo das copas          # personagens com sitio escolhido a mao
+FIXOS = {(13, 24): (28, 28), (11, 15): (27, 10), (31, 0): (62, 29), (23, 22): (25, 11)}   # (31,0): figurante guardado num canto; fica escondido debaixo das copas          # personagens com sitio escolhido a mao
 CENA_CASA = ((22, 16), (21, 16), (23, 19), (23, 22))        # personagens da cena a saida de casa
 def livre(x, y): return 0 <= x < W and 0 <= y < 32 and not (perm[y][x] & 0x8000) and T[y][x] != 'agua'
 def perto(x, y):
@@ -184,9 +245,11 @@ def mover(gx, gy, precisa_livre=False, grupo=None):
     if precisa_livre and not livre(x, y): x, y = perto(x, y)
     return x + X0G, y + Y0G
 out = bytearray(); rel = []
-n = struct.unpack_from('<I', ev, q)[0]; q += 4; out += struct.pack('<I', n)
+LER = [(33, 8, 21), (34, 8, 21), (30, 10, 22), (31, 10, 22), (30, 9, 22), (31, 9, 22)] + [(x, 22, 23) for x in range(CAIS[0], CAIS[2] + 1)]
+n = struct.unpack_from('<I', ev, q)[0]; q += 4; out += struct.pack('<I', n + len(LER))
 for i in range(n):                                # placas
     r = bytearray(ev[q:q + 20]); q += 20; x, y = struct.unpack_from('<ii', r, 4); nx, ny = mover(x, y); struct.pack_into('<ii', r, 4, nx, ny); out += r; rel.append(('placa', x - X0G, y - Y0G, nx - X0G, ny - Y0G))
+for (x, y, guiao) in LER: out += struct.pack('<HHiiiHH', guiao, 0, X0G + x, Y0G + y, 0, 4, 0)
 n = struct.unpack_from('<I', ev, q)[0]; q += 4; out += struct.pack('<I', n + 2)
 for i in range(n):                                # personagens
     r = bytearray(ev[q:q + 32]); q += 32; x, y = struct.unpack_from('<HH', r, 24); lx, ly = x - X0G, y - Y0G

@@ -84,10 +84,6 @@ def oliva_letreiro():
             g[y][x] = 3 if r < 2 else 2 if r < 5 else 4 if r == 5 and y > 3 else 1
     for y in (6, 7):                      # casca da oliveira: cinzento-acastanhado, com veios ao alto
         for x in range(16): g[y][x] = 6 if (x % 4 == 0 or _h(x, y, 13) % 7 == 0) else 7
-    letras = ['## # ###  # ## #', '# ## # # ## #  #', '## # ## # # ## #', '# ## #  ## # # #']
-    for y in range(8, 16):
-        for x in range(16):
-            if y in (8, 15): g[y][x] = 7
-            elif 10 <= y <= 13 and letras[y - 10][x] == '#': g[y][x] = 6
-            else: g[y][x] = 5
+    for y in range(8, 16):                # lapide lisa com moldura: a esta escala as letras viravam ruido; le-se carregando em A
+        for x in range(16): g[y][x] = 7 if y in (8, 15) else 6 if y in (9, 14) and x % 16 not in (0, 15) else 5
     return g

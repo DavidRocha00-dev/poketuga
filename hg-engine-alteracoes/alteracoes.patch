@@ -1,3 +1,15 @@
+diff --git a/bytereplacement b/bytereplacement
+index cf30b50c1..516cd81e3 100644
+--- a/bytereplacement
++++ b/bytereplacement
+@@ -570,3 +570,7 @@ arm9 020701AC 08 E0
+ 
+ # sub_02070854 always call GetMonPicHeightBySpeciesGenderForm
+ arm9 020708B0 06 E0
++
++# Poketuga: o menu inicial nao liga a rede sem fios (procurava presentes misteriosos);
++# em emuladores sem firmware da DS dava "communication error" ao abrir uma gravacao
++0074 022276D2 0C
 diff --git a/data/Encounters.c b/data/Encounters.c
 index eb1fc309c..45b77df82 100644
 --- a/data/Encounters.c
@@ -1855,6 +1867,27 @@ index 638b9a491..35cee2f9e 100644
        }
      ],
      "MachineMoves": [
+diff --git a/data/scr_seq/scr_seq_00003_commonscript.s b/data/scr_seq/scr_seq_00003_commonscript.s
+index 3c8d5f1d7..721989a27 100644
+--- a/data/scr_seq/scr_seq_00003_commonscript.s
++++ b/data/scr_seq/scr_seq_00003_commonscript.s
+@@ -673,14 +673,14 @@ _085F:
+ 
+ _0892:
+     buffer_players_name 0
+-    buffer_item_name_indef 1, VAR_SPECIAL_x8004
++    buffer_item_name 1, VAR_SPECIAL_x8004
+     npc_msg 28
+     goto _08C9
+ 
+ _08A3:
+     compare VAR_SPECIAL_x8005, 1
+     goto_if_gt _08BB
+-    buffer_item_name_indef 0, VAR_SPECIAL_x8004
++    buffer_item_name 0, VAR_SPECIAL_x8004
+     goto _08C0
+ 
+ _08BB:
 diff --git a/src/starters.c b/src/starters.c
 index fed3f7b8d..738bdb1c2 100644
 --- a/src/starters.c

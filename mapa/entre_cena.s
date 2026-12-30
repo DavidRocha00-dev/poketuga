@@ -64,6 +64,15 @@ scr_eor_guarda_porto:
 scr_eor_guarda_regua:
 	simple_npc_msg 39
 	end
+scr_eor_capela:
+	simple_npc_msg 40
+	end
+scr_eor_chafariz:
+	simple_npc_msg 41
+	end
+scr_eor_cais:
+	simple_npc_msg 42
+	end
 
 	.balign 4
 eor_recua:

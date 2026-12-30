@@ -5,13 +5,11 @@ import os, sys, struct, io, contextlib, time
 os.environ['TZ'] = os.environ.get('HORA_TZ', 'Etc/GMT+12'); time.tzset()      # o dia e a noite seguem o relogio: mudar HORA_TZ
 from collections import deque
 os.environ.setdefault('SDL_VIDEODRIVER', 'dummy'); os.environ.setdefault('SDL_AUDIODRIVER', 'dummy')
-from desmume.emulator import DeSmuME
-from desmume.controls import Keys, keymask
+from melon import Melon
 sys.path[:0] = ['/home/claude/hg/portugal/mapa', '/home/claude/plantas', '/home/claude/hg/calcada']
 _a = sys.argv; sys.argv = ['x', '--so-ver']
 with contextlib.redirect_stdout(io.StringIO()): import guim_jogo as GJ
 sys.argv = _a
-K = dict(A=Keys.KEY_A, B=Keys.KEY_B, U=Keys.KEY_UP, D=Keys.KEY_DOWN, L=Keys.KEY_LEFT, R=Keys.KEY_RIGHT, S=Keys.KEY_START, X=Keys.KEY_X, Y=Keys.KEY_Y)
 ORIGEM = {'entre': (672, 384), 'rota': (672, 256), 'guim': (672, 192)}
 MUNDO = {}
 for nome, P in (('entre', GJ.E.perm), ('rota', GJ.rtperm), ('guim', GJ.perm)):
@@ -28,21 +26,26 @@ def _gente():
         for i in range(m): GENTE.add(struct.unpack_from('<HH', ev, q + 4 + 32 * i + 24))
 _gente()
 def livre(q, erva=True): return MUNDO.get(q, 0x8000) in ((0, 2) if erva else (0,)) and q not in GENTE
-class Jogo:
+class Jogo(Melon):
+    """joga no melonDS (o motor do Delta)."""
     def __init__(s, rom, estado=None, registo=True):
-        s.e = DeSmuME(); s.e.open(rom); s.e.volume_set(0); s.a = None; s.reg = registo; s.n_comb = 0; s.barrado = set()
-        if estado: s.e.savestate.load_file(estado); s.espera(40)
-    def espera(s, n):
-        for _ in range(n): s.e.cycle(False)
-    def tecla(s, k, dura=10, depois=14): s.e.input.keypad_add_key(keymask(K[k])); s.espera(dura); s.e.input.keypad_rm_key(keymask(K[k])); s.espera(depois)
-    def martela(s, k, n, cada=34):
-        for _ in range(n): s.tecla(k, 6, cada - 6)
-    def toca(s, x, y): s.e.input.touch_set_pos(x, y); s.espera(8); s.e.input.touch_release(); s.espera(30)
-    def foto(s, f, inteira=False):
-        os.makedirs(os.path.dirname(os.path.abspath(f)), exist_ok=True); i = s.e.screenshot(); (i if inteira else i.crop((0, 0, 256, 192))).convert('RGB').save(f)
-    def guardar(s, f): s.e.savestate.save_file(f)
-    def ram(s): return bytes(s.e.memory.unsigned[0x02200000:0x02400000])
-    def pos(s): return struct.unpack('<II', bytes(s.e.memory.unsigned[s.a:s.a + 8]))
+        Melon.__init__(s, rom); s.a = None; s.reg = registo; s.n_comb = 0; s.barrado = set()
+        s.l.retro_run(); s.mem = s.l.retro_get_memory_data(2); assert s.mem and s.l.retro_get_memory_size(2) >= 0x400000
+        if estado: s.abrir(estado); s.espera(40)
+    def ecra(s):
+        from PIL import Image
+        d, w, h, p = s.quadro; return Image.frombuffer('RGB', (w, h), d, 'raw', 'BGRX' if s.pf == 1 else 'BGR;16', p, 1)
+    def ram(s): import ctypes; return ctypes.string_at(s.mem + 0x200000, 0x200000)
+    def pos(s): import ctypes; return struct.unpack('<II', ctypes.string_at(s.mem + s.a - 0x02000000, 8))
+    def comandos(s, linha):
+        """os mesmos comandos do play.py: A:30, hold:U:32, wait:120, touch:x:y, mash:A:20:40"""
+        for c in linha.split():
+            q = c.split(':')
+            if q[0] == 'wait': s.espera(int(q[1]))
+            elif q[0] == 'hold': s.tecla(q[1], int(q[2]), 8)
+            elif q[0] == 'touch': s.toca(int(q[1]), int(q[2]))
+            elif q[0] == 'mash': s.martela(q[1], int(q[2]), int(q[3]))
+            else: s.tecla(q[0], 6, int(q[1]))
     def achar(s, xm=2000, ordem='UDLRDULR'):
         """encontra na memoria a posicao do jogador, a andar um passo."""
         def cand():
@@ -116,7 +119,7 @@ class Jogo:
             s.espera(12)
         return True
     def _verde(s):
-        i = s.e.screenshot().convert('RGB'); return all(abs(a - b) < 12 for p in ((10, 292), (80, 300), (150, 250)) for a, b in zip(i.getpixel(p), (24, 200, 112)))
+        i = s.ecra(); return all(abs(a - b) < 12 for p in ((10, 292), (80, 300), (150, 250)) for a, b in zip(i.getpixel(p), (24, 200, 112)))
     def vencer(s, foto=None, limite=60):
         """combate de treinador: ataca sempre com o primeiro ataque, pelo ecra tatil, ate voltar ao mapa."""
         for _ in range(40):                       # conversa ate o combate comecar
