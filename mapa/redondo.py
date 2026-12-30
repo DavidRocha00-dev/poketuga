@@ -1,4 +1,4 @@
-"""EXPERIENCIA: cantos, arestas e telhados arredondados. So actua com BORDAS=1 no ambiente (ver o fim de formas.py e braga_jogo.py).
+"""Cantos, arestas e telhados arredondados (pedido do dono, aprovado a 30/12/2026). BORDAS=0 no ambiente volta as formas a direito.
 Um vertice pode levar uma normal propria (6.o elemento): a luz passa a variar dentro da face e as arestas deixam de ser vincadas."""
 import math
 import genmapa as GM
@@ -38,6 +38,8 @@ def caixa(F, x0, z0, x1, z1, h, base=0, sul=True, leste=True, oeste=True, topo=T
     C = contorno(x0, z0, x1, z1, r, n); V = int((cima - base) * 256); passo = int(r * math.pi / 2 / n * 256)
     for q, u0 in ((C[1], int((x0 + r) * 256) % 512 - n * passo + 512), (C[2], int((x1 - r) * 256) % 512)):
         for i in range(n): p, s = q[i], q[i + 1]; face(F, G, [(p[0], cima, p[1]), (s[0], cima, s[1]), (s[0], base, s[1]), (p[0], base, p[1])], [(u0 + i * passo, 0), (u0 + (i + 1) * passo, 0), (u0 + (i + 1) * passo, V), (u0 + i * passo, V)], [(p[2], 0, p[3]), (s[2], 0, s[3]), (s[2], 0, s[3]), (p[2], 0, p[3])])
+    if hh > 2.6 and base == 0:                                                                     # torres: laje escura no canto, onde se via o chao claro por tras da curva
+        for a, c in ((x0, x0 + r), (x1 - r, x1)): F.tampo(G, a, z1 - r, c, z1, .08 / e, uv=(20, 60, 20, 60))
     if not topo: return
     anel = [p for q in C for p in q]
     for p, s in zip(anel, anel[1:]):
@@ -49,7 +51,7 @@ def caixa(F, x0, z0, x1, z1, h, base=0, sul=True, leste=True, oeste=True, topo=T
 def telhado(F, x0, z0, x1, z1, h0, h1, eixo):
     """telhado de duas aguas grosso: beirais, empenas e cantos em curva, cumeeira boleada."""
     e = F.esc; R, RV, FORA = min(.5, .6 * (min(z1 - z0, x1 - x0) / 2) * e) / e, min(.36, .32 * (h1 - h0) * e) / e, .12 / e; A0, A1, B0, B1 = (x0, x1, z0, z1) if eixo == 'x' else (z0, z1, x0, x1)
-    A0 -= FORA; A1 += FORA; B0 -= FORA; B1 += FORA; L = A1 - A0; S = (B1 - B0) / 2; inc = (h1 - h0) / S; h0 = h0 + .02
+    A0 -= FORA; A1 += FORA; B0 -= FORA; B1 += FORA; L = A1 - A0; S = (B1 - B0) / 2; inc = (h1 - h0) / S; h0 = h0 + .02 + .16 / e      # sobe o que a curva desce por cima das paredes, senao elas furavam a beira
     f = lambda d: 0 if d >= R else 1 - (1 - ((R - d) / R) ** 2) ** .5
     def pt(a, s, lado):
         da, ds = min(a, L - a), s; h = h0 + inc * s; u, v = max(0, R - da), max(0, R - ds)
@@ -79,11 +81,11 @@ def beirado(F, a, b, z, ha, hb, hc=None):
         face(F, D, [(x0, h0, z + o), (x1, h1, z + o), (x1, h1 - g, z + .02), (x0, h0 - g, z + .02)], [(0, 70), (L, 70), (L, 120), (0, 120)], [c, c, m, m], (0, 0, 1))
 def telhado_ew(F, x0, z0, x1, z1, h0, h1, empenas=True):
     telhado(F, x0, z0, x1, z1, h0, h1, 'x'); k = .1 / F.esc
-    if not getattr(F, 'leve', False) and (h1 - h0) * F.esc > .8: beirado(F, x0 + .2 / F.esc, x1 - .2 / F.esc, z1 - .03 / F.esc, h0 - .3 / F.esc, h0 - .3 / F.esc)
-    if empenas: F.empena_lado(x0 + k, z0, z1, h0 - .02, h1 - .1, False); F.empena_lado(x1 - k, z0, z1, h0 - .02, h1 - .1, True)
+    if not getattr(F, 'leve', False) and (h1 - h0) * F.esc > .8: beirado(F, x0 + .2 / F.esc, x1 - .2 / F.esc, z1 - .03 / F.esc, h0 - .16 / F.esc, h0 - .16 / F.esc)
+    if empenas: F.empena_lado(x0 + k, z0, z1, h0 - .02, h1 - .12 / F.esc, False); F.empena_lado(x1 - k, z0, z1, h0 - .02, h1 - .12 / F.esc, True)
 def telhado_ns(F, x0, z0, x1, z1, h0, h1, empena=True):
     telhado(F, x0, z0, x1, z1 + (.04 if empena else -.4) / F.esc, h0, h1, 'z')               # sem empena ha um frontao a frente: o telhado recua
-    if empena: d = .3 / F.esc; _empena_sul(F, x0 + .03, x1 - .03, z1 + .02 / F.esc, h0 - d, h1 - d * 1.2); beirado(F, x0 + .05, x1 - .05, z1 + .06 / F.esc, h0 - d, h0 - d, h1 - d * 1.25)
+    if empena: d = .3 / F.esc; _empena_sul(F, x0 + .03, x1 - .03, z1 + .02 / F.esc, h0 - d + .1 / F.esc, h1 - d * 1.2 + .1 / F.esc); beirado(F, x0 + .05, x1 - .05, z1 + .02 / F.esc, h0 - d + .18 / F.esc, h0 - d + .18 / F.esc, h1 - d * 1.25 + .18 / F.esc)      # a moldura entra por baixo da telha: nao fica fresta
 def empena_sul(F, x0, x1, z, h0, h1):
     """frontao com capeamento boleado nas duas aguas."""
     _empena_sul(F, x0, x1, z, h0, h1); e = F.esc; xm = (x0 + x1) / 2; o, g = .13 / e, .13 / e
@@ -125,9 +127,10 @@ def aplica_braga(FB, SILHAR, PAREDES, CLARAS, JN):
         _junta(F, mat, n, vs, fora)
     def faixas(F, h0, h1):
         h = h1
-        if getattr(F, 'leve', False): yield h0, h1, 24, 110; return                       # uma so face de alto a baixo, na zona lisa da laje de granito
+        if getattr(F, 'leve', False): yield h0, h1, 0, int((h1 - h0) * 200); return            # uma so face de alto a baixo, com a laje de granito a repetir
         while h > h0 + .01:
             b = max(h0, h - 2.2 / F.esc); b = h0 if b - h0 < .5 / F.esc else b; yield b, h, SILHAR * 256 + 6, SILHAR * 256 + min(250, int((h - b) * F.esc * 200) + 6); h = b      # pecas altas: a pedra estica um pouco, para poupar faces
+    def nl(F, ns): return [uni((n[0] * .7, .8, n[2] * .7)) for n in ns] if getattr(F, 'leve', False) else ns      # a laje leva luz de cima, como as fachadas
     def parede(F, faixa, x0, x1, z, h0, h1):
         e = F.esc; w, hh = (x1 - x0) * e, (h1 - h0) * e
         if getattr(F, 'plano', False): return _par(F, faixa, x0, x1, z, h0, h1)
@@ -138,19 +141,19 @@ def aplica_braga(FB, SILHAR, PAREDES, CLARAS, JN):
         if faixa == SILHAR and w < .7 and hh > 1:                                                      # pilastra: meia coluna
             xm = (x0 + x1) / 2; o = .1 / e; u = int(w * 128)
             for b, h, va, vb in faixas(F, h0, h1):
-                face(F, D if getattr(F, 'leve', False) else PAREDES, [(x0, h, z), (xm, h, z + o), (xm, b, z + o), (x0, b, z)], [(24, va), (24 + u, va), (24 + u, vb), (24, vb)], [(-.9, 0, .45), (0, 0, 1)] + [(0, 0, 1), (-.9, 0, .45)], (0, 0, 1))
-                face(F, D if getattr(F, 'leve', False) else PAREDES, [(xm, h, z + o), (x1, h, z), (x1, b, z), (xm, b, z + o)], [(24 + u, va), (24 + 2 * u, va), (24 + 2 * u, vb), (24 + u, vb)], [(0, 0, 1), (.9, 0, .45)] + [(.9, 0, .45), (0, 0, 1)], (0, 0, 1))
+                face(F, D if getattr(F, 'leve', False) else PAREDES, [(x0, h, z), (xm, h, z + o), (xm, b, z + o), (x0, b, z)], [(24, va), (24 + u, va), (24 + u, vb), (24, vb)], nl(F, [(-.9, 0, .45), (0, 0, 1)] + [(0, 0, 1), (-.9, 0, .45)]), (0, 0, 1))
+                face(F, D if getattr(F, 'leve', False) else PAREDES, [(xm, h, z + o), (x1, h, z), (x1, b, z), (xm, b, z + o)], [(24 + u, va), (24 + 2 * u, va), (24 + 2 * u, vb), (24 + u, vb)], nl(F, [(0, 0, 1), (.9, 0, .45)] + [(.9, 0, .45), (0, 0, 1)]), (0, 0, 1))
             return
         _par(F, faixa, x0, x1, z, h0, h1)
     def acaba_lado(F, x, z0, z1, h0, h1, leste, cornija=True):
         _acaba(F, x, z0, z1, h0, h1, leste, cornija); e = F.esc; s = 1 if leste else -1; r, o = .44 / e, .13 / e; cx, cz = x + s * (o - r), z1 + o - r
         q = arco(cx, cz, r, 90, 0 if leste else 180, 2); u = int(r * e * .55 * 256)
         for b, h, va, vb in faixas(F, h0, h1 + .02):
-            for i in range(len(q) - 1): p, w = q[i], q[i + 1]; face(F, D if getattr(F, 'leve', False) else PAREDES, [(p[0], h, p[1]), (w[0], h, w[1]), (w[0], b, w[1]), (p[0], b, p[1])], [(24 + i * u, va), (24 + i * u + u, va), (24 + i * u + u, vb), (24 + i * u, vb)], [(p[2], 0, p[3]), (w[2], 0, w[3]), (w[2], 0, w[3]), (p[2], 0, p[3])])
+            for i in range(len(q) - 1): p, w = q[i], q[i + 1]; face(F, D if getattr(F, 'leve', False) else PAREDES, [(p[0], h, p[1]), (w[0], h, w[1]), (w[0], b, w[1]), (p[0], b, p[1])], [(24 + i * u, va), (24 + i * u + u, va), (24 + i * u + u, vb), (24 + i * u, vb)], nl(F, [(p[2], 0, p[3]), (w[2], 0, w[3]), (w[2], 0, w[3]), (p[2], 0, p[3])]))
     def vao(F, d, x0, x1, z, h0, h1, f=.06):
         _vao(F, d, x0, x1, z, h0, h1, f)
-        if d == JN and F.esc > 1:                                                                      # cimalha por cima da janela
-            e = F.esc; o = .2 / e; v = SILHAR * 256; w = int((x1 - x0) * e * 256); a, b = x0 + .02, x1 - .02; h = h1
+        if d == JN and F.esc > 1:                                                                      # peitoril boleado (por cima cortava o frontao curvo da janela)
+            e = F.esc; o = .2 / e; v = SILHAR * 256; w = int((x1 - x0) * e * 256); a, b = x0 + .02, x1 - .02; h = h0 + .06 / e
             face(F, PAREDES, [(a, h + .06 / e, z + .05), (b, h + .06 / e, z + .05), (b, h, z + o), (a, h, z + o)], [(0, v + 20), (w, v + 20), (w, v + 50), (0, v + 50)], [(0, 1, 0), (0, 1, 0), (0, .8, .6), (0, .8, .6)], (0, 1, .2))
             face(F, PAREDES, [(a, h, z + o), (b, h, z + o), (b, h - .1 / e, z + .08 / e), (a, h - .1 / e, z + .08 / e)], [(0, v + 60), (w, v + 60), (w, v + 90), (0, v + 90)], [(0, .8, .6), (0, .8, .6), (0, -.4, .9), (0, -.4, .9)], (0, 0, 1))
     FB.junta, FB.parede, FB.acaba_lado, FB.vao = junta, parede, acaba_lado, vao

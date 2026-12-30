@@ -158,5 +158,5 @@ class Forma:
         for h in (.36, .72): self.caixa_de(TELHA, (0, 120, 0, 120), x - .1, z0 + .16, x + .1, z1 - .16, .16, base=h)
 
 import os
-if os.environ.get('BORDAS'):
+if (os.environ.get('BORDAS', '1') != '0'):
     import redondo; redondo.aplica()

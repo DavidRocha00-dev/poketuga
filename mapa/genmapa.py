@@ -45,9 +45,9 @@ def lista_quads(quads):
     """quads: [(normal, [(x, y, z, s, t) x4])] -> bytes da lista de desenho."""
     if not quads: return bytes(4)
     cmds = []; nrm = ant = None
-    if os.environ.get('BORDAS'): fitas, soltos = tiras(quads)
+    if (os.environ.get('BORDAS', '1') != '0'): fitas, soltos = tiras(quads)
     else: fitas, soltos = [], [tuple(tuple(v[:5]) + (tuple(v[5]) if len(v) > 5 else tuple(n),) for v in vs) for n, vs in quads]
-    curto = bool(fitas) or bool(os.environ.get('BORDAS'))
+    curto = bool(fitas) or bool((os.environ.get('BORDAS', '1') != '0'))
     for tipo, grupos in ((1, [[v for q in soltos for v in q]] if soltos else []), (3, fitas)):
         for g in grupos:
             cmds.append((0x40, [tipo]))

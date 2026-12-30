@@ -191,7 +191,7 @@ class FB(R1.F2):
         self.caixa(x - .17, z - .17, x + .17, z + .17, .34, base=b, topo=False); h = b + .34; k = self.Y(b + .95), self.Z(z)
         for (a, c), (d, e), n in (((-.17, .17), (.17, .17), (0, 256, 443)), ((.17, .17), (.17, -.17), (443, 256, 0)), ((-.17, -.17), (-.17, .17), (-443, 256, 0))):
             self.junta(GRANITO, n, [(self.X(x + a), self.Y(h), self.Z(z + c), 0, 60), (self.X(x + d), self.Y(h), self.Z(z + e), 60, 60), (self.X(x), k[0], k[1], 30, 0), (self.X(x), k[0], k[1], 30, 0)], (n[0], n[1], n[2]))
-if os.environ.get('BORDAS'):
+if (os.environ.get('BORDAS', '1') != '0'):
     import redondo; redondo.aplica_braga(FB, SILHAR, PAREDES, (PAREDES, AZUL), JN)
 def casa(F, q, k):
     """casas de Braga (mesmo volume das de Guimaraes): granito, azulejo ou cal com cunhais de granito."""
@@ -200,11 +200,11 @@ def casa(F, q, k):
     def fachada(a, b, z, h):
         if t == 'azul': F.sul(AZUL, a, b, z, 0, h)
         else: F.parede(CAL, a, b, z, 0, h)
-        for u in (a - .03, b - .27): F.parede(SILHAR, u, u + .3, z + .06, 0, h)
+        for u in (a - .03, b - .27): F.parede(SILHAR, u, u + .3, z + .06, 0, h if os.environ.get('BORDAS', '1') == '0' else 1.78)
         F.parede(SILHAR, a + .27, b - .27, z + .05, 0, .24)
     F.casa(x, y, 'ew', None if t == 'pedra' else fachada, jan, chamine=3.9 if k % 2 else 1.1)
-    if os.environ.get('BORDAS') and t != 'pedra':
-        for X_, l_ in ((x + 4.95, True), (x + .05, False)): F.acaba_lado(X_, y + 1.0, y + 4.18, 0, 2.15, l_, cornija=False)
+    if (os.environ.get('BORDAS', '1') != '0') and t != 'pedra':
+        for X_, l_ in ((x + 4.95, True), (x + .05, False)): F.acaba_lado(X_, y + 1.0, y + 4.18, 0, 1.78, l_, cornija=False)      # os cunhais param por baixo do beiral
 def escalado(f, w0, h0):
     """desenha com as medidas antigas (w0 x h0 mosaicos) e aumenta ate a pegada da planta nova."""
     def g(F, q):
@@ -229,9 +229,10 @@ def arcada(F, q):
     for k in range(11): F.vao(ARCO, x + k + .02, x + k + .98, zf, .02, 1.42); 
     for k in range(11):
         if not 4 <= k <= 6: F.vao(JN, x + k + .1, x + k + .9, zf, 1.66, 2.56)
-    F.bloco(CREME, x + 4, zf - .4, x + 7, zf + .14, 1.5, base=1.62, topo=False); F.empena_sul(x + 3.85, x + 7.15, zf + .16, 3.12, 3.8)
-    for k in (4.1, 5.05, 6.0): F.vao(JN, x + k, x + k + .9, zf + .14, 1.9, 2.95)
-    F.tampo(TOPO, x + 3.9, zf - .6, x + 7.1, zf + .14, 3.12); F.soco(x, x + 11, zf)
+    c = .14 if os.environ.get('BORDAS', '1') == '0' else .32                                   # o corpo do meio passa a frente do beiral, que ficou mais grosso
+    F.bloco(CREME, x + 4, zf - .4, x + 7, zf + c, 1.5, base=1.62, topo=False); F.empena_sul(x + 3.85, x + 7.15, zf + c + .02, 3.12, 3.8)
+    for k in (4.1, 5.05, 6.0): F.vao(JN, x + k, x + k + .9, zf + c, 1.9, 2.95)
+    F.tampo(TOPO, x + 3.9, zf - .6, x + 7.1, zf + c, 3.12); F.soco(x, x + 11, zf)
 def torre(F, q):
     x, y = q['x'], q['y']; zf = y + 5.9
     F.caixa(x + .4, zf - 4.2, x + 4.6, zf, 5.4); F.ameias(x + .4, zf - 4.2, x + 4.6, zf, 5.4, n=4, l=.55); F.vao(PMAD, x + 1.8, x + 3.2, zf, 0, 1.5)
@@ -244,7 +245,7 @@ def estufa(F, q):
         while a < h - .01: b = min(h, a + 1); F.sul(VIDRO, x0, x1, z1, a, b, uv=(0, w, 6, int(6 + (b - a) * 244))); a = b
         F.bloco(CAL, x0 - .03, z1 - .05, x1 + .03, z1 + .05, .16, base=h - .1)
         for l, X_ in ((True, x1), (False, x0)): F.lado(VIDRO, X_, z0, z1, .3, h, l, uv=(20, 60, 20, 60)); F.junta(VIDRO, (511 if l else -511, 0, 0), [(F.X(X_), F.Y(h), F.Z(z0), 20, 60), (F.X(X_), F.Y(h), F.Z(z1), 60, 60), (F.X(X_), F.Y(cum), F.Z(zm), 40, 20), (F.X(X_), F.Y(cum), F.Z(zm), 40, 20)], (1 if l else -1, 0, 0))
-        if os.environ.get('BORDAS'):                                            # abobada de vidro em vez de duas aguas a direito
+        if (os.environ.get('BORDAS', '1') != '0'):                                            # abobada de vidro em vez de duas aguas a direito
             m = 5; T = [math.pi / 2 * i / m for i in range(m + 1)]; pz = lambda t, s_: zm + s_ * (z1 - zm) * math.cos(t); ph = lambda t: h + (cum - h) * math.sin(t); nr = lambda t, s_: (0, math.sin(t) + .15, s_ * math.cos(t))
             for s_ in (1, -1):
                 for t0, t1 in zip(T, T[1:]):

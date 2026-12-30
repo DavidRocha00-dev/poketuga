@@ -90,12 +90,12 @@ def edificios(yo):
     F = formas.Forma(yo)
     for (a0, b0, a1, b1, h, base) in CAIXAS:      # soco de granito escuro ao pe de muros e torres (faz de sombra na base)
         if base == 0 and yo <= b0 < yo + 32: F.tampo(formas.G, a0 - .04, b1, a1 + .04, b1 + .2, .07, uv=(0, 256, 0, 52))
-    if os.environ.get('BORDAS'):
+    if (os.environ.get('BORDAS', '1') != '0'):
         for (a0, b0, a1, b1, h, base) in CAIXAS:
             F.plano = h < HT                                              # panos de muralha: ficam a direito, so as torres boleiam
             if yo <= b0 < yo + 32: F.caixa(a0, b0, a1, b1, h, base)
     F.plano = False
-    if os.environ.get('BORDAS') and yo == 0: F.tampo(formas.G, x0, y1 - 2.2, x1, y1, .03)      # pedra por baixo do castelo: entre as torres redondas via-se erva
+    if (os.environ.get('BORDAS', '1') != '0') and yo == 0: F.tampo(formas.G, x0, y1 - 2.2, x1, y1, .03)      # pedra por baixo do castelo: entre as torres redondas via-se erva
     for n, tipo in ((11, 'ns'), (12, 'ew'), (16, 'ns')):          # casas de granito e telha, no desenho da capela de que o dono gostou
         p = pr[n]; x, y = p['x'], p['y']
         if not (yo <= y < yo + 32): continue
@@ -131,7 +131,7 @@ def edificios(yo):
         F.tampo(formas.G, 4, 23, 9, 23.22, .07, uv=(0, 256, 0, 52)); F.tampo(formas.G, 19, 26, 30, 26.22, .07, uv=(0, 256, 0, 52))                         # socos da capela e do Paco
         # Paco dos Duques (pegada x19-28, y18-25): corpo com telhado de duas aguas, dois torreoes a frente e chamines altas de tijolo
         F.caixa(19.2, 21, 29.8, 25.6, 2.2, topo=False); F.telhado_ew(19.2, 21, 29.8, 25.6, 2.2, 3.5)
-        for tx in (19, 28): F.caixa(tx, 24, tx + 2, 26, 3.2); F.painel(JANELA, tx + .5, tx + 1.5, 26, 1.7, 2.7)
+        for tx in (19, 28): F.caixa(tx, 24, tx + 2, 26, 3.2 if os.environ.get('BORDAS', '1') == '0' else 3.45); F.painel(JANELA, tx + .5, tx + 1.5, 26, 1.7, 2.7)
         F.painel(PORTA, 23.8, 25.2, 25.6, 0, 2.05)
         for wx in (21.75, 22.95, 26.05, 27.25): F.painel(JANELA, wx - .5, wx + .5, 25.6, .8, 1.8)
         for cx in (20.6, 22.8, 26.2, 28.4): F.chamine(cx, 23.3, 3.0, 4.9)
@@ -139,6 +139,7 @@ def edificios(yo):
         # Igreja da Oliveira (pegada x21-26, y32-38): nave com empena a sul, torre sineira a esquerda e corpo lateral baixo
         F.sul(formas.G, 23, 28, 39, 0, 2.6); F.lado(formas.G, 28, 35, 39, 0, 2.6, True); F.lado(formas.G, 23, 35, 37, 0, 2.6, False)
         F.telhado_ns(23, 35, 28, 39, 2.6, 3.9)
+        if (os.environ.get('BORDAS', '1') != '0'): F.sul(formas.G, 22.3, 23.02, 38.6, 0, 2.6); F.lado(formas.G, 23, 38.6, 39, 0, 2.6, False)      # fecha a fresta entre a torre redonda e a igreja
         F.caixa(21, 37, 23, 39, 4.6); F.caixa(21, 35, 23, 37, 1.4, leste=False)
         F.painel(PORTA, 24.75, 26.25, 39, 0, 2.15); F.painel(JANELA, 25.05, 25.95, 39, 2.35, 3.25); F.painel(JANELA, 21.5, 22.5, 39, 3.3, 4.3)
         F.ameias(21, 37, 23, 39, 4.6, n=2, l=.42, alt=.32); F.piramide(21.5, 37.5, 22.5, 38.5, 4.6, 5.6, mat=formas.TELHA)      # torre sineira: ameias nos cantos e coruchéu de telha
@@ -308,8 +309,8 @@ def gerar_bloco(T, perm, ARV, CAIXAS, yo, pred, Wt=32, extra=None, alta=None, se
     pb = b''.join(struct.pack('<H', perm[y][x]) for y in range(yo, yo + 32) for x in range(Wt))
     return G.ficheiro_mapa(MODELO_BASE, pb, pred, modelo, alturas or G.alturas_planas(16.0)), info
 
-guim_norte, i_n = gerar_bloco(T, perm, ARV, [] if os.environ.get('BORDAS') else CAIXAS, 0, PRED[0], extra=edificios(0), forro_rua=True)
-guim_sul, i_s = gerar_bloco(T, perm, ARV, [] if os.environ.get('BORDAS') else CAIXAS, 32, PRED[1], extra=edificios(32), forro_rua=True)
+guim_norte, i_n = gerar_bloco(T, perm, ARV, [] if (os.environ.get('BORDAS', '1') != '0') else CAIXAS, 0, PRED[0], extra=edificios(0), forro_rua=True)
+guim_sul, i_s = gerar_bloco(T, perm, ARV, [] if (os.environ.get('BORDAS', '1') != '0') else CAIXAS, 32, PRED[1], extra=edificios(32), forro_rua=True)
 
 # ---------- Rota 1: 8 blocos (2 colunas x 4 linhas), ver rota1_jogo.py ----------
 for bx, by in RTARV:
