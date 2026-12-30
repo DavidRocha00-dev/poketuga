@@ -52,7 +52,9 @@ def preparar(mapas):
         if any(fora(*q) or T[q[1]][q[0]] != 'arvore' or q in feito for q in c): return
         ARV.append((bx, by)); feito.update(c)
     for by in range(0, 12, 2):
-        for bx in range(1, 13, 2): bloco(bx, by)
+        for bx in range(1, 13, 2):
+            if by == 0 and bx >= 5: continue      # em frente a casa de Couros (Guimaraes) a mata comeca uma arvore abaixo, para as copas nao taparem quem sai da porta
+            bloco(bx, by)
         for bx in range(19, 31, 2): bloco(bx, by)
         for bx in range(32, RW, 2): bloco(bx, by)
     for by in range(12, RH, 2):
