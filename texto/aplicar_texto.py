@@ -9,7 +9,7 @@ for n in GLOBAL:
     m = ler(n); antes = list(m)
     m = [x.replace('New Bark Town', 'Entre-os-Rios') for x in m]          # mesmo numero de letras: nenhuma linha cresce
     m = [x.replace('Cherrygrove City', 'Guimarães').replace('Cherrygrove', 'Guimarães') for x in m]          # a segunda cidade passa a ser Guimaraes (nome mais curto)
-    if n == '279': m = ['Rota 1' if x == 'Route 29' else x for x in m]
+    if n == '279': m = [{'Route 29': 'Rota 1', 'Route 30': 'Rota 2'}.get(x, x) for x in m]
     if n == '550':
         troca5 = {'Guimarães\\nThe City of Fragrant Flowers': 'Guimarães\\nO berço da nação', 'Guide Gent’s House\\nFull-of-Energy, High-Speed Old Man': 'AQUI NASCEU PORTUGAL'}
         assert sum(x in troca5 for x in m) == 2, [x for x in m if 'House' in x or 'City' in x]
@@ -26,7 +26,7 @@ for n in GLOBAL:
               'A oliveira do largo.\\nDizem que secou e tornou a dar folha.',                     # 31
               'A porta da igreja está trancada.\\nLá dentro, alguém reza baixinho.',                                        # 32
               'Capela de São Miguel\\nA porta está trancada.',                                      # 33
-              'A estrada para Braga está fechada.\\nHá nevoeiro cerrado na serra.\\rVolta mais tarde.',   # 34
+              'Braga é por aqui, pela Rota 2.\\rSegue o rio e não te perdes.',   # 34
               'O caminho da Penha está fechado.\\nAndam a arranjar o teleférico.',                # 35
               'Já subiste ao castelo?\\nDizem que foi ali que tudo começou.',                     # 36
               'Com um Pokémon ao lado,\\nqualquer caminho se faz bem.',                           # 37

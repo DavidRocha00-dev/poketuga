@@ -10,9 +10,10 @@ sys.path[:0] = ['/home/claude/hg/portugal/mapa', '/home/claude/plantas', '/home/
 _a = sys.argv; sys.argv = ['x', '--so-ver']
 with contextlib.redirect_stdout(io.StringIO()): import guim_jogo as GJ
 sys.argv = _a
-ORIGEM = {'entre': (672, 384), 'rota': (672, 256), 'guim': (672, 192)}
+ORIGEM = {'entre': (672, 384), 'rota': (672, 256), 'guim': (672, 192), 'rota2': (GJ.R2.GX, GJ.R2.GY)}
+TAM = {'entre': (64, 32), 'rota': (64, 128), 'guim': (32, 64), 'rota2': (64, 64)}
 MUNDO = {}
-for nome, P in (('entre', GJ.E.perm), ('rota', GJ.rtperm), ('guim', GJ.perm)):
+for nome, P in (('entre', GJ.E.perm), ('rota', GJ.rtperm), ('guim', GJ.perm), ('rota2', GJ.r2perm)):
     ox, oy = ORIGEM[nome]
     for y, l in enumerate(P):
         for x, v in enumerate(l): MUNDO[(ox + x, oy + y)] = v
@@ -21,7 +22,7 @@ def _gente():
     for k in (57,):
         ev = bytes(GJ.E.out); n = struct.unpack_from('<I', ev, 0)[0]; q = 4 + 20 * n; m = struct.unpack_from('<I', ev, q)[0]
         for i in range(m): GENTE.add(struct.unpack_from('<HH', ev, q + 4 + 32 * i + 24))
-    for ev in (GJ.R1.eventos(GJ.ROTA_PLACAS)[30], bytes(GJ.out)):
+    for ev in (GJ.R1.eventos(GJ.ROTA_PLACAS)[30], bytes(GJ.out), GJ.R2.eventos()[31]):
         n = struct.unpack_from('<I', ev, 0)[0]; q = 4 + 20 * n; m = struct.unpack_from('<I', ev, q)[0]
         for i in range(m): GENTE.add(struct.unpack_from('<HH', ev, q + 4 + 32 * i + 24))
 _gente()
@@ -62,8 +63,8 @@ class Jogo(Melon):
     def local(s):
         x, y = s.pos()
         for n, (ox, oy) in ORIGEM.items():
-            h = {'entre': 32, 'rota': 128, 'guim': 64}[n]
-            if oy <= y < oy + h: return (n, x - ox, y - oy)
+            w, h = TAM[n]
+            if ox <= x < ox + w and oy <= y < oy + h: return (n, x - ox, y - oy)
         return ('?', x, y)
     def caminho(s, a, b, erva):
         ant = {a: None}; f = deque([a])

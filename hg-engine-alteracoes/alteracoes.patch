@@ -11,7 +11,7 @@ index cf30b50c1..516cd81e3 100644
 +# em emuladores sem firmware da DS dava "communication error" ao abrir uma gravacao
 +0074 022276D2 0C
 diff --git a/data/Encounters.c b/data/Encounters.c
-index eb1fc309c..45b77df82 100644
+index eb1fc309c..d0cd32f6a 100644
 --- a/data/Encounters.c
 +++ b/data/Encounters.c
 @@ -108,11 +108,11 @@ const EncounterData __data[] =
@@ -180,6 +180,81 @@ index eb1fc309c..45b77df82 100644
 +                SPECIES_HOOTHOOT,
 +                SPECIES_RATTATA,
 +                SPECIES_HOOTHOOT,
+             },
+         },
+         .hoennSoundSpecies = {
+@@ -315,49 +315,49 @@ const EncounterData __data[] =
+         .rateSuperRod = 75,
+         .landSlots = {
+             .levels = {
+-                2, 3, 2, 3, 4, 4, 4, 4, 4, 4, 4, 4
++                4, 4, 5, 5, 4, 5, 5, 5, 6, 6, 6, 6
+             },
+             .speciesMorning = {
+                 SPECIES_PIDGEY,
++                SPECIES_SENTRET,
++                SPECIES_BELLSPROUT,
+                 SPECIES_CATERPIE,
+                 SPECIES_PIDGEY,
+-                SPECIES_CATERPIE,
+-                SPECIES_CATERPIE,
+-                SPECIES_CATERPIE,
+-                SPECIES_METAPOD,
+-                SPECIES_METAPOD,
+-                SPECIES_PIDGEY,
+-                SPECIES_PIDGEY,
+-                SPECIES_PIDGEY,
+-                SPECIES_PIDGEY,
++                SPECIES_BELLSPROUT,
++                SPECIES_WEEDLE,
++                SPECIES_NIDORAN_F,
++                SPECIES_NIDORAN_M,
++                SPECIES_SENTRET,
++                SPECIES_NIDORAN_F,
++                SPECIES_NIDORAN_M,
+             },
+             .speciesDay = {
+                 SPECIES_PIDGEY,
++                SPECIES_SENTRET,
++                SPECIES_BELLSPROUT,
+                 SPECIES_CATERPIE,
+                 SPECIES_PIDGEY,
+-                SPECIES_CATERPIE,
+-                SPECIES_PIDGEY,
+-                SPECIES_PIDGEY,
+-                SPECIES_METAPOD,
+-                SPECIES_METAPOD,
+-                SPECIES_CATERPIE,
+-                SPECIES_METAPOD,
+-                SPECIES_CATERPIE,
+-                SPECIES_METAPOD,
++                SPECIES_BELLSPROUT,
++                SPECIES_WEEDLE,
++                SPECIES_NIDORAN_F,
++                SPECIES_NIDORAN_M,
++                SPECIES_SENTRET,
++                SPECIES_NIDORAN_F,
++                SPECIES_NIDORAN_M,
+             },
+             .speciesNight = {
++                SPECIES_HOOTHOOT,
+                 SPECIES_SPINARAK,
+                 SPECIES_RATTATA,
+                 SPECIES_SPINARAK,
+-                SPECIES_RATTATA,
+-                SPECIES_HOOTHOOT,
+                 SPECIES_HOOTHOOT,
+                 SPECIES_RATTATA,
+-                SPECIES_RATTATA,
+-                SPECIES_HOOTHOOT,
+-                SPECIES_HOOTHOOT,
+-                SPECIES_HOOTHOOT,
++                SPECIES_BELLSPROUT,
++                SPECIES_NIDORAN_F,
++                SPECIES_NIDORAN_M,
+                 SPECIES_HOOTHOOT,
++                SPECIES_ZUBAT,
++                SPECIES_ZUBAT,
              },
          },
          .hoennSoundSpecies = {
@@ -864,9 +939,109 @@ index 1cee48421..3d2c482f8 100644
          .shadowSize = 3,
      },
 diff --git a/data/Trainers.c b/data/Trainers.c
-index 73b4afe6a..5122fa9e1 100644
+index 73b4afe6a..d23d4f474 100644
 --- a/data/Trainers.c
 +++ b/data/Trainers.c
+@@ -1032,7 +1032,7 @@ const TrainerData sTrainerData[] = {
+     },
+ 
+     [25] = {
+-        .name = "Russel",
++        .name = "Falcão",
+         .data = {
+             .trainerType = TRAINER_DATA_TYPE_NOTHING,
+             .trainerClass = TRAINERCLASS_HIKER,
+@@ -1043,44 +1043,37 @@ const TrainerData sTrainerData[] = {
+         .party = {
+             {
+                 .ivs = 0,
+-                .abilitySlot = TRAINER_POKEMON_ABILITY_2,
+-                .level = 4,
+-                .species = SPECIES_GEODUDE,
+-                .ballSeal = 0,
+-            },
+-            {
+-                .ivs = 0,
+-                .abilitySlot = TRAINER_POKEMON_ABILITY_2,
+-                .level = 6,
++                .abilitySlot = TRAINER_POKEMON_ABILITY_1,
++                .level = 5,
+                 .species = SPECIES_GEODUDE,
+                 .ballSeal = 0,
+             },
+             {
+                 .ivs = 0,
+-                .abilitySlot = TRAINER_POKEMON_ABILITY_2,
+-                .level = 8,
+-                .species = SPECIES_GEODUDE,
++                .abilitySlot = TRAINER_POKEMON_ABILITY_1,
++                .level = 7,
++                .species = SPECIES_MACHOP,
+                 .ballSeal = 0,
+             },
+         },
+         .text = {
+             {
+                 .type = TRMSG_INTRO,
+-                .text = "You’re headed to Azalea, are you?\\nLet my Pokémon see if you are good\\fenough to battle.\\r",
++                .text = "Subi a Falperra a pé.\\nAinda tenho pernas para ti!\\r",
+             },
+             {
+                 .type = TRMSG_LOSE,
+-                .text = "Oh, oh, oh!\\n",
++                .text = "Uf! Faltou-me o ar.\\n",
+             },
+             {
+                 .type = TRMSG_AFTER,
+-                .text = "All right, then! I’ve decided.\\rI’m not leaving until my Pokémon\\nget tougher!\\n",
++                .text = "Braga é já ali.\\rVê a Citânia antes de seguires.\\n",
+             },
+         },
+     },
+ 
+     [26] = {
+-        .name = "Roland",
++        .name = "Rui",
+         .data = {
+             .trainerType = TRAINER_DATA_TYPE_NOTHING,
+             .trainerClass = TRAINERCLASS_CAMPER,
+@@ -1091,8 +1084,15 @@ const TrainerData sTrainerData[] = {
+         .party = {
+             {
+                 .ivs = 0,
+-                .abilitySlot = TRAINER_POKEMON_ABILITY_2,
+-                .level = 9,
++                .abilitySlot = TRAINER_POKEMON_ABILITY_1,
++                .level = 5,
++                .species = SPECIES_SENTRET,
++                .ballSeal = 0,
++            },
++            {
++                .ivs = 0,
++                .abilitySlot = TRAINER_POKEMON_ABILITY_1,
++                .level = 6,
+                 .species = SPECIES_NIDORAN_M,
+                 .ballSeal = 0,
+             },
+@@ -1100,15 +1100,15 @@ const TrainerData sTrainerData[] = {
+         .text = {
+             {
+                 .type = TRMSG_INTRO,
+-                .text = "That glance...\\nIt’s intriguing.\\r",
++                .text = "Acampei ao pé do Ave.\\nNinguém passa sem combater!\\r",
+             },
+             {
+                 .type = TRMSG_LOSE,
+-                .text = "Hmmm. This is disappointing.\\n",
++                .text = "Fui eu que adormeci...\\n",
+             },
+             {
+                 .type = TRMSG_AFTER,
+-                .text = "If you don’t want to battle, just avoid\\neye contact.\\n",
++                .text = "A seguir à ponte há termas.\\rCuram-te a equipa de graça.\\n",
+             },
+         },
+     },
 @@ -1992,7 +1992,7 @@ const TrainerData sTrainerData[] = {
      },
  
@@ -968,6 +1143,53 @@ index 73b4afe6a..5122fa9e1 100644
                  .type = TRMSG_AFTER,
 -                .text = "The flexible pillar protects the tower,\\neven from earthquakes.\\n",
 +                .text = "Vou treinar na erva alta\\naté te conseguir ganhar.\\n",
+             },
+         },
+     },
+@@ -2516,7 +2502,7 @@ const TrainerData sTrainerData[] = {
+     },
+ 
+     [60] = {
+-        .name = "Henry",
++        .name = "Quim",
+         .data = {
+             .trainerType = TRAINER_DATA_TYPE_NOTHING,
+             .trainerClass = TRAINERCLASS_FISHERMAN,
+@@ -2528,30 +2514,30 @@ const TrainerData sTrainerData[] = {
+             {
+                 .ivs = 0,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 8,
++                .level = 6,
+                 .species = SPECIES_POLIWAG,
+                 .ballSeal = 0,
+             },
+             {
+                 .ivs = 0,
+-                .abilitySlot = TRAINER_POKEMON_ABILITY_2,
+-                .level = 8,
+-                .species = SPECIES_POLIWAG,
++                .abilitySlot = TRAINER_POKEMON_ABILITY_1,
++                .level = 6,
++                .species = SPECIES_MAGIKARP,
+                 .ballSeal = 0,
+             },
+         },
+         .text = {
+             {
+                 .type = TRMSG_INTRO,
+-                .text = "My Pokémon?\\nFreshly caught!\\r",
++                .text = "Olha o que eu pesquei hoje!\\r",
+             },
+             {
+                 .type = TRMSG_LOSE,
+-                .text = "Splash?\\n",
++                .text = "Escapou-se-me!\\n",
+             },
+             {
+                 .type = TRMSG_AFTER,
+-                .text = "Freshly caught Pokémon are no match\\nfor properly raised ones.\\n",
++                .text = "No Ave pica bem ao fim da tarde.\\n",
              },
          },
      },

@@ -245,7 +245,7 @@ def mover(gx, gy, precisa_livre=False, grupo=None):
     if precisa_livre and not livre(x, y): x, y = perto(x, y)
     return x + X0G, y + Y0G
 out = bytearray(); rel = []
-LER = [(33, 8, 21), (34, 8, 21), (30, 10, 22), (31, 10, 22), (30, 9, 22), (31, 9, 22)] + [(x, 22, 23) for x in range(CAIS[0], CAIS[2] + 1)]
+LER = [(33, 8, 21), (30, 10, 22), (31, 10, 22), (30, 9, 22), (31, 9, 22)] + [(x, 22, 23) for x in range(CAIS[0], CAIS[2] + 1)]
 n = struct.unpack_from('<I', ev, q)[0]; q += 4; out += struct.pack('<I', n + len(LER))
 for i in range(n):                                # placas
     r = bytearray(ev[q:q + 20]); q += 20; x, y = struct.unpack_from('<ii', r, 4); nx, ny = mover(x, y); struct.pack_into('<ii', r, 4, nx, ny); out += r; rel.append(('placa', x - X0G, y - Y0G, nx - X0G, ny - Y0G))
