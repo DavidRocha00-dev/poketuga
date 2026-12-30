@@ -47,6 +47,7 @@ poe('calcada', 25, 26, 26, 27)                                    # o adro do Pa
 poe('calcada', 11, 18, 14, 18)                                    # o largo da estatua encosta ao terreiro (acabou a tira de erva de 2 pixeis)
 calc = lambda x, y: 0 <= x < W and 0 <= y < H and T[y][x] == 'calcada'
 ARV = [(bx, by) for (bx, by) in ARV if not any(calc(bx + i + dx, by + j + dy) for i in (0, 1) for j in (0, 1) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]      # nenhuma arvore encostada a calcada: fica uma faixa de erva com rebordo
+ARV += [(0, 30), (2, 30)]                                             # a muralha sai da mata: a ponta via-se solta a partir da Rota 2
 ARV += [(30, 52), (30, 54), (30, 56)]      # atras das vedacoes de Braga e da Penha a mata fecha ate ao limite (sem faixa de erva entre a cidade e a mata vizinha)
 perm = [[0] * W for _ in range(H)]
 CAIXAS = []                                       # (x0, z0, x1, z1, altura, base): muros e torres, em coordenadas da planta
@@ -139,7 +140,7 @@ def edificios(yo):
         F.ameias(21, 37, 23, 39, 4.6, n=2, l=.42, alt=.32); F.piramide(21.5, 37.5, 22.5, 38.5, 4.6, 5.6, mat=formas.TELHA)      # torre sineira: ameias nos cantos e coruchéu de telha
     return F.q
 # muralha e pedestais
-muros = sorted(set((o['x'], o['y']) for o in v['objetos'] if o['tipo'] == 'muro') | {(11, 51), (14, 51), (17, 51)})
+muros = sorted(set((o['x'], o['y']) for o in v['objetos'] if o['tipo'] == 'muro' and not (o['y'] == 30 and o['x'] < 4)) | {(11, 51), (14, 51), (17, 51)})
 while muros:
     x, y = muros.pop(0); xb = x
     while (xb + 1, y) in muros: muros.remove((xb + 1, y)); xb += 1
@@ -215,7 +216,7 @@ def gerar_bloco(T, perm, ARV, CAIXAS, yo, pred, Wt=32, extra=None, alta=None, se
     UVF = {(0, -1): 'NW NE SE SW', (1, 0): 'NE SE SW NW', (0, 1): 'SE SW NW NE', (-1, 0): 'SW NW NE SE'}      # para que lado fica a terra -> ordem dos cantos na textura
     for y in range(yo, yo + 32):
         for x in range(Wt):
-            if T[y][x] not in ('erva', 'alta'): continue
+            if T[y][x] not in ('erva', 'alta', 'arvore', 'vinha'): continue
             k = 0
             for (dx, dy), ordem in UVF.items():
                 nx, ny = x + dx, y + dy
@@ -262,7 +263,8 @@ def gerar_bloco(T, perm, ARV, CAIXAS, yo, pred, Wt=32, extra=None, alta=None, se
         if Hh == 32 and y >= 32: return True
         return (x, y) in arv
     # chao escuro so na linha sul de cada arvore que tem OUTRA arvore logo a sul: fica tapado pela copa da fila da frente (nao sai pela orla) e fecha os furos entre copas
-    dentro = [(x, y - yo) for (bx, by) in ARV if arv_a_sul(bx, by + 2) or arv_a_sul(bx + 1, by + 2) for x in (bx, bx + 1) for y in (by, by + 1) if yo <= y < yo + 32]      # chao escuro (tom do contorno das copas) debaixo de cada arvore que tem outra arvore a sul; a fila da frente fica com o chao normal
+    tapa = lambda x, y: all(not (0 <= k < Wt) or arv_a_sul(k, y) for k in (x - 1, x, x + 1))      # a copa da fila de baixo so tapa a coluna toda se tiver vizinhas dos dois lados
+    dentro = [(x, y - yo) for (bx, by) in ARV for x in (bx, bx + 1) if tapa(x, by + 2) for y in (by, by + 1) if yo <= y < yo + 32]      # chao escuro (tom do contorno das copas) debaixo de cada arvore que tem outra arvore a sul; a fila da frente fica com o chao normal
     escuro = []
     MODO = os.environ.get('MATA_ORLA', 'b')          # a = chao escuro em toda a largura; b = sem a coluna de fora nas arvores da orla; c = coluna de fora recortada
     e_arv2 = lambda x, y: not (0 <= x < Wt) or (x, y + yo) in arv
@@ -287,7 +289,8 @@ def gerar_bloco(T, perm, ARV, CAIXAS, yo, pred, Wt=32, extra=None, alta=None, se
             while xs and xs[0] == x1: xs.pop(0); x1 += 1
             escuro.append((G.N_CIMA, G.orientar([(G.mx(x), 1024, G.mx(y), 316, 700), (G.mx(x1), 1024, G.mx(y), 356, 700), (G.mx(x1), 1024, G.mx(y + 1), 356, 740), (G.mx(x), 1024, G.mx(y + 1), 316, 740)], (0, 1, 0))))
     mat['tree01_re'] = mat.get('tree01_re', []) + escuro
-    mat['tree01_un'] = chao([(bx + i, by + j - yo) for (bx, by) in ARV if yo <= by < yo + 32 for i in (0, 1) for j in (0, 1) if (bx + i, by + j - yo) not in dentro_tudo], partir=6)
+    pe = lambda impar: chao([(bx + i, by + j - yo) for (bx, by) in ARV if yo <= by < yo + 32 and bx % 2 == impar for i in (0, 1) for j in (0, 1) if (bx + i, by + j - yo) not in dentro_tudo], partir=6)
+    mat['tree01_un'] = pe(0) + [(n, [(v[0], v[1], v[2], v[3] + 256) + tuple(v[4:]) for v in q]) for n, q in pe(1)]      # arvores em colunas impares: o tronco desenhado no chao anda um mosaico com elas
     for k, qs in (extra or {}).items(): mat[k] = mat.get(k, []) + qs
     modelo, info = G.novo_modelo(E.molde_mdl, mat)
     pb = b''.join(struct.pack('<H', perm[y][x]) for y in range(yo, yo + 32) for x in range(Wt))

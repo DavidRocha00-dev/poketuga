@@ -129,6 +129,10 @@ def erva_alta(alta, evitar=lambda x, y: False):
     for (x0, y0, x1, y1) in retangulos([c for c in alta if 0 <= c[0] < 32 and 0 <= c[1] < 32]):
         for ya in range(y0, y1, 6):
             for xa in range(x0, x1, 6): xb, yb = min(xa + 6, x1), min(ya + 6, y1); quad('egrass', xa, ya, xb, yb, 0, 0, (xb - xa) * 256, (yb - ya) * 256)
+        # forro 1 texel maior, 64 unidades abaixo: tapa a frincha de um pixel entre o miolo e a orla
+        F = 1 / 16; X0, X1, Z0, Z1 = int(mx(x0 - F)), int(mx(x1 + F)), int(mx(y0 + DZ - F)), int(mx(y1 + DZ + F)); L, A = (x1 - x0) * 256 + 16, (y1 - y0) * 256 + 16
+        X0, X1 = max(X0, -16384), min(X1, 16384)
+        if L < 2000 and A < 2000: q['egrass'].append((N_CIMA, [(X0, 1088, Z1, -16, A), (X1, 1088, Z1, L, A), (X1, 1088, Z0, L, -16), (X0, 1088, Z0, -16, -16)]))
     em = lambda hx, hy: (hx // 2, hy // 2) in alta                      # meio mosaico
     for hy in range(64):
         for hx in range(64):
@@ -216,6 +220,7 @@ def rebordos(rua, livres, x_off=0):
 
 # perfil da margem do HeartGold: (distancia a agua em mosaicos: + para terra, - para dentro de agua; altura; v da textura)
 _PERFIL = [(.22, 1154, .02), (.02, 1134, .21), (-.11, 987, .35), (-.16, 620, .76), (-.29, 536, .98)]
+SEM_MARGEM = set()                                # mosaicos de terra sem margem natural (cais de granito)
 def margens(agua, W=32, x_off=0):
     """agua: mosaicos de agua da vila inteira (pontes incluidas), W: largura total. devolve os quads de margem do bloco que comeca em x_off."""
     agua = set(agua); quads = []
@@ -223,7 +228,7 @@ def margens(agua, W=32, x_off=0):
     def fronteira(eixo, lado, linha, k):
         a = (k, linha - 1) if eixo == 'h' else (linha - 1, k); b = (k, linha) if eixo == 'h' else (linha, k)
         terra, ag = (a, b) if lado == -1 else (b, a)
-        return dentro(*terra) and dentro(*ag) and terra not in agua and ag in agua
+        return dentro(*terra) and dentro(*ag) and terra not in agua and ag in agua and terra not in SEM_MARGEM
     def tiras(eixo, lado, linha, ini, fim):
         """ini, fim: ao longo da margem, em mosaicos da vila inteira (podem ter casas decimais)."""
         dx = x_off * 1024 + 16384

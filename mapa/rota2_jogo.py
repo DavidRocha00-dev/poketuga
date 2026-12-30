@@ -67,9 +67,10 @@ def preparar(mapas):
     for (x, y), v in reserva.items(): perm[y][x] = v
     for (x, y) in pontes: perm[y][x] = 0
     for (x, y) in feito: perm[y][x] = 0x8000
-    for (bx, by) in ARV:                                              # a linha logo a norte de cada arvore fica debaixo da copa: fecha-se, para ninguem andar escondido
+    for (bx, by) in ARV:                                              # as duas linhas a norte de cada arvore ficam debaixo da copa: fecha-se, para ninguem andar escondido
         for x in (bx, bx + 1):
-            if by and T[by - 1][x] in ('erva', 'alta') and perm[by - 1][x] in (0, 2): perm[by - 1][x] = 0x8000
+            for k in (1, 2):
+                if by >= k and T[by - k][x] in ('erva', 'alta') and perm[by - k][x] in (0, 2): perm[by - k][x] = 0x8000
     return T, perm, ARV, pred
 
 # ---------- formas ----------
@@ -101,6 +102,7 @@ def termas(F, x, y):
     F.painel(JANELA, x + 3.3, x + 3.7, zf + .34, 1.88, 2.2)
     F.chamine(x + 1.2, y + 2.6, 2.1, 3.2, l=.45); F.chamine(x + 5.8, y + 2.6, 2.1, 3.2, l=.45)
     F.tampo(GRANITO, x, zf, x + 2.3, zf + .2, .07, uv=(0, 256, 0, 52)); F.tampo(GRANITO, x + 4.7, zf, x + 7, zf + .2, .07, uv=(0, 256, 0, 52))
+T_ = P2.grelha()
 def formas_do_bloco(c, r):
     F = R1.F2(c, r); x0, y0 = 32 * c, 32 * r; aqui = lambda x, y: x0 <= x < x0 + 32 and y0 <= y < y0 + 32
     for (a, b, a1, b1) in P2.MUROS:
@@ -114,6 +116,12 @@ def formas_do_bloco(c, r):
     if aqui(TERMAS['x'], TERMAS['y']): termas(F, TERMAS['x'], TERMAS['y'])
     for (a, b, a1, b1) in P2.TANQUES:
         if aqui(a, b): F.bacia(a + .06, b + .1, a1 + .94, b1 + .9, .4, b=.22)
+    for xb, leste in ((0, True), (RW, False)):                                                # o rio acaba na mata vizinha: parede escura entre a relva e a agua (via-se o vazio)
+        if (c == 0) != leste: continue
+        for y in range(y0, y0 + 32):
+            if T_[y][0 if leste else RW - 1] != 'agua': continue
+            x = xb + (.03 if leste else -.03); vs = [(F.X(x), F.Y(.02), F.Z(y), 316, 700), (F.X(x), F.Y(.02), F.Z(y + 1), 356, 700), (F.X(x), F.Y(-.6), F.Z(y + 1), 356, 740), (F.X(x), F.Y(-.6), F.Z(y), 316, 740)]
+            F.junta('tree01_re', (511 if leste else -511, 0, 0), vs, (1 if leste else -1, 0, 0))
     for (a, b, a1, b1) in P2.PONTE:
         if aqui(a, b):
             F.q.setdefault(TOPO, []).extend(G.chao([(x - x0, y - y0) for x in range(a, a1 + 1) for y in range(b, b1 + 1)], y=1088))

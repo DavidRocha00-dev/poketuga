@@ -25,7 +25,7 @@ def ret(t, x0, y0, x1, y1):
     for y in range(y0, y1 + 1):
         for x in range(x0, x1 + 1): T[y][x] = t
 ret('agua', 44, 0, 47, 21); ret('agua', 0, 22, 63, 25)                  # Tamega e Douro
-ret('calcada', 33, 22, 40, 23)                                          # terraco do laboratorio sobre o rio: a cena a saida do laboratorio leva o jogador dois passos para sul
+ret('calcada', 34, 22, 39, 22)                                          # terraco do laboratorio sobre o rio: a cena a saida do laboratorio leva o jogador dois passos para sul
 ret('calcada', 0, 11, 63, 12); ret('ponte', 43, 11, 48, 12)             # rua principal e ponte do Tamega
 ret('calcada', 28, 2, 29, 10); ret('calcada', 24, 2, 29, 3); ret('calcada', 24, 0, 25, 1)   # rua do norte, corredor e saida para a Rota 1                                           # rua do norte
 ret('calcada', 24, 9, 31, 13)                                           # praca
@@ -81,6 +81,7 @@ def marcos(xo):
         F.caixa(x + 1.93, z - .22, x + 2.07, z - .08, .55, base=3.9); F.caixa(x + 1.76, z - .22, x + 2.24, z - .08, .12, base=4.16)
         F.tampo(GRANITO, x - .5, z, x + 4.5, z + .22, .07, uv=(0, 256, 0, 52))
     if xo <= CHAFARIZ[0] < xo + 32: F.chafariz(*CHAFARIZ)
+    F.cancela(2.05 if xo == 0 else 61.95, 11, 13)                          # barreiras das estradas do Porto e da Regua
     if xo <= CAIS[0] < xo + 32:
         x0, yb, x1 = CAIS; MAD = F.MADEIRA
         F.caixa(x0, yb + .55, x1 + 1, yb + 1.25, .5, base=-.42); 
@@ -112,7 +113,7 @@ for r in [(0, 0, 28, 2), (30, 0, 42, 2), (48, 0, 62, 2),                       #
           (0, 4, 2, 8), (42, 4, 42, 8), (48, 4, 48, 8), (58, 4, 62, 8),            # a norte da rua
           (0, 16, 16, 20), (48, 16, 48, 20), (58, 16, 62, 20),                     # a sul da rua
           (0, 10, 0, 14), (62, 10, 62, 14),                                        # fecha as estradas do Porto e da Regua
-          (0, 26, 16, 30), (30, 26, 62, 30)]: mata(*r)                             # margem sul do Douro
+          (0, 28, 16, 30), (30, 28, 62, 30)]: mata(*r)                             # margem sul do Douro: duas linhas abaixo da agua, para as copas nao taparem o rio
 
 # ---------- colisoes ----------
 V = {'erva': 0x0000, 'calcada': 0x0000, 'ponte': 0x0000, 'alta': 0x0002, 'agua': 0x0015, 'arvore': 0x8000, 'vinha': 0x8000}
@@ -136,6 +137,9 @@ for x in (0, 1):
 for y in (14, 15, 16):
     for x in range(35, 43): perm[y][x] = 0x8000; T[y][x] = 'vinha'      # quintal com vinha atras do laboratorio: o que esta fechado ve-se fechado
 for x, y in [(32, 17), (32, 18), (32, 19), (32, 20), (33, 17)]: perm[y][x] = 0      # relva limpa ao lado do laboratorio (ferramentas/fechados.py)
+for x in list(range(0, 17)) + list(range(30, 64)):
+    if T[27][x] == 'erva': perm[27][x] = 0x8000                              # debaixo das copas
+G.SEM_MARGEM |= set((x, CAIS[1]) for x in range(CAIS[0], CAIS[2] + 1))      # o cais e de granito: sem margem de terra por tras
 # ---------- chao, por bloco ----------
 cel = lambda t: [(x, y) for y in range(32) for x in range(W) if T[y][x] == t]
 agua = cel('agua') + cel('ponte'); rua = cel('calcada') + cel('ponte')
@@ -148,7 +152,7 @@ def franja_da_terra(xo):
     q = []; UVF = {(0, -1): 'NW NE SE SW', (1, 0): 'NE SE SW NW', (0, 1): 'SE SW NW NE', (-1, 0): 'SW NW NE SE'}; D16 = 1 / 16
     for y in range(32):
         for x in range(xo, xo + 32):
-            if T[y][x] not in ('erva', 'alta'): continue
+            if T[y][x] not in ('erva', 'alta', 'arvore', 'vinha'): continue
             k = 0
             for (dx, dy), ordem in UVF.items():
                 nx, ny = x + dx, y + dy

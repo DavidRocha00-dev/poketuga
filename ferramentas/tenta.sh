@@ -1,0 +1,3 @@
+#!/bin/bash
+# corre um percurso; o emulador falha as vezes a abrir um estado: repete ate arrancar. uso: tenta.sh log script args...
+L=$1; shift; for i in 1 2 3 4 5 6 7 8; do timeout 1700 python3 "$@" 2>/dev/null | grep -a --line-buffered "^>\|SEM\|PRESO" > $L; [ -s $L ] && break; done; echo "FIM tentativa $i" >> $L

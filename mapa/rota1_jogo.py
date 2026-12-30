@@ -1,6 +1,6 @@
 """Rota 1 no jogo: 2 x 4 blocos nas celulas (21..22, 8..11). A planta vem de plantas/rota1.py. Usado por guim_jogo.py.
 Eventos: 30 (rota), 130 e 98 (casas de passagem), 124 (casa da quinta). Guiao: data/scr_seq/scr_seq_00225_rota1.s."""
-import struct, sys
+import struct, sys, os, math
 sys.path.insert(0, '/home/claude/plantas')
 import rota1 as PR, genmapa as G, formas
 from formas import Forma, PORTA, JANELA, TELHA, TIJOLO, G as GRANITO, D as TOPO
@@ -54,8 +54,9 @@ def preparar(mapas):
     for by in range(0, 12, 2):
         for bx in range(1, 13, 2):
             if by == 0 and bx >= 5: continue      # em frente a casa de Couros (Guimaraes) a mata comeca uma arvore abaixo, para as copas nao taparem quem sai da porta
-            bloco(bx, by)
-        for bx in range(19, 31, 2): bloco(bx, by)
+            if (bx, by) != (11, 10): bloco(bx, by)      # encostada a casa de passagem, a arvore da ponta ficava cortada pelo chao do predio
+        for bx in range(19, 31, 2):
+            if (bx, by) != (19, 10): bloco(bx, by)
         for bx in range(32, RW, 2): bloco(bx, by)
     for by in range(12, RH, 2):
         for bx in range(0, RW, 2): bloco(bx, by)
@@ -67,6 +68,11 @@ def preparar(mapas):
     for (bx, by) in ARV:
         for i in (0, 1):
             for j in (0, 1): perm[by + j][bx + i] = 0x8000
+    for x, y in [(x, y) for x in (11, 12, 19, 20) for y in (10, 11)]: perm[y][x] = 0
+    for (bx, by) in ARV:                          # as duas linhas a norte de cada arvore ficam debaixo da copa
+        for x in (bx, bx + 1):
+            for k in (1, 2):
+                if by >= k and T[by - k][x] in ('erva', 'alta') and perm[by - k][x] in (0, 2): perm[by - k][x] = 0x8000
     for x in range(55, 62): perm[70][x] = 0      # a bordadura da vinha e relva limpa: anda-se
     return T, perm, ARV, pred, PLACAS
 
@@ -99,7 +105,6 @@ def espigueiro(F, x0, z0):
     F.lado(GRANITO, x1, zn, zs, .81, 1.55, True); F.lado(GRANITO, x0, zn, zs, .81, 1.55, False)
     for i in range(6): a = min(x0 + i, x1 - .14); F.caixa(a, zs - .02, a + .14, zs + .05, .74, base=.81, topo=False)        # prumos de granito
     F.telhado_ew(x0 - .12, zn - .12, x1 + .12, zs + .12, 1.55, 2.1)
-    xm = x1 - .2; F.caixa(xm - .06, z0 + 1.24, xm + .06, z0 + 1.36, .42, base=2.02); F.caixa(xm - .18, z0 + 1.24, xm + .18, z0 + 1.36, .1, base=2.2)
 def alminhas(F, x, z):
     """alminhas: nicho de granito a beira do caminho, com painel e cruz."""
     F.caixa(x + .1, z + .35, x + .9, z + .95, .3); F.caixa(x + .18, z + .45, x + .82, z + .85, 1.0, base=.3); F.painel(JANELA, x + .3, x + .7, z + .85, .5, 1.1)
@@ -107,9 +112,19 @@ def alminhas(F, x, z):
 def cruzeiro(F, x, z):
     F.caixa(x + .02, z + .05, x + .98, z + .98, .16); F.caixa(x + .18, z + .2, x + .82, z + .82, .16, base=.16); F.caixa(x + .4, z + .42, x + .6, z + .62, 1.5, base=.32); F.caixa(x + .16, z + .44, x + .84, z + .6, .2, base=1.35)
 def penedo(F, x, z, k):
-    """penedo de granito arredondado: tres pedras sobrepostas de tamanhos diferentes."""
-    m = k % 2
-    F.caixa(x + .04, z + .3, x + .96, z + .94, .3); F.caixa(x + (.12 if m else .2), z + .38, x + (.76 if m else .9), z + .86, .2, base=.3); F.caixa(x + (.24 if m else .36), z + .46, x + (.6 if m else .76), z + .78, .1, base=.5)
+    """penedo de granito: calhau baixo de oito lados, mais largo em baixo, com o topo torto."""
+    cx, cz, n = x + .5, z + .56, 8; lado = lambda i: (.94, 1.06, .9, 1.0, 1.08, .92, 1.04, .96)[(i + k * 3) % 8]
+    P = lambda i, r: (cx + r * lado(i) * math.cos(2 * math.pi * i / n), cz + r * .8 * lado(i) * math.sin(2 * math.pi * i / n))
+    aneis = ((.48, 0), (.43, .2), (.26, .36))
+    for (r0, h0), (r1, h1) in zip(aneis, aneis[1:]):
+        for i in range(n):
+            m = 2 * math.pi * (i + .5) / n; nx, nz = math.cos(m), math.sin(m)
+            if nz < -.6 and h0 == 0: continue
+            (xa, za), (xb, zb), (xc, zc), (xd, zd) = P(i, r1), P(i + 1, r1), P(i + 1, r0), P(i, r0)
+            F.junta(GRANITO if h0 == 0 else TOPO, (int(360 * nx), 360 if h0 else 120, int(360 * nz)), [(F.X(xa), F.Y(h1), F.Z(za), 20 * i, 60), (F.X(xb), F.Y(h1), F.Z(zb), 20 * i + 40, 60), (F.X(xc), F.Y(h0), F.Z(zc), 20 * i + 40, 110), (F.X(xd), F.Y(h0), F.Z(zd), 20 * i, 110)], (nx, .6, nz))
+    for a in (0, 2, 4):
+        vs = [P(0, .26), P(a + 1, .26), P(a + 2, .26), P(min(a + 3, 8), .26)]
+        F.junta(TOPO, (0, 511, 0), [(F.X(p), F.Y(.36), F.Z(q), int((p - x) * 120), int((q - z) * 120)) for p, q in vs], (0, 1, 0))
 
 def formas_do_bloco(c, r):
     F = F2(c, r); x0, y0 = 32 * c, 32 * r; aqui = lambda x, y: x0 <= x < x0 + 32 and y0 <= y < y0 + 32
@@ -132,6 +147,7 @@ def formas_do_bloco(c, r):
 # ---------- eventos ----------
 def placa(guiao, x, y): return struct.pack('<HHiiiHH', guiao, 0, x, y, 0, 4, 0)
 def pessoa(ident, figura, guiao, x, y, virado, treinador=0, vista=0, bandeira=0, mov=None, rx=0, rz=0):
+    if os.environ.get('SEM_VISTA'): vista = 0      # so para copias de teste: os treinadores nao desafiam ao passar
     return struct.pack('<14HI', ident, figura, 14 + virado if mov is None else mov, treinador, bandeira, guiao, virado, vista, 0, 0, rx, rz, x, y, 0)
 def porta(x, y, destino, n): return struct.pack('<4HI', x, y, destino, n, 0)
 def gatilho(guiao, x, y, w, h, var, valor): return struct.pack('<8H', guiao, x, y, w, h, 0, valor, var)
