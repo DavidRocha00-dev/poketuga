@@ -6,3 +6,9 @@ __pycache__/
 base/
 build/
 orig/
+orig_*.txt
+*.png.tmp
+ferramentas/*.png
+ferramentas/*.log
+ferramentas/*.dst
+hg-engine-alteracoes/data/scr_seq/scr_seq_00842_entre.s

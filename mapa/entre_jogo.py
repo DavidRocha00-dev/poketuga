@@ -30,6 +30,7 @@ ret('calcada', 24, 9, 31, 13)                                           # praca
 ret('calcada', 20, 13, 21, 20); ret('ponte', 20, 21, 21, 26)            # rua do sul e ponte do Douro
 ret('alta', 24, 17, 29, 20); ret('alta', 50, 15, 57, 20)                # canteiro do professor e erva alta da margem leste
 ret('vinha', 4, 4, 11, 7); ret('vinha', 50, 4, 57, 9); ret('vinha', 24, 4, 27, 7)   # a vinha pequena fecha o desvio pela erva                  # vinhas em filas
+for x0 in (0, 62): ret('erva', x0, 9, x0 + 1, 14)                        # estradas do Porto (oeste) e da Regua (leste): acabam na mata, com guarda e placa
 PONTES = [dict(x0=20, x1=22, y0=21, y1=27, ao_longo='y'), dict(x0=43, x1=49, y0=11, y1=13, ao_longo='x')]
 
 # ---------- predios: grupos do mapa original deslocados (dx, dy em mosaicos da vila inteira) ----------
@@ -73,6 +74,7 @@ def mata(x0, y0, x1, y1):
 for r in [(0, 0, 28, 2), (30, 0, 42, 2), (48, 0, 62, 2),                       # mata do norte
           (0, 4, 2, 8), (42, 4, 42, 8), (48, 4, 48, 8), (58, 4, 62, 8),            # a norte da rua
           (0, 16, 16, 20), (48, 16, 48, 20), (58, 16, 62, 20),                     # a sul da rua
+          (0, 10, 0, 14), (62, 10, 62, 14),                                        # fecha as estradas do Porto e da Regua
           (0, 26, 16, 30), (30, 26, 62, 30)]: mata(*r)                             # margem sul do Douro
 
 # ---------- colisoes ----------
@@ -185,12 +187,15 @@ out = bytearray(); rel = []
 n = struct.unpack_from('<I', ev, q)[0]; q += 4; out += struct.pack('<I', n)
 for i in range(n):                                # placas
     r = bytearray(ev[q:q + 20]); q += 20; x, y = struct.unpack_from('<ii', r, 4); nx, ny = mover(x, y); struct.pack_into('<ii', r, 4, nx, ny); out += r; rel.append(('placa', x - X0G, y - Y0G, nx - X0G, ny - Y0G))
-n = struct.unpack_from('<I', ev, q)[0]; q += 4; out += struct.pack('<I', n)
+n = struct.unpack_from('<I', ev, q)[0]; q += 4; out += struct.pack('<I', n + 2)
 for i in range(n):                                # personagens
     r = bytearray(ev[q:q + 32]); q += 32; x, y = struct.unpack_from('<HH', r, 24); lx, ly = x - X0G, y - Y0G
     na_porta = (po(lx, ly) & 0xFF) in (0x69, 0x6d) or bool(po(lx, ly) & 0x8000) or (lx, ly) in FIXOS
     nx, ny = mover(x, y, precisa_livre=not na_porta, grupo='casa' if (lx, ly) in CENA_CASA else None)
     struct.pack_into('<HH', r, 24, nx, ny); out += r; rel.append(('pessoa', lx, ly, nx - X0G, ny - Y0G))
+N_GENTE = n
+for k, (x, y, guiao, vira) in enumerate(((2, 11, 19, 3), (61, 11, 20, 2))):      # guardas das duas estradas fechadas (SPRITE_POLICEMAN = 34)
+    out += struct.pack('<14HI', 100 + k, 34, 14 + vira, 0, 0, guiao, vira, 0, 0, 0, 0, 0, X0G + x, Y0G + y, 0); rel.append(('pessoa', x, y, x, y))
 n = struct.unpack_from('<I', ev, q)[0]; q += 4; out += struct.pack('<I', n)
 for i in range(n):                                # portas
     r = bytearray(ev[q:q + 12]); q += 12; x, y = struct.unpack_from('<HH', r, 0); nx, ny = mover(x, y); struct.pack_into('<HH', r, 0, nx, ny); out += r; rel.append(('porta', x - X0G, y - Y0G, nx - X0G, ny - Y0G))
@@ -201,6 +206,7 @@ for i in range(n):                                # gatilhos: saida oeste na col
     if (lx, ly) == (4, 12): guarda = bytes(r)       # o mesmo guarda vai tambem para a saida norte
     elif (lx, ly) == (28, 14): nx, ny, w, h = X0G + 62, Y0G + 0, 1, 1
     else: nx, ny = mover(x, y)
+    if (lx, ly) == (4, 12): nx, ny, w, h = X0G + 0, Y0G + 0, 1, 1      # a saida oeste esta fechada: o guarda antigo fica desligado
     struct.pack_into('<4H', r, 2, nx, ny, w, h); out += r; rel.append(('gatilho', lx, ly, nx - X0G, ny - Y0G))
 guarda = bytearray(guarda); struct.pack_into('<4H', guarda, 2, X0G + 26, Y0G + 2, 1, 2); out += guarda; rel.append(('gatilho novo', 26, 2, 26, 2))
 assert q == len(ev)

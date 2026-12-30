@@ -7,9 +7,9 @@ ROM hack de Pokémon HeartGold com uma região feita de raiz a partir de Portuga
 ## Estado
 - **Guimarães**: no jogo e **aprovada pelo dono** (30/12/2026), depois de seis vistorias. Ficou por fechar uma pinta de erva entre copas no canto sudoeste da mata, visível de noite (ver `docs/vistorias/guimaraes/ronda6/relatorio.md`).
 - **Entre-os-Rios** (vila inicial): no jogo, com ruas de terra batida. Falta passar pelo Vistoriador; as casas ainda são as do HeartGold recoloridas.
-- **Rota 1**: versão simples no jogo. Vai ser refeita: mais longa, com manchas de erva, uma casa, água para pescar e nadar e casas de passagem.
+- **Rota 1**: completa no jogo (teste 9), com casas de passagem, quinta, treinadores e itens. Falta a vistoria.
 - Iniciais próprios (Rebentim, Gotiço, Brasito e evoluções) nos lugares das espécies 650–658.
-- A seguir: Rota 1 nova, depois Rota 2 e Braga.
+- A seguir: vistoria da Rota 1 e de Entre-os-Rios, depois Rota 2 e Braga.
 
 ## O que há em cada pasta
 | Pasta | O que é |

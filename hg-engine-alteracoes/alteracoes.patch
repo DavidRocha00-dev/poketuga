@@ -1,7 +1,80 @@
 diff --git a/data/Encounters.c b/data/Encounters.c
-index eb1fc309..8d5c627c 100644
+index eb1fc309c..45b77df82 100644
 --- a/data/Encounters.c
 +++ b/data/Encounters.c
+@@ -108,11 +108,11 @@ const EncounterData __data[] =
+ 
+     [ENCDATA_R29_ROUTE_29] = {
+         .rateWalk = 25,
+-        .rateSurf = 0,
++        .rateSurf = 15,
+         .rateRockSmash = 0,
+-        .rateOldRod = 0,
+-        .rateGoodRod = 0,
+-        .rateSuperRod = 0,
++        .rateOldRod = 25,
++        .rateGoodRod = 50,
++        .rateSuperRod = 75,
+         .landSlots = {
+             .levels = {
+                 2, 3, 2, 3, 3, 3, 2, 2, 4, 4, 4, 4
+@@ -169,36 +169,36 @@ const EncounterData __data[] =
+             SPECIES_SHINX,
+         },
+         .surfSlots = {
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
++            { 10, 15, SPECIES_GOLDEEN },
++            { 10, 15, SPECIES_POLIWAG },
++            { 10, 15, SPECIES_GOLDEEN },
++            { 12, 18, SPECIES_POLIWAG },
++            { 15, 20, SPECIES_GOLDEEN },
+         },
+         .rockSmashSlots = {
+             { 0, 0, SPECIES_NONE },
+             { 0, 0, SPECIES_NONE },
+         },
+         .oldRodSlots = {
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
++            { 5, 5, SPECIES_MAGIKARP },
++            { 5, 5, SPECIES_MAGIKARP },
++            { 5, 7, SPECIES_MAGIKARP },
++            { 5, 7, SPECIES_GOLDEEN },
++            { 5, 7, SPECIES_POLIWAG },
+         },
+         .goodRodSlots = {
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
++            { 15, 20, SPECIES_MAGIKARP },
++            { 15, 20, SPECIES_GOLDEEN },
++            { 15, 20, SPECIES_POLIWAG },
++            { 15, 20, SPECIES_GOLDEEN },
++            { 15, 20, SPECIES_POLIWAG },
+         },
+         .superRodSlots = {
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
++            { 30, 35, SPECIES_GOLDEEN },
++            { 30, 35, SPECIES_POLIWAG },
++            { 30, 35, SPECIES_SEAKING },
++            { 30, 35, SPECIES_POLIWHIRL },
++            { 30, 35, SPECIES_GOLDEEN },
+         },
+         .landSwarm = SPECIES_PIDGEY,
+         .surfSwarm = SPECIES_NONE,
 @@ -207,7 +207,7 @@ const EncounterData __data[] =
      },
  
@@ -99,7 +172,7 @@ index eb1fc309..8d5c627c 100644
          },
          .hoennSoundSpecies = {
 diff --git a/data/HeightTable.c b/data/HeightTable.c
-index f01ba715..4baa45bc 100644
+index f01ba715c..4baa45bca 100644
 --- a/data/HeightTable.c
 +++ b/data/HeightTable.c
 @@ -714,14 +714,14 @@ const HeightTableEntry __data[] =
@@ -125,7 +198,7 @@ index f01ba715..4baa45bc 100644
      [SPECIES_BUNNELBY] = { 3, 3, 0, 0 },
      [SPECIES_DIGGERSBY] = { 0, 0, 0, 0 },
 diff --git a/data/IconPaletteTable.c b/data/IconPaletteTable.c
-index 462f3dce..283eb93f 100644
+index 462f3dcec..283eb93fd 100644
 --- a/data/IconPaletteTable.c
 +++ b/data/IconPaletteTable.c
 @@ -707,9 +707,9 @@ u8 gIconPalTable[] = {
@@ -142,7 +215,7 @@ index 462f3dce..283eb93f 100644
      [SPECIES_FROGADIER]        = 0,
      [SPECIES_GRENINJA]         = 0,
 diff --git a/data/Species.c b/data/Species.c
-index 20a82d4f..0381c99b 100644
+index 20a82d4ff..0381c99b0 100644
 --- a/data/Species.c
 +++ b/data/Species.c
 @@ -39903,28 +39903,28 @@ const SpeciesDataEntry sSpeciesData[MAX_SPECIES_INCLUDING_FORMS + 1] = {
@@ -691,7 +764,7 @@ index 20a82d4f..0381c99b 100644
              .femaleTrainerScale = 272,
              .femalePokemonScale = 337,
 diff --git a/data/SpriteOffsets.c b/data/SpriteOffsets.c
-index 1cee4842..3d2c482f 100644
+index 1cee48421..3d2c482f8 100644
 --- a/data/SpriteOffsets.c
 +++ b/data/SpriteOffsets.c
 @@ -27337,9 +27337,9 @@ const SpriteFrameData __data[] = {
@@ -779,10 +852,114 @@ index 1cee4842..3d2c482f 100644
          .shadowSize = 3,
      },
 diff --git a/data/Trainers.c b/data/Trainers.c
-index 73b4afe6..00737ad3 100644
+index 73b4afe6a..5122fa9e1 100644
 --- a/data/Trainers.c
 +++ b/data/Trainers.c
-@@ -4823,7 +4823,7 @@ const TrainerData sTrainerData[] = {
+@@ -1992,7 +1992,7 @@ const TrainerData sTrainerData[] = {
+     },
+ 
+     [47] = {
+-        .name = "Mikey",
++        .name = "Zé",
+         .data = {
+             .trainerType = TRAINER_DATA_TYPE_NOTHING,
+             .trainerClass = TRAINERCLASS_YOUNGSTER,
+@@ -2004,30 +2004,30 @@ const TrainerData sTrainerData[] = {
+             {
+                 .ivs = 0,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 2,
++                .level = 4,
+                 .species = SPECIES_PIDGEY,
+                 .ballSeal = 0,
+             },
+             {
+                 .ivs = 0,
+-                .abilitySlot = TRAINER_POKEMON_ABILITY_2,
+-                .level = 4,
+-                .species = SPECIES_RATTATA,
++                .abilitySlot = TRAINER_POKEMON_ABILITY_1,
++                .level = 5,
++                .species = SPECIES_SENTRET,
+                 .ballSeal = 0,
+             },
+         },
+         .text = {
+             {
+                 .type = TRMSG_INTRO,
+-                .text = "You’re a Pokémon Trainer, right?\\nThen you have to battle!\\r",
++                .text = "Vens de Entre-os-Rios?\\nMostra lá o que vales!\\r",
+             },
+             {
+                 .type = TRMSG_LOSE,
+-                .text = "That’s strange.\\nI won before.\\n",
++                .text = "És forte!\\n",
+             },
+             {
+                 .type = TRMSG_AFTER,
+-                .text = "Becoming a good Trainer is really tough.\\nI’m going to battle other people to\\fget better.\\n",
++                .text = "No regresso salta o socalco.\\rPoupas a erva alta toda.\\n",
+             },
+         },
+     },
+@@ -2153,12 +2153,12 @@ const TrainerData sTrainerData[] = {
+     },
+ 
+     [51] = {
+-        .name = "Nico",
++        .name = "Tomé",
+         .data = {
+             .trainerType = TRAINER_DATA_TYPE_NOTHING,
+-            .trainerClass = TRAINERCLASS_SAGE,
++            .trainerClass = TRAINERCLASS_YOUNGSTER,
+             .items = { ITEM_NONE, ITEM_NONE, ITEM_NONE, ITEM_NONE },
+-            .aiFlags = F_PRIORITIZE_SUPER_EFFECTIVE | F_EVALUATE_ATTACKS | F_EXPERT_ATTACKS,
++            .aiFlags = F_PRIORITIZE_SUPER_EFFECTIVE,
+             .battleType = SINGLE_BATTLE,
+         },
+         .party = {
+@@ -2166,36 +2166,22 @@ const TrainerData sTrainerData[] = {
+                 .ivs = 0,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+                 .level = 3,
+-                .species = SPECIES_BELLSPROUT,
+-                .ballSeal = 0,
+-            },
+-            {
+-                .ivs = 0,
+-                .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 3,
+-                .species = SPECIES_BELLSPROUT,
+-                .ballSeal = 0,
+-            },
+-            {
+-                .ivs = 0,
+-                .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 3,
+-                .species = SPECIES_BELLSPROUT,
++                .species = SPECIES_RATTATA,
+                 .ballSeal = 0,
+             },
+         },
+         .text = {
+             {
+                 .type = TRMSG_INTRO,
+-                .text = "However hard we battle, the tower will\\nstand strong.\\r",
++                .text = "Ei! Ninguém passa nesta curva\\nsem combater comigo!\\r",
+             },
+             {
+                 .type = TRMSG_LOSE,
+-                .text = "I fought hard, but I’m too weak.\\n",
++                .text = "Ora bolas!\\n",
+             },
+             {
+                 .type = TRMSG_AFTER,
+-                .text = "The flexible pillar protects the tower,\\neven from earthquakes.\\n",
++                .text = "Vou treinar na erva alta\\naté te conseguir ganhar.\\n",
+             },
+         },
+     },
+@@ -4823,7 +4809,7 @@ const TrainerData sTrainerData[] = {
          .text = {
              {
                  .type = TRMSG_INTRO,
@@ -791,7 +968,7 @@ index 73b4afe6..00737ad3 100644
              },
              {
                  .type = TRMSG_LOSE,
-@@ -4835,7 +4835,7 @@ const TrainerData sTrainerData[] = {
+@@ -4835,7 +4821,7 @@ const TrainerData sTrainerData[] = {
              },
              {
                  .type = TRMSG_PHONE_REMATCH_INTRO,
@@ -800,51 +977,48 @@ index 73b4afe6..00737ad3 100644
              },
          },
      },
-diff --git a/data/battle_tests/bug_fixes/switch_order/mega.c b/data/battle_tests/bug_fixes/switch_order/mega.c
-index 3a6b0b72..93cf3df4 100644
---- a/data/battle_tests/bug_fixes/switch_order/mega.c
-+++ b/data/battle_tests/bug_fixes/switch_order/mega.c
-@@ -135,7 +135,7 @@ BEGIN_TEST
-         { .expectationType = EXPECTATION_TYPE_MESSAGE_CONTAINS, .expectationValue.message = "withdrew Snorlax" },
-         { .expectationType = EXPECTATION_TYPE_MESSAGE_CONTAINS, .expectationValue.message = "sent out Pichu!" },
-         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "The opposing Ampharos has Mega Evolved into Mega Ampharos!" },
--        { .expectationType = EXPECTATION_TYPE_MESSAGE_CONTAINS, .expectationValue.message = "Ampharos’s Mold Breaker" },
-+        { .expectationType = EXPECTATION_TYPE_MESSAGE_CONTAINS, .expectationValue.message = "Ampharos's Mold Breaker" },
-         { .expectationType = EXPECTATION_TYPE_MESSAGE, .expectationValue.message = "Dragalge has Mega Evolved into Mega Dragalge!" },
-     }
- }
-diff --git a/data/battle_tests/moves/bounce/miss_switch.c b/data/battle_tests/moves/bounce/miss_switch.c
-index f9b30fc3..71cca16c 100644
---- a/data/battle_tests/moves/bounce/miss_switch.c
-+++ b/data/battle_tests/moves/bounce/miss_switch.c
-@@ -1,4 +1,4 @@
--// Test: Bounce - hits the Pokémon switched in after a miss
-+// Test: Bounce - hits the Pokemon switched in after a miss
- #include "../../battle_tests.h"
- BEGIN_TEST
- {
-diff --git a/data/battle_tests/moves/bounce/protect_switch.c b/data/battle_tests/moves/bounce/protect_switch.c
-index d2ff0284..850a8fd4 100644
---- a/data/battle_tests/moves/bounce/protect_switch.c
-+++ b/data/battle_tests/moves/bounce/protect_switch.c
-@@ -1,4 +1,4 @@
--// Test: Bounce - hits the Pokémon switched in after Protect
-+// Test: Bounce - hits the Pokemon switched in after Protect
- #include "../../battle_tests.h"
- BEGIN_TEST
- {
-diff --git a/data/battle_tests/moves/payback/switch.c b/data/battle_tests/moves/payback/switch.c
-index 49683d72..d4cd1117 100644
---- a/data/battle_tests/moves/payback/switch.c
-+++ b/data/battle_tests/moves/payback/switch.c
-@@ -1,4 +1,4 @@
--// Test: Payback - power doesn't double against a Pokémon that switched in
-+// Test: Payback - power doesn't double against a Pokemon that switched in
- #include "../../battle_tests.h"
- BEGIN_TEST
- {
+@@ -10201,10 +10187,10 @@ const TrainerData sTrainerData[] = {
+     },
+ 
+     [249] = {
+-        .name = "Don",
++        .name = "Nuno",
+         .data = {
+             .trainerType = TRAINER_DATA_TYPE_NOTHING,
+-            .trainerClass = TRAINERCLASS_BUG_CATCHER,
++            .trainerClass = TRAINERCLASS_YOUNGSTER,
+             .items = { ITEM_NONE, ITEM_NONE, ITEM_NONE, ITEM_NONE },
+             .aiFlags = F_PRIORITIZE_SUPER_EFFECTIVE,
+             .battleType = SINGLE_BATTLE,
+@@ -10221,22 +10207,22 @@ const TrainerData sTrainerData[] = {
+                 .ivs = 0,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+                 .level = 3,
+-                .species = SPECIES_CATERPIE,
++                .species = SPECIES_WEEDLE,
+                 .ballSeal = 0,
+             },
+         },
+         .text = {
+             {
+                 .type = TRMSG_INTRO,
+-                .text = "Instead of a bug Pokémon, I found\\na Trainer!\\r",
++                .text = "Apanhei-os a caminho da lagoa.\\nQueres vê-los?\\r",
+             },
+             {
+                 .type = TRMSG_LOSE,
+-                .text = "Argh! You’re too strong!\\n",
++                .text = "Tão pequeninos...\\n",
+             },
+             {
+                 .type = TRMSG_AFTER,
+-                .text = "I ran out of Poké Balls while I was\\ncatching Pokémon.\\rI should’ve bought some more...\\n",
++                .text = "Na lagoa há um ilhéu.\\rUm dia hei de lá chegar a nado.\\n",
+             },
+         },
+     },
 diff --git a/data/learnsets/learnsets.json b/data/learnsets/learnsets.json
-index 638b9a49..35cee2f9 100644
+index 638b9a491..35cee2f9e 100644
 --- a/data/learnsets/learnsets.json
 +++ b/data/learnsets/learnsets.json
 @@ -109710,50 +109710,62 @@
@@ -1682,7 +1856,7 @@ index 638b9a49..35cee2f9 100644
      ],
      "MachineMoves": [
 diff --git a/src/starters.c b/src/starters.c
-index fed3f7b8..738bdb1c 100644
+index fed3f7b8d..738bdb1c2 100644
 --- a/src/starters.c
 +++ b/src/starters.c
 @@ -17,9 +17,9 @@ void LONG_CALL GetMonSpriteCharAndPlttNarcIdsEx(MON_PIC *picdata, u16 mons_no, u

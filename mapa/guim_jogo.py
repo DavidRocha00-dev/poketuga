@@ -19,22 +19,8 @@ mapas, eventos = E.mapas, E.eventos
 MODELO_BASE = E.mapas[0]
 CX, CY = 21, 6                                   # celula do bloco norte de Guimaraes (subiu 3 celulas para caber a Rota 1 nova)
 # ---------- Rota 1 nova: planta aprovada (plantas/rota1.py), 2 colunas x 4 linhas de blocos, celulas (21..22, 8..11) ----------
-sys.path.insert(0, '/home/claude/plantas')
-import rota1 as PR
-RT = PR.grelha(); RW, RH = PR.W, PR.H
-for p in PR.PREDIOS:                              # casas: por agora so o chao reservado (os predios do jogo entram na fase seguinte)
-    if p['n'] != 5: continue                      # as casas de passagem ficam em cima do caminho: enquanto nao existirem, o caminho fica livre
-    for y in range(p['y'], p['y'] + p['h']):
-        for x in range(p['x'], p['x'] + p['w']): RT[y][x] = 'reserva'
-RTARV = []
-for by in range(0, RH, 2):
-    for bx in range(0, RW, 2):
-        c = [RT[by + j][bx + i] for i in (0, 1) for j in (0, 1)]
-        if 'arvore' in c and all(t in ('arvore', 'erva') for t in c): RTARV.append((bx, by))
-        elif 'arvore' in c:
-            for i in (0, 1):
-                for j in (0, 1):
-                    if RT[by + j][bx + i] == 'arvore': RT[by + j][bx + i] = 'erva'
+import rota1_jogo as R1
+RT, rtperm, RTARV, ROTA_PRED, ROTA_PLACAS = R1.preparar(mapas); RW, RH = R1.RW, R1.RH
 ROTA_TOPO_ARV = set(x for (bx, by) in RTARV if by == 0 for x in (bx, bx + 1) if bx < 32)
 GX, GY = CX * 32, CY * 32
 
@@ -303,39 +289,15 @@ def gerar_bloco(T, perm, ARV, CAIXAS, yo, pred, Wt=32, extra=None):
 guim_norte, i_n = gerar_bloco(T, perm, ARV, CAIXAS, 0, PRED[0], extra=edificios(0))
 guim_sul, i_s = gerar_bloco(T, perm, ARV, CAIXAS, 32, PRED[1], extra=edificios(32))
 
-# ---------- Rota 1: um bloco, da saida norte de Entre-os-Rios (x24-25) a porta sul de Guimaraes (x15-16) ----------
-R = [['erva'] * 32 for _ in range(32)]
-def rret(t, x0, y0, x1, y1):
-    for y in range(y0, y1 + 1):
-        for x in range(x0, x1 + 1): R[y][x] = t
-rret('terra', 24, 22, 25, 31); rret('terra', 15, 22, 25, 23); rret('terra', 15, 0, 16, 23)
-rret('alta', 6, 8, 13, 15); rret('alta', 18, 6, 23, 13); rret('alta', 18, 26, 21, 29)
-RARV = []
-def rmata(x0, y0, x1, y1):
-    for by in range(y0, y1 + 1, 2):
-        for bx in range(x0, x1 + 1, 2):
-            if all(R[by + j][bx + i] == 'erva' for i in (0, 1) for j in (0, 1)): RARV.append((bx, by))
-# no topo, a mata so comeca na linha 2: as copas de arvores na linha 0 tapavam a ultima rua de Guimaraes (a porta da Casa de Couros)
-for r in [(0, 0, 2, 30), (28, 0, 30, 30), (4, 2, 12, 2), (18, 0, 26, 0), (4, 26, 14, 30), (26, 24, 26, 30), (22, 30, 22, 30), (8, 18, 10, 20), (20, 16, 24, 18), (26, 2, 26, 14), (4, 2, 4, 4)]: rmata(*r)
-rperm = [[{'alta': 0x0002}.get(R[y][x], 0) for x in range(32)] for y in range(32)]
-for bx, by in RARV:
-    for i in (0, 1):
-        for j in (0, 1): rperm[by + j][bx + i] = 0x8000; R[by + j][bx + i] = 'arvore'
-fechar_debaixo_das_copas(R, rperm, RARV)
-rota1, i_r = gerar_bloco(R, rperm, RARV, [], 0, b'')
-# Rota 1 nova: 8 blocos (2 colunas x 4 linhas)
-rtperm = [[{'alta': 0x0002, 'agua': 0x0015, 'vinha': 0x8000, 'reserva': 0x8000}.get(RT[y][x], 0) for x in range(RW)] for y in range(RH)]
+# ---------- Rota 1: 8 blocos (2 colunas x 4 linhas), ver rota1_jogo.py ----------
 for bx, by in RTARV:
     for i in (0, 1):
-        for j in (0, 1): rtperm[by + j][bx + i] = 0x8000; RT[by + j][bx + i] = 'arvore'
-for y in range(RH):
-    for x in range(RW):
-        if RT[y][x] == 'reserva': RT[y][x] = 'erva'
-fechar_debaixo_das_copas(RT, rtperm, RTARV)
+        for j in (0, 1): RT[by + j][bx + i] = 'arvore'
 ROTA = {}
 for c in (0, 1):
     Tc = [r[32 * c:32 * c + 32] for r in RT]; pc = [r[32 * c:32 * c + 32] for r in rtperm]; ac = [(bx - 32 * c, by) for (bx, by) in RTARV if 32 * c <= bx < 32 * c + 32]
-    for r in range(4): ROTA[(c, r)] = gerar_bloco(Tc, pc, ac, [], 32 * r, b'')[0]
+    for r in range(4): ROTA[(c, r)], i_r = gerar_bloco(Tc, pc, ac, [], 32 * r, ROTA_PRED.get((c, r), b''), extra=R1.formas_do_bloco(c, r))
+rota1 = ROTA[(0, 0)]                              # o lugar 678 (rota antiga, de um bloco) deixou de ser usado; fica preenchido para nao mudar os numeros seguintes
 # mata nossa para os blocos vizinhos (a mata de enchimento do jogo deixava ver pintas de erva entre as copas)
 MATA_SEM = set()
 def bloco_de_mata(sem):
@@ -360,6 +322,9 @@ ORDEM_ROTA = [(c, r) for r in range(4) for c in (0, 1)]
 for k, (c, r) in enumerate(ORDEM_ROTA): cel_m(21 + c, 8 + r, N_GN + 6 + k, 0, 33)                                                                        # Rota 1: cabecalho da antiga Rota 29
 for cy in range(8, 12):
     for cx in (20, 23): cel_m(cx, cy, N_GN + 1, 0, 0)                                                                                                    # mata dos dois lados da rota
+
+for cy in (12, 13):
+    for cx in (20, 23): cel_m(cx, cy, N_GN + 1, 0, 0)      # mata dos dois lados de Entre-os-Rios (eram a Rota 29 e a Rota 27 antigas)
 
 # ---------- eventos da cidade (ficheiro 64) nas posicoes novas ----------
 ev = eventos[64]; q = 0; out = bytearray()
@@ -401,6 +366,7 @@ def regressos():
     for k, (cab_in, cab_out, pos) in enumerate(((63, 60, casa), (69, 67, centro))):
         r = struct.unpack_from('<HBBHHHHHHH', d, o + 18 * k); assert r[0] == cab_in and r[3] == cab_out and r[6] == cab_out, r
         struct.pack_into('<HBBHHHHHHH', d, o + 18 * k, r[0], r[1], r[2], cab_out, pos[0], pos[1], cab_out, pos[0], pos[1], r[9])
+    R1.cabecalhos(d)
     open(p, 'wb').write(d); return casa, centro
 
 if __name__ == '__main__':
@@ -408,12 +374,13 @@ if __name__ == '__main__':
     def ver(Tm, pm, titulo):
         print(titulo)
         for y, r in enumerate(Tm): print('%2d ' % y + ''.join(('D' if (pm[y][x] & 0xFF) in (0x69, 0x6d) else 'X') if pm[y][x] & 0x8000 and Tm[y][x] != 'arvore' else L[Tm[y][x]] for x in range(32)))
-    ver(T, perm, 'Guimaraes (X = fechado, D = porta)'); ver(R, rperm, 'Rota 1')
+    ver(T, perm, 'Guimaraes (X = fechado, D = porta)'); 
     print('blocos:', i_n, i_s, i_r, '| ficheiros', len(guim_norte), len(guim_sul), len(rota1), '| caixas', len(CAIXAS))
     if '--so-ver' not in sys.argv:
         mapas2 = list(mapas); mapas2[E.FICHEIRO[0]], mapas2[E.FICHEIRO[1]] = E.novos
         mapas2 += E.sul + [rota1, guim_sul, guim_norte] + MATAS + [ROTA[k] for k in ORDEM_ROTA]; assert len(mapas2) == N_GN + 14
         eventos2 = list(eventos); eventos2[57] = bytes(E.out); eventos2[64] = bytes(out)
+        for k, v_ in R1.eventos(ROTA_PLACAS).items(): eventos2[k] = v_
         matrizes2 = list(E.matrizes); matrizes2[0] = bytes(m0)
         open(RAIZ + '0/6/5', 'wb').write(G.narc_escrever(E.MAPAS, mapas2)); open(RAIZ + '0/3/2', 'wb').write(G.narc_escrever(E.EVENTOS, eventos2)); open(RAIZ + '0/4/1', 'wb').write(G.narc_escrever(E.MATRIZES, matrizes2))
         print('pontos de regresso (casa, Centro):', regressos()); print('escrito em base/root')

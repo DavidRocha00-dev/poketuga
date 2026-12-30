@@ -1,24 +1,54 @@
 """Planta da Rota 1 nova (proposta do Pokemoner, do Gamefreaker e do Vistoriador): 6 blocos em S, 64 x 128 mosaicos. Fonte unica para a app e para o jogo."""
 W, H = 64, 128
 def grelha():
+    """tudo o que e mata e agua fica em limites pares (as arvores sao blocos de 2x2)."""
     g = [['arvore'] * W for _ in range(H)]
     def ret(t, x0, y0, x1, y1, so=None):
         for y in range(max(0, y0), min(H, y1 + 1)):
             for x in range(max(0, x0), min(W, x1 + 1)):
                 if so is None or g[y][x] in so: g[y][x] = t
+    par = lambda r: (r[0] - r[0] % 2, r[1] - r[1] % 2, r[2] + 1 - r[2] % 2, r[3] + 1 - r[3] % 2)
     CAM = [(24, 100, 25, 127), (10, 100, 25, 101), (10, 80, 11, 101), (10, 80, 45, 81), (44, 44, 45, 81), (15, 44, 45, 45), (15, 0, 16, 45)]      # o caminho de terra, de sul para norte
-    for (x0, y0, x1, y1) in CAM: ret('erva', x0 - 4, y0 - 4, x1 + 4, y1 + 4)                                                                      # clareira a volta do caminho
-    for r in [(26, 108, 33, 120), (2, 82, 9, 94), (46, 66, 62, 80), (46, 44, 61, 60), (17, 34, 32, 43), (6, 8, 24, 30), (33, 82, 43, 88)]: ret('erva', *r)      # clareiras maiores
-    ret('agua', 29, 98, 33, 127); ret('erva', 34, 98, 63, 127, so=['erva'])                                                                       # rio a leste do 1.o troco (pesca)
-    ret('agua', 50, 46, 59, 56)                                                                                                                  # lagoa (nadar, mais tarde)
+    for (x0, y0, x1, y1) in CAM: ret('erva', *par((x0 - 4, y0 - 4, x1 + 4, y1 + 4)))
+    for r in [(2, 82, 9, 95), (46, 66, 61, 79), (46, 44, 61, 61), (16, 34, 33, 43), (6, 12, 25, 31), (32, 82, 43, 89)]: ret('erva', *r)      # clareiras maiores
+    # o Tamega: vem de leste, faz uma curva junto ao caminho e segue para a vila (liga ao rio de Entre-os-Rios, x 44-47)
+    ret('agua', 28, 98, 63, 103); ret('agua', 28, 98, 33, 115); ret('agua', 28, 110, 47, 115); ret('agua', 44, 110, 47, 127)
+    ret('arvore', 0, 116, 21, 127); ret('arvore', 28, 116, 43, 127); ret('arvore', 48, 98, 63, 127, so=['erva'])                                   # dos dois lados da casa de passagem a mata encosta as paredes
+    ret('arvore', 0, 0, 12, 11); ret('arvore', 19, 0, 63, 11)
+    ret('agua', 50, 46, 59, 55); ret('erva', 54, 50, 55, 51)                                                                                      # lagoa com um ilheu (nadar, mais tarde)
     for (x0, y0, x1, y1) in CAM: ret('terra', x0, y0, x1, y1)
-    for r in [(18, 112, 22, 118), (23, 106, 26, 108), (3, 84, 8, 92), (12, 86, 15, 90), (34, 83, 41, 87), (30, 78, 35, 81), (38, 50, 43, 56), (47, 60, 53, 63), (19, 35, 30, 41), (24, 44, 29, 45), (7, 18, 13, 28), (18, 9, 23, 16), (15, 22, 16, 25)]: ret('alta', *r, so=['erva', 'terra'])
-    ret('vinha', 55, 68, 61, 76)
+    ret('terra', 46, 74, 50, 75)                                                                                                                  # entrada da quinta
+    for r in [(20, 109, 22, 115), (23, 104, 26, 106), (3, 84, 8, 92), (12, 86, 15, 90), (33, 83, 41, 87), (30, 78, 35, 81), (40, 50, 43, 57), (47, 60, 53, 61), (18, 35, 30, 41), (24, 44, 29, 45), (6, 19, 13, 28), (14, 22, 16, 25), (18, 13, 23, 16)]: ret('alta', *r, so=['erva', 'terra'])
+    ret('vinha', 55, 70, 61, 75)
+    recortar(g)
     return g
-PREDIOS = [dict(n=1, nome='Casa de passagem de Entre-os-Rios', x=21, y=121, w=8, h=5), dict(n=5, nome='Quinta do Tâmega', x=48, y=70, w=5, h=4), dict(n=9, nome='Casa de passagem de Guimarães', x=12, y=2, w=8, h=5)]
-PONTOS = [(2, 'Margem do rio: pesca', 28, 110), (3, 'Treinador 1', 20, 103), (4, 'Poção à vista', 5, 93), (6, 'Vinha da quinta (quem lá mora cura os Pokémon uma vez)', 58, 72), (7, 'Lagoa: nadar mais tarde; item na outra margem', 55, 51),
-          (8, 'Treinador 2', 40, 46), (10, 'Item escondido atrás da erva', 31, 36), (11, 'Treinador 3', 16, 30), (12, 'Ressalto: atalho para descer no regresso', 20, 19)]
-RESSALTOS = [(18, 18, 24, 18)]
+def recortar(g):
+    """tira o ar de caixa as clareiras: algumas arvores avancam da orla, sem tocar em caminhos, erva alta, agua ou sitios marcados."""
+    marcados = set((x, y) for (n, t, x, y) in PONTOS) | set((x, y) for x, y in PENEDOS + ALMINHAS + CRUZEIRO) | set(LIVRES)
+    for p in PREDIOS: marcados |= set((x, y) for x in range(p['x'] - 1, p['x'] + p['w'] + 1) for y in range(p['y'] - 3, p['y'] + p['h'] + 2))
+    for (x0, y0, x1, y1) in MUROS + RESSALTOS + ESPIGUEIRO: marcados |= set((x, y) for x in range(x0, x1 + 1) for y in range(y0 - 1, y1 + 2))
+    orig = [r[:] for r in g]
+    for by in range(12, 116, 2):
+        for bx in range(2, 62, 2):
+            if any(orig[by + j][bx + i] != 'erva' for i in (0, 1) for j in (0, 1)): continue
+            if not any(orig[y][x] == 'arvore' for x, y in ((bx - 1, by), (bx + 2, by), (bx, by - 1), (bx, by + 2))): continue
+            if any(orig[y][x] not in ('erva', 'arvore') for y in range(by - 1, min(H, by + 5)) for x in range(max(0, bx - 1), min(W, bx + 3))): continue      # as copas tapam para norte
+            if any((x, y) in marcados for x in range(bx - 1, bx + 3) for y in range(by - 3, by + 3)): continue
+            if (bx * 7 + by * 13 + (bx * by) % 11) % 5 < 2: 
+                for i in (0, 1):
+                    for j in (0, 1): g[by + j][bx + i] = 'arvore'
+# casas de passagem do HeartGold: porta sul na ultima linha, porta norte uma linha acima do predio
+PREDIOS = [dict(n=1, nome='Casa de passagem de Entre-os-Rios', x=22, y=118, w=6, h=9, porta_sul=(24, 126), porta_norte=(24, 117)),
+           dict(n=5, nome='Quinta do Tâmega', x=48, y=69, w=5, h=5, porta_sul=(49, 73)),
+           dict(n=9, nome='Casa de passagem de Guimarães', x=13, y=2, w=6, h=9, porta_sul=(15, 10), porta_norte=(15, 1))]
+PONTOS = [(2, 'Margem do rio: o pescador dá-te uma cana', 27, 110), (3, 'Treinador 1', 18, 98), (4, 'Poção à vista', 5, 93), (6, 'Vinha e espigueiro da quinta', 58, 72), (7, 'Lagoa: item no ilhéu (nadar, mais tarde)', 54, 50),
+          (8, 'Treinador 2', 37, 47), (10, 'Item escondido atrás da erva', 31, 36), (11, 'Treinador 3', 19, 30), (12, 'Socalco: atalho para descer no regresso', 21, 18)]
+RESSALTOS = [(18, 18, 25, 18)]
+MUROS = [(17, 18, 17, 27), (14, 77, 23, 77), (20, 47, 28, 47), (55, 77, 61, 77)]      # muros de pedra solta, baixos
+ESPIGUEIRO = [(55, 66, 59, 67)]
+ALMINHAS = [(13, 98)]; CRUZEIRO = [(48, 42)]
+PENEDOS = [(7, 97), (15, 104), (27, 97), (38, 77), (47, 57), (32, 48), (21, 29), (24, 21), (12, 46), (8, 14), (41, 61)]
+LIVRES = [(26, 114), (22, 107), (21, 107), (21, 103), (20, 103), (17, 13), (47, 73), (53, 74), (22, 109)]      # placas, amigo, dona da quinta
 if __name__ == '__main__':
     from PIL import Image, ImageDraw, ImageFont
     C = 8; g = grelha(); fn = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 13); fb = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 15)
