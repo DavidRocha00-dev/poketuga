@@ -108,7 +108,7 @@ cmd = [p for c in cmd if c for p in c.split()]
 os.makedirs(pasta, exist_ok=True)
 shutil.copy(rom, '/tmp/sv/t_guim.nds')
 if os.path.exists('/root/.config/desmume/t_guim.dsv'): os.remove('/root/.config/desmume/t_guim.dsv')
-env = dict(os.environ, TZ='Etc/GMT+8')
+env = dict(os.environ, TZ='Etc/GMT+12')
 r = subprocess.run(['python3', 'play.py', '/tmp/sv/t_guim.nds', '--importar', '/tmp/sv/guim.sav', '--shot', pasta + '/fim', 'wait:900', 'mash:A:6:60', 'mash:A:8:60', 'wait:300', 'achar:676:684:338:344'] + cmd, env=env, capture_output=True, text=True)
 reg = [l for l in r.stdout.split('\n') if l.startswith(('IR', 'ACHAR', 'POS'))]
 open(pasta + '/registo.txt', 'w').write('\n'.join(reg) + '\n'); print('\n'.join(reg)); print(r.stderr[-600:])

@@ -99,9 +99,24 @@ molde = mapas[28]
 mp0 = 16 + (4 + struct.unpack_from('<H', molde, 18)[0] if struct.unpack_from('<H', molde, 16)[0] == 0x1234 else 0)
 a_, b_, c_, _ = struct.unpack_from('<4I', molde, 0); molde_mdl = molde[mp0 + a_ + b_: mp0 + a_ + b_ + c_]
 novos = []; infos = []; sem_peca = []
+def franja_da_terra(xo):
+    """remate da terra batida: uma franja por cima da erva vizinha, 1 texel dentro da terra (igual a Guimaraes)."""
+    q = []; UVF = {(0, -1): 'NW NE SE SW', (1, 0): 'NE SE SW NW', (0, 1): 'SE SW NW NE', (-1, 0): 'SW NW NE SE'}; D16 = 1 / 16
+    for y in range(32):
+        for x in range(xo, xo + 32):
+            if T[y][x] not in ('erva', 'alta'): continue
+            k = 0
+            for (dx, dy), ordem in UVF.items():
+                nx, ny = x + dx, y + dy
+                if not (0 <= nx < W and 0 <= ny < 32) or T[ny][nx] != 'calcada': continue
+                ax, ay = x - xo + dx * D16, y + dy * D16
+                cant = {'NW': (ax, ay), 'NE': (ax + 1, ay), 'SE': (ax + 1, ay + 1), 'SW': (ax, ay + 1)}; uvs = [(0, 0), (256, 0), (256, 244), (0, 244)]
+                vs = [(int(G.mx(cant[c][0])), 1024 + 18 + 6 * k, int(G.mx(cant[c][1])), u, w) for c, (u, w) in zip(ordem.split(), uvs)]
+                q.append((G.N_CIMA, G.orientar(vs, (0, 1, 0)))); k += 1
+    return q
 for b in range(NB):
     xo = 32 * b; loc = lambda cs: [(x - xo, y) for x, y in cs if xo <= x < xo + 32]
-    borda, usados, sem = G.rebordos(rua, cel('erva'), x_off=xo); sem_peca += sem
+    borda, usados, sem = [], set(), []          # ruas de terra batida (pedido do dono): sem rebordo de calcada; a terra leva franja para a erva
     copas, chao_arv = arvores(loc(ARV))
     erva = [c for c in cel('erva') if c not in usados]
     guardas = []
@@ -109,7 +124,7 @@ for b in range(NB):
         if xo <= p['x0'] < xo + 32: guardas += G.guardas(p['x0'] - xo, p['x1'] - xo, p['y0'], p['y1'], ao_longo=p['ao_longo'])
     mat = {
         'grass01': chao(loc(erva + cel('alta'))),
-        'road01': chao(loc(cel('calcada'))), 'road01_r': borda,
+        'cliff01': chao(loc(cel('calcada'))), 'road01_sub': franja_da_terra(xo),
         'bridge_c': chao(loc(cel('ponte')), y=1088), 'bridge_b': guardas,
         'egrass': chao(loc(cel('alta')), y=1152),
         'slope': [(G.N_CIMA, [(G.mx(x), 1024, G.mx(y + 1), (x % 2) * 256, (y % 2) * 256 + 256), (G.mx(x + 1), 1024, G.mx(y + 1), (x % 2) * 256 + 256, (y % 2) * 256 + 256),
