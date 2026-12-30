@@ -90,6 +90,12 @@ def edificios(yo):
     F = formas.Forma(yo)
     for (a0, b0, a1, b1, h, base) in CAIXAS:      # soco de granito escuro ao pe de muros e torres (faz de sombra na base)
         if base == 0 and yo <= b0 < yo + 32: F.tampo(formas.G, a0 - .04, b1, a1 + .04, b1 + .2, .07, uv=(0, 256, 0, 52))
+    if os.environ.get('BORDAS'):
+        for (a0, b0, a1, b1, h, base) in CAIXAS:
+            F.plano = h < HT                                              # panos de muralha: ficam a direito, so as torres boleiam
+            if yo <= b0 < yo + 32: F.caixa(a0, b0, a1, b1, h, base)
+    F.plano = False
+    if os.environ.get('BORDAS') and yo == 0: F.tampo(formas.G, x0, y1 - 2.2, x1, y1, .03)      # pedra por baixo do castelo: entre as torres redondas via-se erva
     for n, tipo in ((11, 'ns'), (12, 'ew'), (16, 'ns')):          # casas de granito e telha, no desenho da capela de que o dono gostou
         p = pr[n]; x, y = p['x'], p['y']
         if not (yo <= y < yo + 32): continue
@@ -302,8 +308,8 @@ def gerar_bloco(T, perm, ARV, CAIXAS, yo, pred, Wt=32, extra=None, alta=None, se
     pb = b''.join(struct.pack('<H', perm[y][x]) for y in range(yo, yo + 32) for x in range(Wt))
     return G.ficheiro_mapa(MODELO_BASE, pb, pred, modelo, alturas or G.alturas_planas(16.0)), info
 
-guim_norte, i_n = gerar_bloco(T, perm, ARV, CAIXAS, 0, PRED[0], extra=edificios(0), forro_rua=True)
-guim_sul, i_s = gerar_bloco(T, perm, ARV, CAIXAS, 32, PRED[1], extra=edificios(32), forro_rua=True)
+guim_norte, i_n = gerar_bloco(T, perm, ARV, [] if os.environ.get('BORDAS') else CAIXAS, 0, PRED[0], extra=edificios(0), forro_rua=True)
+guim_sul, i_s = gerar_bloco(T, perm, ARV, [] if os.environ.get('BORDAS') else CAIXAS, 32, PRED[1], extra=edificios(32), forro_rua=True)
 
 # ---------- Rota 1: 8 blocos (2 colunas x 4 linhas), ver rota1_jogo.py ----------
 for bx, by in RTARV:
@@ -335,7 +341,7 @@ for bx, by in BRARV:
 for (c, r) in ORDEM_BRAGA:
     Tc = [q[32 * c:32 * c + 32] for q in BRT]; pc = [q[32 * c:32 * c + 32] for q in brperm]; ac = [(bx - 32 * c, by) for (bx, by) in BRARV if 32 * c <= bx < 32 * c + 32]
     BRAGA[(c, r)], i_b = gerar_bloco(Tc, pc, ac, [], 32 * r, BRPRED.get((c, r), b''), extra=BR.formas_do_bloco(c, r), alta=set(), relevo=(lambda m: BR.relevar(m, 64, 0)) if (c, r) == (2, 0) else None, alturas=BR.alturas(c, r), molde=MOLDE_BRAGA,
-                                     sem_borda=set((x - 32 * c, y - 32 * r) for (x, y) in BR.SEM_BORDA), claro=set((x - 32 * c, y - 32 * r) for (x, y) in BR.CLARO), forro_rua=True); print('braga', (c, r), i_b); assert i_b['bytes'] < 61440, 'modelo grande demais para o jogo'
+                                     sem_borda=set((x - 32 * c, y - 32 * r) for (x, y) in BR.SEM_BORDA), claro=set((x - 32 * c, y - 32 * r) for (x, y) in BR.CLARO), forro_rua=True); print('braga', (c, r), i_b); assert i_b["bytes"] < 61440 + 9000 * bool(os.environ.get("MEDE")), 'modelo grande demais para o jogo'
 # mata vizinha dos dois lados: as estradas e o rio Este seguem por ela dentro
 def mt_():
     M_ = [['arvore'] * 32 for _ in range(96)]

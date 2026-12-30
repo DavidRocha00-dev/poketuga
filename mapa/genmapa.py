@@ -1,7 +1,7 @@
 """Gerador de mapas para o HeartGold: escreve o chao (modelo 3D), as colisoes, as alturas e a lista de predios de um bloco de 32x32 mosaicos.
 O modelo novo usa como molde um mapa original do mesmo pacote de texturas: ficam os materiais (e as ligacoes as texturas) e trocam-se as malhas.
 Unidades do modelo: 1 mosaico = 1024; o bloco vai de -16384 a 16384; o chao esta em y = 1024. Texturas: s = x/4, t = z/4."""
-import struct, sys
+import os, struct, sys
 sys.path.insert(0, '/home/claude/hg/calcada')
 from nsbmd import Modelo, pares_sbc, dic
 from nitro import narc_files
@@ -21,18 +21,47 @@ def _empacotar(cmds):
             for v in pr: out += struct.pack('<I', v & 0xFFFFFFFF)
     return bytes(out)
 
+def tiras(quads):
+    """junta quads vizinhos em tiras (GX QUAD_STRIP): os vertices partilhados escrevem-se uma vez. devolve (tiras, soltos), com vertices (x, y, z, s, t, normal)."""
+    Q = [tuple(tuple(v[:5]) + (tuple(v[5]) if len(v) > 5 else tuple(n),) for v in vs) for n, vs in quads]; por = {}
+    for i, q in enumerate(Q):
+        for j in range(4):
+            if q[j][:3] != q[(j + 1) % 4][:3]: por.setdefault((q[j], q[(j + 1) % 4]), []).append((i, j))
+    livre = [True] * len(Q); out, soltos = [], []
+    def segue(i, j):
+        usados = {i}; q = Q[i]; tira = [q[j], q[(j + 1) % 4], q[(j + 3) % 4], q[(j + 2) % 4]]
+        while True:
+            a, b = tira[-2], tira[-1]; prox = next(((m, l) for m, l in por.get((a, b), ()) if livre[m] and m not in usados), None) if a[:3] != b[:3] else None
+            if prox is None: return tira, usados
+            m, l = prox; usados.add(m); r = Q[m]; tira += [r[(l + 3) % 4], r[(l + 2) % 4]]
+    for i in range(len(Q)):
+        if not livre[i]: continue
+        tira, us = max((segue(i, j) for j in range(4)), key=lambda t: len(t[0]))
+        for m in us: livre[m] = False
+        if len(us) > 1: out.append(tira)
+        else: soltos.append(Q[i])
+    return out, soltos
 def lista_quads(quads):
     """quads: [(normal, [(x, y, z, s, t) x4])] -> bytes da lista de desenho."""
     if not quads: return bytes(4)
-    cmds = [(0x40, [1])]; nrm = None; y_at = None
-    for n, vs in quads:
-        if n != nrm:
-            cmds.append((0x21, [(n[0] & 1023) | ((n[1] & 1023) << 10) | ((n[2] & 1023) << 20)])); nrm = n
-        for x, y, z, s, t in vs:
-            cmds.append((0x22, [((t & 0xFFFF) << 16) | (s & 0xFFFF)]))
-            if y == y_at: cmds.append((0x26, [((z & 0xFFFF) << 16) | (x & 0xFFFF)]))
-            else: cmds.append((0x23, [((y & 0xFFFF) << 16) | (x & 0xFFFF), z & 0xFFFF])); y_at = y
-    cmds.append((0x41, []))
+    cmds = []; nrm = ant = None
+    if os.environ.get('BORDAS'): fitas, soltos = tiras(quads)
+    else: fitas, soltos = [], [tuple(tuple(v[:5]) + (tuple(v[5]) if len(v) > 5 else tuple(n),) for v in vs) for n, vs in quads]
+    curto = bool(fitas) or bool(os.environ.get('BORDAS'))
+    for tipo, grupos in ((1, [[v for q in soltos for v in q]] if soltos else []), (3, fitas)):
+        for g in grupos:
+            cmds.append((0x40, [tipo]))
+            for x, y, z, s, t, n in g:
+                if n != nrm: cmds.append((0x21, [(n[0] & 1023) | ((n[1] & 1023) << 10) | ((n[2] & 1023) << 20)])); nrm = n
+                cmds.append((0x22, [((t & 0xFFFF) << 16) | (s & 0xFFFF)]))
+                X_, Y_, Z_ = ant or (None, None, None)
+                if y == Y_: cmds.append((0x26, [((z & 0xFFFF) << 16) | (x & 0xFFFF)]))
+                elif curto and ant and z == Z_: cmds.append((0x25, [((y & 0xFFFF) << 16) | (x & 0xFFFF)]))
+                elif curto and ant and x == X_: cmds.append((0x27, [((z & 0xFFFF) << 16) | (y & 0xFFFF)]))
+                elif curto and ant and max(abs(x - X_), abs(y - Y_), abs(z - Z_)) < 512: cmds.append((0x28, [((x - X_) & 1023) | (((y - Y_) & 1023) << 10) | (((z - Z_) & 1023) << 20)]))
+                else: cmds.append((0x23, [((y & 0xFFFF) << 16) | (x & 0xFFFF), z & 0xFFFF]))
+                ant = (x, y, z)
+            cmds.append((0x41, []))
     return _empacotar(cmds)
 
 # ---------- geometria ----------

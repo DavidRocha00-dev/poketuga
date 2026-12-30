@@ -14,7 +14,7 @@ class Forma:
     def Z(self, z): return int(round((self.oz + (z - self.oz) * self.esc - self.zo - 16) * M_))
     def Y(self, h): return Y0 + int(round(h * self.esc * M_))
     def junta(self, mat, normal, vs, fora):
-        if self.esc != 1 and mat in (G, D): vs = [tuple(v[:3]) + (int(v[3] * self.esc), int(v[4] * self.esc)) for v in vs]
+        if self.esc != 1 and mat in (G, D): vs = [tuple(v[:3]) + (int(v[3] * self.esc), int(v[4] * self.esc)) + tuple(v[5:]) for v in vs]
         self.q.setdefault(mat, []).append((normal, orientar(vs, fora)))
     # --- faces verticais ---
     def sul(self, mat, x0, x1, z, h0, h1, uv=None, norte=False):
@@ -156,3 +156,7 @@ class Forma:
         """barreira a toda a largura de uma estrada que corre de oeste para leste: tres marcos de granito e duas traves vermelhas."""
         for z in (z0 + .16, (z0 + z1) / 2, z1 - .16): self.caixa(x - .15, z - .15, x + .15, z + .15, 1.05)
         for h in (.36, .72): self.caixa_de(TELHA, (0, 120, 0, 120), x - .1, z0 + .16, x + .1, z1 - .16, .16, base=h)
+
+import os
+if os.environ.get('BORDAS'):
+    import redondo; redondo.aplica()
