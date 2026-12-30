@@ -54,6 +54,10 @@ scrdef scr_br_29
 scrdef scr_br_30
 scrdef scr_br_31
 scrdef scr_br_32
+scrdef scr_br_33
+scrdef scr_br_34
+scrdef scr_br_35
+scrdef scr_br_36
 scrdef_end
 
 .macro placa_br msg
@@ -106,6 +110,15 @@ scr_br_18:
 	end
 scr_br_19:
 	simple_npc_msg 19
+	end
+scr_br_33:
+scr_br_34:
+	end
+scr_br_35:
+	simple_npc_msg 35
+	end
+scr_br_36:
+	simple_npc_msg 36
 	end
 scr_br_7:
 scr_br_8:
@@ -181,9 +194,9 @@ _br_fim:
 	end
 .endm
 scr_br_31:
-	elevador 31, 666, 136, 2
+	elevador 31, 665, 115, 2
 scr_br_32:
-	elevador 32, 669, 157, 1
+	elevador 32, 667, 137, 1
 _br_nao:
 	npc_msg 33
 	wait_button

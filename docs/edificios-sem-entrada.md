@@ -10,11 +10,11 @@ Edifícios que já existem no jogo mas onde ainda não se entra: carregar em A n
 | 4 | Guimarães | Capela de São Miguel | "Capela de São Miguel. A porta está trancada." | (6, 22) |
 | 5 | Guimarães | Paço dos Duques | "O Paço está guardado pela Ordem. Hoje ninguém entra." | (24, 25) |
 | 6 | Guimarães | Igreja da Oliveira | "A porta da igreja está trancada. Lá dentro, alguém reza baixinho." | (25, 38) |
-| 7 | Braga | Sé | "Sé de Braga. É mais antiga do que o próprio país." | (20, 41) |
-| 8 | Braga | Bom Jesus do Monte | "Bom Jesus do Monte. A igreja está fechada." | (54, 7) |
-| 9 | Braga | Theatro Circo | "Theatro Circo. Hoje não há espetáculo." | (36, 50) |
-| 10 | Braga | Palácio do Raio | "Palácio do Raio. A casa mais azul da cidade." | (50, 50) |
-| 11 | Braga | Arcada | "O café por baixo dos arcos ainda está em obras." | (42, 25) |
-| 12 | Braga | Torre de Menagem | "Torre de Menagem. A porta está trancada." | (29, 27) |
+| 7 | Braga | Sé | "Sé de Braga. É mais antiga do que o próprio país." | (31, 69) |
+| 8 | Braga | Bom Jesus do Monte | "Bom Jesus do Monte. A igreja está fechada." | (83, 18) |
+| 9 | Braga | Theatro Circo | "Theatro Circo. Hoje não há espetáculo." | (64, 80) |
+| 10 | Braga | Palácio do Raio | "Palácio do Raio. A casa mais azul da cidade." | (84, 80) |
+| 11 | Braga | Arcada | "O café por baixo dos arcos ainda está em obras." | (69, 51) |
+| 12 | Braga | Torre de Menagem | "Torre de Menagem. A porta está trancada." | (53, 50) |
 
 Na Rota 1 e na Rota 2 não há nenhum: abrem as quatro casas de passagem, a quinta e as termas. Em Braga abrem o Centro, a loja, o ginásio e as seis casas.

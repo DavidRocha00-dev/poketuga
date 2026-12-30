@@ -74,7 +74,7 @@ if __name__ == '__main__':
         o.paste(im, (k * 36, 0))
     o.resize((1152, 256), Image.NEAREST).save('telha.png')
 
-PAL_OL = [(255, 0, 255), (118, 136, 100), (86, 104, 76), (160, 172, 132), (60, 74, 56), (232, 228, 214), (84, 70, 58), (156, 144, 126)]
+PAL_OL = [(255, 0, 255), (112, 150, 88), (80, 116, 66), (160, 186, 122), (52, 82, 50), (232, 228, 214), (84, 70, 58), (156, 144, 126)]
 def oliva_letreiro():
     """16x16: linhas 0-7 = folhagem de oliveira (verde-acinzentado); linhas 8-15 = faixa de cal com letras gravadas (inscricao da muralha)."""
     g = [[1] * 16 for _ in range(16)]

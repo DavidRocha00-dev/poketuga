@@ -7,7 +7,7 @@ AGUA = [(0, 24, 25, 27), (24, 26, 55, 29), (56, 26, 57, 27)]
 CLAREIRAS = [(2, 12, 11, 23), (46, 10, 61, 21), (16, 15, 35, 23), (30, 30, 37, 39), (56, 32, 61, 39), (44, 50, 53, 58), (20, 6, 33, 12), (40, 22, 53, 25)]
 ALTA = [(44, 51, 51, 57), (46, 36, 51, 37), (56, 33, 60, 37), (31, 33, 36, 37), (42, 34, 44, 35), (41, 23, 44, 24), (24, 20, 27, 21), (30, 22, 35, 24), (15, 15, 21, 16), (22, 7, 31, 11), (30, 13, 33, 14), (56, 18, 60, 19)]
 PREDIOS = [dict(n=1, tipo='passagem', nome='Casa de passagem de Guimarães', x=52, y=40, w=6, h=9, portas=[(54, 49), (54, 39)]),
-           dict(n=5, tipo='termas', nome='Termas das Taipas', x=3, y=13, w=7, h=5, portas=[(6, 18)]),
+           dict(n=5, tipo='termas', nome='Termas das Taipas', x=3, y=12, w=9, h=6, portas=[(7, 18)]),
            dict(n=11, tipo='passagem', nome='Casa de passagem de Braga', x=40, y=0, w=6, h=9, portas=[(42, 9), (42, -1)])]
 CASTRO = [(51, 14), (55, 13), (58, 15), (50, 17), (54, 17), (47, 16)]             # casas redondas de pedra em ruina, 2x2
 RESSALTOS = [(14, 17, 45, 17)]

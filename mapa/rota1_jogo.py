@@ -78,7 +78,7 @@ def preparar(mapas):
 
 class F2(Forma):
     def __init__(self, c, r): super().__init__(32 * r); self.xo = 32 * c
-    def X(self, x): return super().X(x - self.xo)
+    def X(self, x): return super().X(x - self.xo)      # Forma.X volta a somar xo (precisa da coordenada da planta para a escala)
 
 def muro(F, x0, z0, x1, z1):
     """muro de pedra solta, baixo, com capeamento e pedras de altura desigual."""

@@ -71,7 +71,7 @@ for x in range(31, 36):
 def marcos(xo):
     """formas proprias do bloco que comeca na coluna xo."""
     class F2(Forma):
-        def X(s, x): return Forma.X(s, x - xo)
+        def X(s, x): return Forma.X(s, x - xo)      # sem escala aqui: xo da classe fica a zero
     F = F2(0)
     if xo <= CAPELA[0] < xo + 32:
         x, y = CAPELA; z = y + 5                                          # capela caiada de granito, empena virada a sul, sineira e cruz

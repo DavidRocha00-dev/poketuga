@@ -95,14 +95,14 @@ def casa_redonda(F, x, z, k):
         F.junta('cliff01', (0, 511, 0), [(F.X(p), F.Y(.07), F.Z(q), int(p * 256) % 512, int(q * 256) % 512) for p, q in vs], (0, 1, 0))
 def termas(F, x, y):
     """balneario das Taipas: corpo baixo e comprido de granito, com portico de colunas e frontao ao meio."""
-    zf = y + 4.18
+    y = y + 1; F.escala(9 / 7, x, y + 4.18); zf = y + 4.18            # desenhada em 7x5 e aumentada para 9x6; a porta (2 mosaicos ao meio) mantem-se
     F.caixa(x + .05, y + 1.3, x + 6.95, zf, 1.6, topo=False); F.telhado_ew(x - .05, y + 1.2, x + 7.05, zf + .1, 1.6, 2.6)
     for a in (.45, 1.45, 4.75, 5.75): F.painel(JANELA, x + a, x + a + .8, zf, .5, 1.3)
     for a in (2.45, 4.3): F.caixa(x + a, zf + .02, x + a + .25, zf + .3, 1.6)                                    # colunas
     F.caixa(x + 2.3, zf + .02, x + 4.7, zf + .34, .22, base=1.6); F.empena_sul(x + 2.3, x + 4.7, zf + .34, 1.82, 2.5)
     F.painel(JANELA, x + 3.3, x + 3.7, zf + .34, 1.88, 2.2)
     F.chamine(x + 1.2, y + 2.6, 2.1, 3.2, l=.45); F.chamine(x + 5.8, y + 2.6, 2.1, 3.2, l=.45)
-    F.tampo(GRANITO, x, zf, x + 2.3, zf + .2, .07, uv=(0, 256, 0, 52)); F.tampo(GRANITO, x + 4.7, zf, x + 7, zf + .2, .07, uv=(0, 256, 0, 52))
+    F.tampo(GRANITO, x, zf, x + 2.3, zf + .2, .07, uv=(0, 256, 0, 52)); F.tampo(GRANITO, x + 4.7, zf, x + 7, zf + .2, .07, uv=(0, 256, 0, 52)); F.escala()
 T_ = P2.grelha()
 def formas_do_bloco(c, r):
     F = R1.F2(c, r); x0, y0 = 32 * c, 32 * r; aqui = lambda x, y: x0 <= x < x0 + 32 and y0 <= y < y0 + 32

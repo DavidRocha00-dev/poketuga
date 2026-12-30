@@ -91,8 +91,53 @@ def _folha(q):
         for r in d: assert len(r) == 16, (len(r), r)
         assert len(d) == 16
     return [[L[c] for c in q[2 * (y // 16)][y % 16] + q[2 * (y // 16) + 1][y % 16]] for y in range(32)]
-def vaos_a(): return _folha([JANELA_NOBRE, SINO, ROSACEA, ARCO])
-def vaos_b(): return _folha([_porta('r', 'R'), _porta('e', 'E'), _porta('m', 'M'), RELOGIO])
+# --- folhas grandes (64x64): cada vao com 24 ou 32 pixeis de lado, desenhado para ser visto a 1 para 1 num edificio grande
+def _tela(n):
+    g = [[0] * n for _ in range(n)]
+    def r(c, x0, y0, x1, y1):
+        for y in range(max(0, y0), min(n, y1 + 1)):
+            for x in range(max(0, x0), min(n, x1 + 1)): g[y][x] = L[c]
+    def e(c, cx, cy, rx, ry, so_cima=False):
+        for y in range(n):
+            for x in range(n):
+                if ((x + .5 - cx) / rx) ** 2 + ((y + .5 - cy) / ry) ** 2 <= 1 and not (so_cima and y + .5 > cy): g[y][x] = L[c]
+    return g, r, e
+def janela24():
+    g, r, e = _tela(24); e('g', 12, 6, 11, 6, True); e('c', 12, 6, 10, 5, True); e('b', 12, 6.6, 8, 4, True); r('c', 1, 5, 22, 6); r('g', 1, 7, 22, 7)
+    r('g', 2, 8, 21, 21); r('b', 3, 8, 20, 20)
+    for x0 in (5, 13): r('v', x0, 9, x0 + 5, 19); r('V', x0 + 1, 10, x0 + 5, 18); r('l', x0 + 1, 10, x0 + 2, 13); r('l', x0 + 3, 10, x0 + 3, 11); r('b', x0, 14, x0 + 5, 14)
+    r('c', 0, 21, 23, 22); r('g', 0, 23, 23, 23); r('b', 10, 1, 13, 4); return g
+def sino32():
+    g, r, e = _tela(32); e('g', 16, 13, 14, 13, True); r('g', 2, 13, 29, 31); e('c', 16, 13, 12, 11, True); r('c', 4, 13, 27, 29); e('p', 16, 13, 9.5, 8.5, True); r('p', 7, 13, 24, 28); r('b', 14, 0, 17, 4)
+    r('m', 7, 10, 24, 11); r('g', 15, 12, 16, 13); e('o', 16, 19, 5, 6); r('o', 11, 19, 20, 22); r('o', 10, 23, 21, 24); r('x', 18, 16, 19, 22); r('m', 15, 25, 16, 26); r('b', 4, 29, 27, 29); return g
+def rosacea32():
+    g, r, e = _tela(32); e('g', 16, 16, 16, 16); e('c', 16, 16, 14.6, 14.6); e('g', 16, 16, 12, 12); e('v', 16, 16, 11, 11)
+    import math
+    for y in range(32):
+        for x in range(32):
+            dx, dy = x + .5 - 16, y + .5 - 16; d = math.hypot(dx, dy); a = (math.atan2(dy, dx) / (2 * math.pi) * 8) % 1
+            if 5 < d < 11: g[y][x] = L['b'] if a < .14 or a > .86 else (L['o'] if 7.4 < d < 9 and .36 < a < .64 else L['l'] if d >= 9 else L['V'])
+    e('b', 16, 16, 5, 5); e('r', 16, 16, 3.6, 3.6); e('o', 16, 16, 1.6, 1.6); return g
+def arco24():
+    g, r, e = _tela(24); r('c', 0, 0, 23, 23); e('b', 12, 11, 11.4, 10.6, True); r('b', 1, 11, 22, 23); e('g', 12, 11.6, 9.6, 9, True); r('g', 3, 11, 20, 23); e('p', 12, 12, 8.6, 8, True); r('p', 4, 12, 19, 23)
+    r('v', 6, 16, 17, 23); r('p', 11, 16, 12, 23); r('c', 0, 11, 3, 12); r('c', 20, 11, 23, 12); r('g', 0, 22, 3, 23); r('g', 20, 22, 23, 23); r('b', 11, 0, 12, 3); return g
+def porta32(a, b):
+    g, r, e = _tela(32); e('g', 16, 9, 15, 9, True); r('g', 1, 9, 30, 31); e('c', 16, 9, 13.6, 7.6, True); r('c', 3, 9, 28, 31); e('b', 16, 10, 11, 6.4, True); r('b', 5, 10, 26, 31)
+    e('v', 16, 10.5, 9, 5, True); 
+    for x in (11, 16, 20): r('b', x, 5, x, 9)
+    r('b', 6, 11, 25, 11); r(b, 7, 12, 24, 31); r(a, 8, 13, 15, 30); r(a, 17, 13, 23, 30)
+    for x0 in (9, 18):
+        for y0, y1 in ((14, 17), (19, 23), (25, 29)): r(b, x0, y0, x0 + 4, y1); r(a, x0 + 1, y0 + 1, x0 + 3, y1 - 1)
+    r('o', 14, 21, 14, 22); r('o', 17, 21, 17, 22); r('c', 5, 31, 26, 31); return g
+def _cola(q):
+    o = [[0] * 64 for _ in range(64)]
+    for g, x0, y0 in q:
+        for y, l in enumerate(g):
+            for x, v in enumerate(l): o[y0 + y][x0 + x] = v
+    return o
+_ascii = lambda d: [[L[c] for c in r] for r in d]
+def vaos_a(): return _cola([(janela24(), 0, 0), (sino32(), 32, 0), (rosacea32(), 0, 32), (arco24(), 32, 32)])
+def vaos_b(): return _cola([(porta32('r', 'R'), 0, 0), (porta32('e', 'E'), 32, 0), (porta32('m', 'M'), 0, 32), (_ascii(RELOGIO), 32, 32), (_ascii(JANELA_NOBRE), 48, 32)])
 NOVAS = {   # textura, paleta: (desenho, cores, transparente)
     ('slope', 'slope_pl'): (paredes, PAL_PAREDES, 0), ('cliff01gs', 'cliff01'): (flores, PAL_FLOR, 0), ('egrass', 'egrass_pl'): (vidro, PAL_VIDRO, 0),
     ('egrass_u', 'egrass_u_pl'): (azulejo, PAL_AZUL, 0), ('egrass_v', 'egrass_v_pl'): (carril, PAL_CARRIL, 0), ('egrass_ri', 'egrass_ri_pl'): (vaos_a, PAL_VAOS, 1), ('egrass_ro', 'egrass_ro_pl'): (vaos_b, PAL_VAOS, 1)}

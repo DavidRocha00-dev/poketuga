@@ -6,10 +6,16 @@ from genmapa import Y0, M_, orientar
 G, D, TELHA, TIJOLO, PORTA, JANELA = 'wall01_g', 'wall01_d', 'sea_rock', 'sea_line02', 'bridge_b', 'bridge_c'
 class Forma:
     def __init__(self, zo=0): self.q = {}; self.zo = zo
-    def X(self, x): return int(round((x - 16) * M_))
-    def Z(self, z): return int(round((z - self.zo - 16) * M_))
-    def Y(self, h): return Y0 + int(round(h * M_))
-    def junta(self, mat, normal, vs, fora): self.q.setdefault(mat, []).append((normal, orientar(vs, fora)))
+    esc, ox, oz, xo = 1, 0, 0, 0
+    def escala(self, s=1, x=0, z=0):
+        """a partir daqui desenha s vezes maior, com o ponto (x, z) da planta parado. As texturas que repetem mantem o tamanho do pixel."""
+        self.esc, self.ox, self.oz = s, x, z
+    def X(self, x): x += self.xo; return int(round((self.ox + (x - self.ox) * self.esc - self.xo - 16) * M_))
+    def Z(self, z): return int(round((self.oz + (z - self.oz) * self.esc - self.zo - 16) * M_))
+    def Y(self, h): return Y0 + int(round(h * self.esc * M_))
+    def junta(self, mat, normal, vs, fora):
+        if self.esc != 1 and mat in (G, D): vs = [tuple(v[:3]) + (int(v[3] * self.esc), int(v[4] * self.esc)) for v in vs]
+        self.q.setdefault(mat, []).append((normal, orientar(vs, fora)))
     # --- faces verticais ---
     def sul(self, mat, x0, x1, z, h0, h1, uv=None, norte=False):
         u0, u1, v0, v1 = uv or (int(x0 * 256) % 512, int(x0 * 256) % 512 + int((x1 - x0) * 256), 0, int((h1 - h0) * 256))
@@ -41,7 +47,7 @@ class Forma:
     def _agua(self, a, b, eixo, h0, h1, fora, n):
         """uma agua do telhado: a = (x, z) do beiral inicio/fim ao longo do eixo; b = deslocamento ate a cumeeira."""
         (xa, za), (xb, zb) = a; dx, dz = b
-        comp = (xb - xa) if eixo == 'x' else (zb - za); pecas = max(1, int(round(abs(comp)))); corr = max(1, int(round((dx * dx + dz * dz + (h1 - h0) ** 2) ** .5)))
+        comp = (xb - xa) if eixo == 'x' else (zb - za); pecas = max(1, int(round(abs(comp) * self.esc))); corr = max(1, int(round(self.esc * (dx * dx + dz * dz + (h1 - h0) ** 2) ** .5)))
         for i in range(pecas):
             for j in range(corr):
                 t0, t1 = i / pecas, (i + 1) / pecas; s0, s1 = j / corr, (j + 1) / corr
@@ -118,14 +124,30 @@ class Forma:
         self.caixa(x + .9, z + .9, x + 1.1, z + 1.1, .5, base=1.4)
     def oliveira(self, x, z, l=3):
         """oliveira velha, l x l mosaicos: tronco grosso e torcido, pernadas e copa larga em varias almofadas (textura propria na metade de cima de egrass_ro)."""
-        cx, cz = x + l / 2, z + l / 2 + .25; fol = (0, 256, 0, 92); casca = (0, 256, 100, 124)
-        def c(a, b, a1, b1, h, base, uv=fol): self.caixa_de(TIJOLO, uv, cx + a, cz + b, cx + a1, cz + b1, h, base=base)
-        c(-.42, -.2, .42, .4, .5, 0, casca); c(-.3, -.16, .3, .3, 1.5, .5, casca)                       # cepo e tronco
+        cx, cz = x + l / 2, z + l / 2 + .25; fol = (0, 256, 0, 84); casca = self.MADEIRA
+        def c(a, b, a1, b1, h, base, uv=fol): self.caixa_de(PORTA if uv is casca else TIJOLO, uv, cx + a, cz + b, cx + a1, cz + b1, h, base=base)
+        c(-.46, -.2, .46, .44, .5, 0, casca); c(-.34, -.16, .34, .34, 1.7, .5, casca)                   # cepo e tronco, em madeira castanha para se distinguirem da copa
         c(-.62, .02, -.42, .3, .28, 0, casca); c(.42, -.05, .66, .25, .22, 0, casca)                    # raizes
         c(-.72, -.1, -.3, .16, .5, 1.45, casca); c(.3, -.14, .74, .12, .5, 1.55, casca)                 # pernadas
-        c(-1.35, -1.1, 1.35, .42, .62, 1.9); c(-1.75, -.8, -1.1, .2, .5, 2.05); c(1.1, -.9, 1.78, .12, .46, 2.1)
-        c(-1.05, -.85, 1.1, .2, .5, 2.52); c(-1.4, -.6, -.9, .02, .3, 2.5); c(.95, -.62, 1.42, .0, .3, 2.5)
-        c(-.6, -.6, .68, .02, .36, 3.02)
+        c(-1.35, -1.1, 1.35, .36, .62, 2.2); c(-1.75, -.8, -1.1, .14, .5, 2.35); c(1.1, -.9, 1.78, .06, .46, 2.4)
+        c(-1.05, -.85, 1.1, .14, .5, 2.82); c(-1.4, -.6, -.9, -.04, .3, 2.8); c(.95, -.62, 1.42, -.06, .3, 2.8)
+        c(-.6, -.6, .68, -.04, .36, 3.32)
+    def casa(self, x, y, cumeeira='ew', parede=None, janela=None, chamine=3.9):
+        """casa de granito e telha com a largura da loja (5x5 mosaicos). A porta do jogo fica no mosaico (x + 2, y + 4), ao centro da fachada.
+        parede(x0, x1, z, h) e janela(x0, x1, z, h0, h1) trocam a fachada (azulejo, cal)."""
+        zf = y + 4.18; a, b, zn, h = x + .05, x + 4.95, y + 1.0, 2.15
+        self.caixa(a, zn, b, zf, h, topo=False, sul=parede is None)
+        if parede: parede(a, b, zf, h)
+        jan = janela or (lambda x0, x1, z, h0, h1: self.painel(JANELA, x0, x1, z, h0, h1))
+        if cumeeira == 'ns': self.telhado_ns(a, zn, b, zf, h, 3.45); jan(x + 2.1, x + 2.9, zf, h + .12, h + .92)
+        else: self.telhado_ew(x - .05, zn - .1, x + 5.05, zf + .12, h, 3.4); self.chamine(x + chamine, y + 2.1, 2.9, 3.95, l=.5)
+        for u in (.45, 3.45): jan(x + u, x + u + 1.1, zf, .55, 1.65); self.caixa(x + u - .06, zf, x + u + 1.16, zf + .14, .12, base=.42)      # janelas com peitoril
+        for u in (1.6, 3.2): self.caixa(x + u, zf, x + u + .2, zf + .12, 1.72, topo=False, leste=False, oeste=False)                          # ombreiras e lintel da porta
+        self.caixa(x + 1.5, zf, x + 3.5, zf + .16, .2, base=1.72)
+        for u0, u1 in ((0, 1.6), (3.4, 5)): self.tampo(G, x + u0, zf, x + u1, zf + .2, .07, uv=(0, int((u1 - u0) * 256), 0, 52))
+    def floreira(self, x, y):
+        """floreira de granito com buxo, num mosaico (fecha-lo nas colisoes)."""
+        self.caixa(x + .1, y + .2, x + .9, y + .85, .4); self.tampo(TIJOLO, x + .2, y + .3, x + .8, y + .75, .5, uv=(0, 256, 0, 84)); self.sul(TIJOLO, x + .2, x + .8, y + .75, .4, .5, uv=(0, 256, 0, 40))
     def tanques(self, x0, z0, x1, z1):
         """tanques de curtir: um macico de granito com tres tanques de agua em cima."""
         n = 3; l = (x1 - x0) / n

@@ -11,7 +11,7 @@ _a = sys.argv; sys.argv = ['x', '--so-ver']
 with contextlib.redirect_stdout(io.StringIO()): import guim_jogo as GJ
 sys.argv = _a
 ORIGEM = {'entre': (672, 384), 'rota': (672, 256), 'guim': (672, 192), 'rota2': (GJ.R2.GX, GJ.R2.GY), 'braga': (GJ.BR.GX, GJ.BR.GY)}
-TAM = {'entre': (64, 32), 'rota': (64, 128), 'guim': (32, 64), 'rota2': (64, 64), 'braga': (64, 64)}
+TAM = {'entre': (64, 32), 'rota': (64, 128), 'guim': (32, 64), 'rota2': (64, 64), 'braga': (96, 96)}
 MUNDO = {}
 for nome, P in (('entre', GJ.E.perm), ('rota', GJ.rtperm), ('guim', GJ.perm), ('rota2', GJ.r2perm), ('braga', GJ.brperm)):
     ox, oy = ORIGEM[nome]

@@ -4,10 +4,10 @@ from jogador import *
 rom,sav,V=sys.argv[1:4]; shutil.rmtree(V,ignore_errors=True); os.makedirs(V); V+='/'; R=lambda *a: print('>',*a,flush=True)
 shutil.copy(sav,'/home/claude/melon_sys/'+os.path.basename(rom)[:-4]+'.sav')
 j=Jogo(rom); j.espera(500); j.martela('A',7,158); j.espera(300); j.martela('B',10,34); R(j.achar(ordem='LRUD'),j.local())
-j.ir(('braga',61,29)); j.tecla('R',4,20); j.tecla('A',6,120); j.foto(V+'a1.png'); j.tecla('A',6,120); j.foto(V+'a2.png',True)
+j.ir(('braga',92,40)); j.tecla('R',4,20); j.tecla('A',6,120); j.foto(V+'a1.png'); j.tecla('A',6,120); j.foto(V+'a2.png',True)
 for i in range(4): j.tecla('A',6,90)
 j.espera(300); R('elevador',j.local()); j.foto(V+'a3_cima.png')
-j.ir(('braga',59,8)); j.tecla('U',4,20); j.tecla('A',6,150); j.foto(V+'a4.png')
+j.ir(('braga',90,19)); j.tecla('U',4,20); j.tecla('A',6,150); j.foto(V+'a4.png')
 for i in range(4): j.tecla('A',6,90)
 j.espera(300); R('descer',j.local()); j.foto(V+'a5_baixo.png')
 from rota2_jogo import ler
@@ -37,11 +37,11 @@ def andar(b,dest=None):
             if not j.na_rua() or par>4: r=j.vencer(V+f'c{a[1]}'); R('combate em',a,r); gente.add(c); par=0
             if par>12: return False
         else: par=0
-j.ir(('braga',19,19)); j.tecla('U',40,330); R('dentro',j.pos()); j.foto(V+'b1.png')
+j.ir(('braga',34,31)); j.tecla('U',40,330); R('dentro',j.pos()); j.foto(V+'b1.png')
 R(andar((8,43))); j.tecla('R',4,20); j.tecla('A',6,150); j.foto(V+'b2_guia.png'); j.martela('B',12,40)
 R(andar((11,17))); j.espera(60); R('Violeta',j.vencer(V+'b3')); j.foto(V+'b4.png')
 R(andar((13,36))); j.espera(60); R('Rosa',j.vencer(V+'b5')); 
 R(andar((7,4))); j.foto(V+'b6_lider.png'); j.tecla('U',4,20); j.tecla('A',6,150); j.foto(V+'b7.png'); R('Hortensia',j.vencer(V+'b8'))
 for i in range(16): j.foto(V+f'c{i:02d}.png'); j.tecla('A',6,150)
 j.martela('B',10,40); R(j.pos()); j.tecla('A',6,150); j.foto(V+'d_depois.png'); j.martela('B',10,40)
-R(andar((7,45))); j.atravessar('D'); R('fora',j.local()); j.ir(('braga',60,30)); j.tecla('R',4,20); j.tecla('A',6,150); j.foto(V+'e_guarda.png')
+R(andar((7,45))); j.atravessar('D'); R('fora',j.local()); j.ir(('braga',92,52)); j.tecla('R',4,20); j.tecla('A',6,150); j.foto(V+'e_guarda.png')
