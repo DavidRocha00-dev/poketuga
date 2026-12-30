@@ -64,9 +64,9 @@ for nome, g in GRUPOS.items():
         for x in range(x0, x1 + 1): reservado.add((x + dx, y + dy))
 
 # ---------- marcos da planta aprovada: capela, chafariz da praca, cais com o barco rabelo ----------
-CAPELA = (32, 4); CHAFARIZ = (30, 9); CAIS = (23, 21, 31)                 # canto da pegada 4x5; canto 2x2; x0, linha da margem, x1
-ret('calcada', 33, 9, 34, 10)                                             # caminho da capela para a rua principal
-for x in range(32, 36):
+CAPELA = (31, 4); CHAFARIZ = (30, 9); CAIS = (23, 21, 31)                 # canto da pegada 5x5 (largura impar: a porta fica centrada num mosaico, o 33); canto 2x2; x0, linha da margem, x1
+ret('calcada', 32, 9, 34, 10)                                             # caminho da capela para a rua principal
+for x in range(31, 36):
     for y in range(4, 9): reservado.add((x, y))
 def marcos(xo):
     """formas proprias do bloco que comeca na coluna xo."""
@@ -75,11 +75,11 @@ def marcos(xo):
     F = F2(0)
     if xo <= CAPELA[0] < xo + 32:
         x, y = CAPELA; z = y + 5                                          # capela caiada de granito, empena virada a sul, sineira e cruz
-        F.caixa(x, y + 2, x + 4, z, 2.3, topo=False); F.telhado_ns(x, y + 2, x + 4, z, 2.3, 3.1); F.painel(PORTA, x + 1.25, x + 2.75, z, 0, 1.95); F.painel(JANELA, x + 1.72, x + 2.28, z, 2.08, 2.6)
+        F.caixa(x, y + 2, x + 5, z, 2.3, topo=False); F.telhado_ns(x, y + 2, x + 5, z, 2.3, 3.2); F.painel(PORTA, x + 1.8, x + 3.2, z, 0, 1.95); F.painel(JANELA, x + 2.22, x + 2.78, z, 2.12, 2.64); x += .5      # sineira ao centro
         for a in (1.45, 2.27): F.caixa(x + a, z - .3, x + a + .28, z - .02, .75, base=2.95)      # sineira de dois pilares por cima da empena, com o sino e a cruz
         F.caixa(x + 1.38, z - .34, x + 2.62, z + .02, .2, base=3.7); F.caixa_de(PORTA, F.MADEIRA, x + 1.86, z - .24, x + 2.14, z - .06, .34, base=3.3)
         F.caixa(x + 1.93, z - .22, x + 2.07, z - .08, .55, base=3.9); F.caixa(x + 1.76, z - .22, x + 2.24, z - .08, .12, base=4.16)
-        F.tampo(GRANITO, x, z, x + 4, z + .22, .07, uv=(0, 256, 0, 52))
+        F.tampo(GRANITO, x - .5, z, x + 4.5, z + .22, .07, uv=(0, 256, 0, 52))
     if xo <= CHAFARIZ[0] < xo + 32: F.chafariz(*CHAFARIZ)
     if xo <= CAIS[0] < xo + 32:
         x0, yb, x1 = CAIS; MAD = F.MADEIRA
@@ -128,7 +128,7 @@ for nome, g in GRUPOS.items():
                 assert T[ny][nx] == 'erva' or (nome == 'placa' and T[ny][nx] == 'calcada'), ('predio em cima de', T[ny][nx], nome, nx, ny)
                 perm[ny][nx] = 0x8000 if g.get('sem_porta') else v; ocupado.add((nx, ny))
 
-for x in range(CAPELA[0], CAPELA[0] + 4):
+for x in range(CAPELA[0], CAPELA[0] + 5):
     for y in range(CAPELA[1], CAPELA[1] + 5): perm[y][x] = 0x8000
 for x in (0, 1):
     for y in (0, 1): perm[CHAFARIZ[1] + y][CHAFARIZ[0] + x] = 0x8000

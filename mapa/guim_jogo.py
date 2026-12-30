@@ -43,8 +43,8 @@ poe('erva', 0, 53, 1, 54); poe('erva', 30, 53, 31, 54)            # as estradas 
 poe('calcada', 11, 22, 14, 22); poe('calcada', 5, 23, 14, 23)     # o caminho da capela passa a calcada (acabam os encontros de tres chaos)
 poe('erva', 20, 58, 26, 59); poe('erva', 17, 59, 19, 59)          # tanques de Couros: saem do lago...
 poe('tanque', 20, 57, 26, 58)                                     # ...e passam a tanques de granito encostados ao Toural
-poe('vinha', 4, 31, 7, 33); poe('vinha', 9, 31, 12, 33); poe('vinha', 5, 25, 12, 27); poe('vinha', 18, 32, 20, 36)
-poe('calcada', 11, 18, 14, 18)                                    # o largo da estatua encosta ao terreiro (acabou a tira de erva de 2 pixeis)      # quintais com vinha onde havia relvados vazios
+poe('calcada', 25, 26, 26, 27)                                    # o adro do Paco fica centrado na porta (mosaico 24)
+poe('calcada', 11, 18, 14, 18)                                    # o largo da estatua encosta ao terreiro (acabou a tira de erva de 2 pixeis)
 calc = lambda x, y: 0 <= x < W and 0 <= y < H and T[y][x] == 'calcada'
 ARV = [(bx, by) for (bx, by) in ARV if not any(calc(bx + i + dx, by + j + dy) for i in (0, 1) for j in (0, 1) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]      # nenhuma arvore encostada a calcada: fica uma faixa de erva com rebordo
 ARV += [(0, 52), (0, 54), (0, 56), (30, 52), (30, 54), (30, 56)]      # atras das vedacoes de Braga e da Penha a mata fecha ate ao limite (sem faixa de erva entre a cidade e a mata vizinha)
@@ -77,8 +77,11 @@ caixa(x0 + 1, y0 + 1, x1 - 1, y1 - 1, .2, HM - .8)                              
 caixa(x0 + 5, y0 + 2, x0 + 9, y0 + 6, HK)                                               # torre de menagem
 # capela, Paco e igreja: formas novas feitas no terreno (ver edificios()); o chao por baixo e de terra e fica fechado
 for n in (4, 6, 8):
-    p = pr[n]; a0, b0, a1, b1 = p['x'], p['y'], p['x'] + p['w'], p['y'] + p['h']
+    p = pr[n]; a0, b0, a1, b1 = p['x'], p['y'], p['x'] + p['w'] + 1, p['y'] + p['h']      # um mosaico mais largos do que na planta: largura impar, porta centrada num mosaico
     fechar(a0, b0, a1 - 1, b1 - 1)
+CANTEIROS = [(5, 26, 7, 27), (11, 26, 13, 27), (18, 34, 20, 35)]; BANCOS = [(8, 25), (18, 36)]
+for (a0, b0, a1, b1) in CANTEIROS: fechar(a0, b0, a1 - 1, b1 - 1)
+for (a0, b0) in BANCOS: fechar(a0, b0, a0 + 1, b0)
 def edificios(yo):
     """Os predios ficam encostados ao lado sul da sua pegada: as linhas de tras sao a zona que o telhado tapa (0,625 linhas por mosaico de altura)."""
     F = formas.Forma(yo)
@@ -95,40 +98,44 @@ def edificios(yo):
         if n == 12: F.caixa_de(PORTA, F.MADEIRA, x + 2.35, zf, x + 3.45, zf + .16, .1, base=.42)      # peitoril de madeira na casa do velho das quinas
         F.tampo(formas.G, x, zf, x + 4, zf + .2, .07, uv=(0, 256, 0, 52))
         F.caixa(x + 4.12, y + 4.15, x + 4.88, y + 4.75, .34); F.tampo(formas.TIJOLO, x + 4.2, y + 4.22, x + 4.8, y + 4.68, .42, uv=(0, 256, 0, 120))      # floreira de granito onde estava a caixa do correio
+    for (a0, b0, a1, b1) in CANTEIROS:            # canteiros de granito com buxo, onde antes havia vinha
+        if yo <= b0 < yo + 32: F.caixa(a0 + .08, b0 + .12, a1 - .08, b1 - .08, .34); F.caixa_de(formas.TIJOLO, (0, 256, 0, 92), a0 + .24, b0 + .28, a1 - .24, b1 - .24, .3, base=.34)
+    for (a0, b0) in BANCOS:                       # bancos corridos de granito
+        if yo <= b0 < yo + 32: F.caixa(a0 + .2, b0 + .4, a0 + .45, b0 + .8, .34); F.caixa(a0 + 1.55, b0 + .4, a0 + 1.8, b0 + .8, .34); F.caixa(a0 + .08, b0 + .32, a0 + 1.92, b0 + .86, .14, base=.34)
     if yo == 0:
         F.estatua(12, 20)
         for cx in (13, 18): F.caixa(cx - .08, 29.92, cx + 1.08, 31.08, 2.8); F.ameias(cx - .08, 29.92, cx + 1.08, 31.08, 2.8, n=2, l=.4, alt=.3)      # cunhais da porta da muralha norte
     else:
-        F.padrao(24, 42); F.chafariz(10, 54); F.oliveira(18, 40); F.tanques(20, 57, 27, 59)
-        for (x, z) in ((18, 40),):                # caldeira de granito a volta da oliveira
-            for (a0, b0, a1, b1) in ((x - .08, z - .08, x + 2.08, z + .1), (x - .08, z + 1.9, x + 2.08, z + 2.08), (x - .08, z + .1, x + .1, z + 1.9), (x + 1.9, z + .1, x + 2.08, z + 1.9)): F.caixa(a0, b0, a1, b1, .16)
+        F.padrao(24, 42); F.chafariz(10, 54); F.oliveira(18, 40, 3); F.tanques(20, 57, 27, 59)
+        for (x, z, l) in ((18, 40, 3),):                # caldeira de granito a volta da oliveira
+            for (a0, b0, a1, b1) in ((x - .02, z - .02, x + l + .02, z + .22), (x - .02, z + l - .2, x + l + .02, z + l + .02), (x - .02, z + .22, x + .2, z + l - .2), (x + l - .2, z + .22, x + l + .02, z + l - .2)): F.caixa(a0, b0, a1, b1, .3)
         pass      # vedacao das arvores de cima as de baixo: o que esta fechado ve-se fechado
         F.caixa(10.45, 51, 11.02, 52, 2.0)                    # a muralha encosta ao Centro
         for cx in (14, 17): F.caixa(cx - .08, 50.92, cx + 1.08, 52.08, 2.8); F.ameias(cx - .08, 50.92, cx + 1.08, 52.08, 2.8, n=2, l=.4, alt=.3)      # cunhais da porta da vila (Toural)
         for lx in (11, 12, 13, 18, 19): F.sul(formas.TIJOLO, lx, lx + 1, 52.07, .65, 1.6, uv=(0, 256, 128, 256))                                      # faixa com a inscricao na face da muralha
         for cx in (14, 17): F.caixa(cx + .15, 63.15, cx + .85, 63.85, 1.1); F.piramide(cx + .15, 63.15, cx + .85, 63.85, 1.1, 1.5)                   # marcos de granito da porta sul
-        F.tampo(formas.G, 21, 39, 27, 39.22, .07, uv=(0, 256, 0, 52))                                                                                # soco da igreja
+        F.tampo(formas.G, 21, 39, 28, 39.22, .07, uv=(0, 256, 0, 52))                                                                                # soco da igreja
     if yo == 0:
         # castelo: portao de madeira recuado na passagem, e ameias nas torres e na torre de menagem
         F.sul(PORTA, pg + .1, pg + 1, y1 + .06, 0, 2.6, uv=(56, 184, 40, 216)); F.sul(PORTA, pg + 1, pg + 1.9, y1 + .06, 0, 2.6, uv=(184, 56, 40, 216))      # duas folhas juntas, sem pilar ao meio
         for k, (tx, ty) in enumerate(TORRES): F.ameias(tx, ty, tx + 2, ty + 2, alt_torre(k))
         F.ameias(x0 + 5, y0 + 2, x0 + 9, y0 + 6, HK, n=3)
         # Capela de Sao Miguel (pegada x4-7, y18-22): nave pequena com empena virada a sul
-        F.caixa(4, 20, 8, 23, 2.3, topo=False); F.telhado_ns(4, 20, 8, 23, 2.3, 3.2); F.painel(PORTA, 5.25, 6.75, 23, 0, 1.95)
-        F.painel(JANELA, 5.7, 6.3, 23, 2.1, 2.65); F.caixa(5.92, 22.8, 6.08, 22.96, .62, base=3.2); F.caixa(5.72, 22.8, 6.28, 22.96, .13, base=3.5)      # fresta e cruz de pedra na empena
-        F.tampo(formas.G, 4, 23, 8, 23.22, .07, uv=(0, 256, 0, 52)); F.tampo(formas.G, 19, 26, 29, 26.22, .07, uv=(0, 256, 0, 52))                         # socos da capela e do Paco
+        F.caixa(4, 20, 9, 23, 2.3, topo=False); F.telhado_ns(4, 20, 9, 23, 2.3, 3.3); F.painel(PORTA, 5.8, 7.2, 23, 0, 1.95)
+        F.painel(JANELA, 6.2, 6.8, 23, 2.12, 2.67); F.caixa(6.42, 22.8, 6.58, 22.96, .62, base=3.3); F.caixa(6.22, 22.8, 6.78, 22.96, .13, base=3.6)      # fresta e cruz de pedra na empena
+        F.tampo(formas.G, 4, 23, 9, 23.22, .07, uv=(0, 256, 0, 52)); F.tampo(formas.G, 19, 26, 30, 26.22, .07, uv=(0, 256, 0, 52))                         # socos da capela e do Paco
         # Paco dos Duques (pegada x19-28, y18-25): corpo com telhado de duas aguas, dois torreoes a frente e chamines altas de tijolo
-        F.caixa(19.2, 21, 28.8, 25.6, 2.2, topo=False); F.telhado_ew(19.2, 21, 28.8, 25.6, 2.2, 3.5)
-        for tx in (19, 27): F.caixa(tx, 24, tx + 2, 26, 3.2); F.painel(JANELA, tx + .5, tx + 1.5, 26, 1.7, 2.7)
-        F.painel(PORTA, 23.2, 24.8, 25.6, 0, 2.05)
-        for wx in (21.4, 22.5, 25.5, 26.6): F.painel(JANELA, wx - .5, wx + .5, 25.6, .8, 1.8)
-        for cx in (20.6, 22.6, 25.4, 27.4): F.chamine(cx, 23.3, 3.0, 4.9)
+        F.caixa(19.2, 21, 29.8, 25.6, 2.2, topo=False); F.telhado_ew(19.2, 21, 29.8, 25.6, 2.2, 3.5)
+        for tx in (19, 28): F.caixa(tx, 24, tx + 2, 26, 3.2); F.painel(JANELA, tx + .5, tx + 1.5, 26, 1.7, 2.7)
+        F.painel(PORTA, 23.8, 25.2, 25.6, 0, 2.05)
+        for wx in (21.75, 22.95, 26.05, 27.25): F.painel(JANELA, wx - .5, wx + .5, 25.6, .8, 1.8)
+        for cx in (20.6, 22.8, 26.2, 28.4): F.chamine(cx, 23.3, 3.0, 4.9)
     else:
         # Igreja da Oliveira (pegada x21-26, y32-38): nave com empena a sul, torre sineira a esquerda e corpo lateral baixo
-        F.sul(formas.G, 23, 27, 39, 0, 2.6); F.lado(formas.G, 27, 35, 39, 0, 2.6, True); F.lado(formas.G, 23, 35, 37, 0, 2.6, False)
-        F.telhado_ns(23, 35, 27, 39, 2.6, 3.8)
+        F.sul(formas.G, 23, 28, 39, 0, 2.6); F.lado(formas.G, 28, 35, 39, 0, 2.6, True); F.lado(formas.G, 23, 35, 37, 0, 2.6, False)
+        F.telhado_ns(23, 35, 28, 39, 2.6, 3.9)
         F.caixa(21, 37, 23, 39, 4.6); F.caixa(21, 35, 23, 37, 1.4, leste=False)
-        F.painel(PORTA, 24.15, 25.85, 39, 0, 2.15); F.painel(JANELA, 24.55, 25.45, 39, 2.3, 3.2); F.painel(JANELA, 21.5, 22.5, 39, 3.3, 4.3)
+        F.painel(PORTA, 24.75, 26.25, 39, 0, 2.15); F.painel(JANELA, 25.05, 25.95, 39, 2.35, 3.25); F.painel(JANELA, 21.5, 22.5, 39, 3.3, 4.3)
         F.ameias(21, 37, 23, 39, 4.6, n=2, l=.42, alt=.32); F.piramide(21.5, 37.5, 22.5, 38.5, 4.6, 5.6, mat=formas.TELHA)      # torre sineira: ameias nos cantos e coruchéu de telha
     return F.q
 # muralha e pedestais
@@ -137,7 +144,7 @@ while muros:
     x, y = muros.pop(0); xb = x
     while (xb + 1, y) in muros: muros.remove((xb + 1, y)); xb += 1
     caixa(x, y, xb + 1, y + 1, 2.0); fechar(x, y, xb, y)
-fechar(12, 19, 12, 20); fechar(24, 42, 25, 43); fechar(10, 54, 11, 55); fechar(18, 40, 19, 41)      # estatua (e a linha atras dela), padrao 2x2, chafariz 2x2, oliveira 2x2
+fechar(12, 19, 12, 20); fechar(24, 42, 25, 43); fechar(10, 54, 11, 55); fechar(18, 40, 20, 42)      # estatua (e a linha atras dela), padrao 2x2, chafariz 2x2, oliveira 3x3
 fechar(14, 63, 14, 63); fechar(17, 63, 17, 63)                                                      # marcos da porta sul
 fechar(0, 52, 1, 55); fechar(30, 52, 31, 55)      # atras das barreiras de Braga e da Penha nao se passa (nem pelo lado)
 for (a0, b0, a1, b1, h, base) in CAIXAS: assert b0 // 32 == (b1 - 1) // 32, ('caixa a cavalo nos dois blocos', a0, b0, a1, b1)
@@ -167,8 +174,8 @@ for nome, gr in GRUPOS.items():
         PRED[b] += G.predio_bytes(reg5(k), dx, dy - 32 * b)
 PLACA_CIDADE = (17, 61)
 TABULETAS = {7: [PLACA_CIDADE], 12: [(8, 15)], 13: [(25, 26)], 14: [(3, 52)], 15: [(19, 57)], 24: [(28, 52)], 27: [(23, 16)]}      # guiao: mosaicos com tabuleta de madeira
-INSCRICOES = {6: [(11, 51), (12, 51), (13, 51), (18, 51), (19, 51)], 16: [(12, 20)], 17: [(24, 43), (25, 43)], 18: [(18, 41), (19, 41)], 19: [(24, 38), (25, 38)], 20: [(5, 22), (6, 22)],
-              25: [(23, 25), (24, 25)], 23: [(15, 13), (16, 13)], 26: [(10, 55), (11, 55), (10, 54), (11, 54)]}                                    # guiao: mosaicos fechados que se leem ao encostar
+INSCRICOES = {6: [(11, 51), (12, 51), (13, 51), (18, 51), (19, 51)], 16: [(12, 20)], 17: [(24, 43), (25, 43)], 18: [(18, 42), (19, 42), (20, 42), (18, 41), (20, 41), (18, 40), (19, 40), (20, 40)], 19: [(25, 38)], 20: [(6, 22)],
+              25: [(24, 25)], 23: [(15, 13), (16, 13)], 26: [(10, 55), (11, 55), (10, 54), (11, 54)]}                                    # guiao: mosaicos fechados que se leem ao encostar
 for lst in TABULETAS.values():
     for (sx, sy) in lst: b = sy // 32; PRED[b] += G.predio_bytes(reg5(0), sx - 10, (sy - 32 * b) - 12); perm[sy][sx] = 0x8000
 
@@ -181,7 +188,7 @@ for bx, by in ARV:
         for j in (0, 1): perm[by + j][bx + i] = 0x8000; T[by + j][bx + i] = 'arvore'
 
 # chao limpo que ficava fechado pela pegada dos predios e das vinhas (encontrado com ferramentas/fechados.py)
-for x, y in [(x, 18) for x in range(19, 29)] + [(x, 25) for x in range(5, 13)] + [(21, 32), (22, 32), (26, 32), (13, 36), (13, 37), (25, 49), (25, 50), (25, 51), (6, 57), (5, 59), (5, 60), (5, 61)]: perm[y][x] = 0
+for x, y in [(x, 18) for x in range(19, 30)] + [(21, 32), (22, 32), (26, 32), (27, 32), (13, 36), (13, 37), (25, 49), (25, 50), (25, 51), (6, 57), (5, 59), (5, 60), (5, 61)]: perm[y][x] = 0
 
 # topo da Rota 1: as colunas 0 e 31 ficavam sem arvore (a mata tem largura impar) e viam-se de Guimaraes. Arvores a meio passo, um pouco a frente das vizinhas para nao lutarem com elas.
 REMATE = [(bx, by) for bx in (0, 30) for by in range(0, 12, 2)]

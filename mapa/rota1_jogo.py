@@ -139,7 +139,7 @@ N, S, O, L = 0, 1, 2, 3
 def eventos(PLACAS):
     g = lambda q: (GX + q[0], GY + q[1])
     pl = [placa(k, *g(q)) for k, q in PLACAS.items()] + [placa(8, *g(PR.ALMINHAS[0])), placa(9, *g(PR.CRUZEIRO[0])), placa(10, *g((57, 67))), placa(10, *g((58, 67)))]
-    pe = [pessoa(0, 102, 0, *g((22, 107)), L, bandeira=420, mov=0), pessoa(1, 1032, 0, *g((21, 107)), L, bandeira=421, mov=0),       # amigo e o Marill dele (aparecem na cena)
+    pe = [pessoa(0, 102, 0, *g((22, 99)), L, bandeira=420, mov=0), pessoa(1, 1032, 0, *g((21, 99)), L, bandeira=421, mov=0),       # amigo e o Marill dele (aparecem na cena; o sitio de origem e ja o ponto fora do ecra, senao viam-se um instante no meio do caminho)
           pessoa(2, 347, 3, *g((27, 110)), L),                                       # pescador, virado para o rio
           pessoa(3, 317, 3000 + 51 - 1, *g((18, 98)), S, treinador=1, vista=3),        # treinador 1: olha para sul, atravessa o caminho
           pessoa(4, 317, 3000 + 249 - 1, *g((37, 47)), N, treinador=1, vista=3),      # treinador 2: olha para norte
@@ -156,7 +156,7 @@ def eventos(PLACAS):
     ga = [gatilho(2, *g((20, 109)), 8, 1, 0x408B, 0)]
     fora = {30: ficheiro(pl, pe, po, ga)}
     balcao = pessoa(0, 0x18a, 2, 1, 8, L, mov=17)
-    fora[130] = ficheiro([], [balcao, pessoa(1, 0x192, 3, 7, 6, N, mov=3, rx=1, rz=1)], [porta(5, 12, CAB_ROTA, 0), porta(5, 2, CAB_ROTA, 2)], [])
+    fora[130] = ficheiro([], [balcao, pessoa(1, 317, 3, 7, 6, N, mov=3, rx=1, rz=1)], [porta(5, 12, CAB_ROTA, 0), porta(5, 2, CAB_ROTA, 2)], [])
     fora[98] = ficheiro([], [balcao, pessoa(1, 0x149, 4, 6, 7, S, mov=15)], [porta(5, 12, CAB_ROTA, 4), porta(5, 2, CAB_ROTA, 6)], [])
     fora[124] = ficheiro([], [pessoa(0, 331, 1, 5, 5, S)], [porta(4, 8, CAB_ROTA, 8)], [])
     return fora

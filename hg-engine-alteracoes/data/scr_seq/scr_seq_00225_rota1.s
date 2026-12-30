@@ -57,8 +57,8 @@ scr_r1_amigo:
 	clearflag FLAG_HIDE_ROUTE_29_MARILL
 	show_person AMIGO
 	show_person MARILL
-	move_person_facing AMIGO, 694, 0, 356, DIR_SOUTH          // fora do ecra, no caminho: vem a correr de la
-	move_person_facing MARILL, 693, 0, 356, DIR_SOUTH
+	move_person_facing AMIGO, 694, 0, 355, DIR_SOUTH          // fora do ecra, no caminho: vem a correr de la
+	move_person_facing MARILL, 693, 0, 355, DIR_SOUTH
 	callstd std_play_friend_music
 	apply_movement obj_player, mov_repara
 	wait_movement
@@ -137,7 +137,7 @@ mov_vira_norte:
 	step_end
 	.balign 4
 mov_vem:
-	step 17, 7
+	step 17, 8
 	step 3, 1
 	step_end
 	.balign 4

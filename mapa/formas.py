@@ -116,15 +116,16 @@ class Forma:
         self.bacia(x + .06, z + .06, x + 1.94, z + 1.94, .5, b=.24)
         self.caixa(x + .82, z + .82, x + 1.18, z + 1.18, 1.0, base=.3); self.bacia(x + .52, z + .52, x + 1.48, z + 1.48, .26, b=.16, base=1.3, fundo=.1)
         self.caixa(x + .9, z + .9, x + 1.1, z + 1.1, .5, base=1.4)
-    def oliveira(self, x, z):
-        """oliveira 2x2: tronco grosso a vista, copa larga, baixa e irregular, verde-acinzentada (textura propria na metade de cima de egrass_ro)."""
-        cx, cz = x + 1, z + 1.25; fol = (0, 256, 0, 92)
-        casca = (0, 256, 100, 124)
-        self.caixa_de(TIJOLO, casca, cx - .2, cz - .12, cx + .2, cz + .25, 1.05)
-        self.caixa_de(TIJOLO, casca, cx - .34, cz + .02, cx - .2, cz + .2, .45); self.caixa_de(TIJOLO, casca, cx + .2, cz - .02, cx + .32, cz + .18, .6)      # pernadas: tronco torcido, com casca propria
-        self.caixa_de(TIJOLO, fol, cx - .85, cz - .9, cx + .85, cz + .3, .55, base=1.0)
-        self.caixa_de(TIJOLO, fol, cx - 1.02, cz - .6, cx - .55, cz + .12, .34, base=1.1); self.caixa_de(TIJOLO, fol, cx + .55, cz - .7, cx + 1.02, cz + .05, .3, base=1.15)
-        self.caixa_de(TIJOLO, fol, cx - .6, cz - .7, cx + .62, cz + .14, .36, base=1.55); self.caixa_de(TIJOLO, fol, cx - .3, cz - .45, cx + .34, cz - .02, .22, base=1.91)
+    def oliveira(self, x, z, l=3):
+        """oliveira velha, l x l mosaicos: tronco grosso e torcido, pernadas e copa larga em varias almofadas (textura propria na metade de cima de egrass_ro)."""
+        cx, cz = x + l / 2, z + l / 2 + .25; fol = (0, 256, 0, 92); casca = (0, 256, 100, 124)
+        def c(a, b, a1, b1, h, base, uv=fol): self.caixa_de(TIJOLO, uv, cx + a, cz + b, cx + a1, cz + b1, h, base=base)
+        c(-.42, -.2, .42, .4, .5, 0, casca); c(-.3, -.16, .3, .3, 1.5, .5, casca)                       # cepo e tronco
+        c(-.62, .02, -.42, .3, .28, 0, casca); c(.42, -.05, .66, .25, .22, 0, casca)                    # raizes
+        c(-.72, -.1, -.3, .16, .5, 1.45, casca); c(.3, -.14, .74, .12, .5, 1.55, casca)                 # pernadas
+        c(-1.35, -1.1, 1.35, .42, .62, 1.9); c(-1.75, -.8, -1.1, .2, .5, 2.05); c(1.1, -.9, 1.78, .12, .46, 2.1)
+        c(-1.05, -.85, 1.1, .2, .5, 2.52); c(-1.4, -.6, -.9, .02, .3, 2.5); c(.95, -.62, 1.42, .0, .3, 2.5)
+        c(-.6, -.6, .68, .02, .36, 3.02)
     def tanques(self, x0, z0, x1, z1):
         """tanques de curtir: um macico de granito com tres tanques de agua em cima."""
         n = 3; l = (x1 - x0) / n
