@@ -19,6 +19,7 @@ JN, SINO, ROSA, ARCO = (VA, 0, 0, 24), (VA, 32, 0, 32), (VA, 0, 32, 32), (VA, 32
 P = {q['n'] or 100 + k: q for k, q in enumerate(PB.PREDIOS)}
 porta_tile = lambda q: (q['portas'][0][0], q['portas'][0][1] - 1)
 LCASAS = [q for q in PB.PREDIOS if q['tipo'] in ('casa', 'azul')]
+PORTAS_R3 = [(95, 52), (95, 53)]; CAB_PASS_R3 = 98                    # casa de passagem da Rota 3: a porta oeste e a ultima coluna de Braga
 PASS_PORTAS = [(74, 95), (75, 95)]                                   # porta norte da casa de passagem: ja fica em Braga
 # ---------- relevo ----------
 H3, H2, H1 = 7.5, 5.0, 2.5
@@ -113,7 +114,7 @@ def preparar(mapas):
         for x in range(BW):
             if T[y][x] in ('jardim', 'carril'): T[y][x] = 'erva'
     for (sx, sy) in TABULETAS.values(): fecha(sx, sy, sx, sy); predio(reg(0), sx - 10, sy - 12, sx, sy)
-    fecha(0, 76, 1, 77); fecha(94, 52, 95, 53)                         # barreiras das estradas de Viana e de Vila Real
+    fecha(0, 76, 1, 77); # barreira da estrada de Viana
     pontes = set((x, y) for r in PB.PONTE for y in range(r[1], r[3] + 1) for x in range(r[0], r[2] + 1))
     for (x, y) in pontes: T[y][x] = 'agua'
     ARV = []; feito = set(); rua = lambda x, y: 0 <= x < BW and 0 <= y < BH and T[y][x] == 'calcada'
@@ -138,6 +139,7 @@ def preparar(mapas):
             for k in (1, 2):
                 if by >= k and T[by - k][x] == 'erva' and perm[by - k][x] == 0: perm[by - k][x] = 0x8000
     for (x, y) in PASS_PORTAS: perm[y][x] = 0x006f
+    for (x, y) in PORTAS_R3: perm[y][x] = 0x066c
     return T, perm, ARV, pred
 SEM_BORDA = set((x, y) for y in range(14, 33) for x in range(75, 94))      # a calcada dos patamares acaba num muro ou num lancil, nao na relva
 
@@ -362,7 +364,7 @@ def formas_do_bloco(c, r):
     for q in PB.PEDRA:
         if aqui(q[0], q[1]): idolo(F, q[0], q[1])
     if c == 2 and r < 2: escadorio(F, y0); elevador(F, y0)
-    if (c, r) == (2, 1): F.cancela(94.6, 52, 54)
+    if (c, r) == (2, 1): F.caixa(95.62, 54.02, 96, 54.98, .12)                # remate do rebordo encostado a casa de passagem da Rota 3
     if (c, r) == (0, 2): F.cancela(1.4, 76, 78)
     muros_de_suporte(F, c, r)
     if (c, r) == (2, 0):                                               # guarda dos patamares contra a mata e lancil contra o elevador
@@ -386,14 +388,15 @@ def eventos():
     pl += [placa(15, *g((x, 61))) for x in (11, 12, 13, 17, 18, 19)]
     pl += [placa(17, *g((x + i, y + j))) for (x, y) in CHAFARIZ[:1] for i in (0, 1) for j in (0, 1)] + [placa(35, *g((x + i, y + j))) for (x, y) in CHAFARIZ[1:2] for i in (0, 1) for j in (0, 1)] + [placa(18, *g((x + i, y + j))) for (x, y) in CHAFARIZ[2:] for i in (0, 1) for j in (0, 1)]
     pl += [placa(19, *g((x, 77))) for x in (91, 92)]
-    pe = [pessoa(0, 34, 20, *g((93, 52)), O), pessoa(1, 34, 21, *g((2, 76)), L),                       # agentes das saidas
+    pe = [pessoa(0, 34, 20, *g((93, 51)), S), pessoa(1, 34, 21, *g((2, 76)), L),                       # agentes das saidas
           pessoa(2, 328, 22, *g((63, 57)), L), pessoa(3, 332, 23, *g((27, 71)), S), pessoa(4, 325, 24, *g((77, 60)), O), pessoa(5, 317, 25, *g((68, 71)), S, mov=3, rx=2, rz=0),
           pessoa(6, 341, 26, *g((23, 53)), S), pessoa(7, 319, 27, *g((33, 36)), L), pessoa(8, 346, 28, *g((77, 25)), S), pessoa(9, 331, 29, *g((77, 19)), S),
           pessoa(10, 347, 30, *g((66, 84)), S), pessoa(11, 334, 31, *g((93, 40)), O), pessoa(12, 334, 32, *g((90, 18)), S), pessoa(13, 324, 36, *g((54, 63)), O)]
     q_ = {q['tipo']: q for q in PB.PREDIOS}
     po = [porta(*g(PASS_PORTAS[0]), CAB_PASS, 1), porta(*g(PASS_PORTAS[1]), CAB_PASS, 1), porta(*g(porta_tile(q_['centro'])), CAB_CENTRO, 0), porta(*g(porta_tile(q_['loja'])), CAB_LOJA, 0), porta(*g(porta_tile(q_['estufa'])), CAB_GIN, 0)]
     po += [porta(*g(porta_tile(q)), CASAS[k], 0) for k, q in enumerate(LCASAS)]
-    ev = {70: R1.ficheiro(pl, pe, po, []),
+    po += [porta(*g(q), CAB_PASS_R3, 0) for q in PORTAS_R3]                          # no fim da lista: os numeros das outras portas nao mudam
+    ev = {70: R1.ficheiro(pl, pe, po, [] if os.environ.get('SEM_VISTA') else [R1.gatilho(37, *g((94, 48)), 1, 12, 0x40F0, 0)]),
           131: R1.ficheiro([placa(2, 5, 44), placa(2, 9, 44)], [pessoa(0, 371, 1, 7, 3, S), pessoa(1, 319, 3000 + 50 - 1, 10, 17, L, treinador=1, vista=2), pessoa(2, 346, 3000 + 29 - 1, 13, 34, S, treinador=1, vista=3), pessoa(3, 0x149, 3, 9, 43, O)], [porta(7, 46, CAB, 4)], [])}
     GENTE = [(332, 1), (328, 2), (319, 3), (325, 4), (331, 5), (341, 6)]
     for k in range(6): ev[EV_CASAS[k]] = R1.ficheiro([], [pessoa(0, GENTE[k][0], GENTE[k][1], 5, 5, S)], [porta(4, 8, CAB, 5 + k)], [])

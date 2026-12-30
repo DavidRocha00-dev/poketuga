@@ -12,7 +12,7 @@ BRAGA = ['', 'Braga\\nA cidade dos arcebispos', 'Ginásio Pokémon de Braga\\nL�
          'Compra Poções na loja antes de ires ao ginásio.|A Hortênsia não perdoa!', 'A Rua do Souto é a mais comprida de Braga.|Vai dar ao Arco da Porta Nova.', 'A Hortênsia trata deste jardim sozinha.|O ginásio é a estufa, lá ao cimo.',
          'Uf... São mais de quinhentos degraus!|Na próxima vou de elevador.', 'Daqui vê-se Braga inteira.|Nos dias limpos, dizem que se vê o mar.', 'No rio Este já não há quem pesque como dantes.|Mas eu cá venho todos os dias.',
          'O elevador do Bom Jesus anda a água: enche-se a cabina de cima e ela puxa a de baixo.|Queres subir? ' + SN, 'Queres descer de elevador? ' + SN, 'Então vai pelas escadas. Faz bem às pernas!',
-         'O crachá da Hortênsia! Muito bem.|Mas a Rota 3 ainda está em obras. Volta em breve!',
+         'O crachá da Hortênsia! Muito bem.|Podes passar. Lá em cima, na serra, faz vento a sério!',
          'A fonte do Largo do Paço.|O pelicano lá em cima parece que está à espera de peixe.', 'Dantes viviam aqui os arcebispos.|Agora há livros até ao teto, mas é preciso fazer pouco barulho.']
 GINASIO = ['Hortênsia: Bem-vindo à minha estufa!|Eu sou a Hortênsia, jardineira-chefe de Braga e líder deste ginásio.|Dizem que as flores são delicadas.|Vamos ver se dizes o mesmo daqui a cinco minutos!|',
            'Hortênsia: Ora esta... Fiquei sem pétalas!|Perder também faz parte. No inverno poda-se, na primavera volta tudo mais forte.|Toma o crachá deste ginásio. É teu por direito.|', f'{N} recebeu o Crachá da Hortênsia!',

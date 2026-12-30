@@ -9,7 +9,7 @@ for n in GLOBAL:
     m = ler(n); antes = list(m)
     m = [x.replace('New Bark Town', 'Entre-os-Rios') for x in m]          # mesmo numero de letras: nenhuma linha cresce
     m = [x.replace('Cherrygrove City', 'Guimarães').replace('Cherrygrove', 'Guimarães') for x in m]          # a segunda cidade passa a ser Guimaraes (nome mais curto)
-    if n == '279': m = [{'Route 29': 'Rota 1', 'Route 30': 'Rota 2'}.get(x, x) for x in m]
+    if n == '279': m = [{'Route 29': 'Rota 1', 'Route 30': 'Rota 2', 'Route 31': 'Rota 3'}.get(x, x) for x in m]
     if n == '550':
         troca5 = {'Guimarães\\nThe City of Fragrant Flowers': 'Guimarães\\nO berço da nação', 'Guide Gent’s House\\nFull-of-Energy, High-Speed Old Man': 'AQUI NASCEU PORTUGAL'}
         assert sum(x in troca5 for x in m) == 2, [x for x in m if 'House' in x or 'City' in x]

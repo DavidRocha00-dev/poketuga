@@ -14,7 +14,7 @@ def preparar(P):
                 if x in p.get('passa', []): continue
                 assert g[y][x] in ('erva', 'arvore') or p['tipo'] in ('passagem', 'arco'), (p['nome'], 'em cima de', g[y][x], x, y)
                 oc[(x, y)] = p['nome']; g[y][x] = 'erva'
-        for (x, y) in p['portas']: assert y < 0 or g[y][x] in RUA, ('porta sem rua', p['nome'], x, y, g[y][x])
+        for (x, y) in p['portas']: assert y < 0 or not 0 <= x < W or g[y][x] in RUA, ('porta sem rua', p['nome'], x, y, g[y][x])
         if p['tipo'] not in ('passagem', 'centro', 'loja', 'casa', 'azul', 'arco', 'torre'): assert p['w'] % 2 and p['portas'][0][0] == p['x'] + p['w'] // 2, ('porta fora do centro', p['nome'])
     arv = []
     for by in range(0, H, 2):
@@ -31,8 +31,9 @@ def preparar(P):
     for q in getattr(P, 'CHAFARIZ', []): fech |= set((q[0] + i, q[1] + j) for i in (0, 1) for j in (0, 1))
     for r in getattr(P, 'MUROS', []) + getattr(P, 'RESSALTOS', []): fech |= set((x, y) for x in range(r[0], r[2] + 1) for y in range(r[1], r[3] + 1))
     for (a, b) in getattr(P, 'EOLICAS', []): fech |= set((a + i, b + j) for i in (0, 1) for j in (0, 1))
-    for (a, b) in getattr(P, 'ESPIGUEIROS', []): fech |= set((a + i, b + j) for i in (0, 1, 2) for j in (0, 1))
+    for (a, b) in getattr(P, 'ESPIGUEIROS', []): fech |= set((a + i, b + j) for i in range(5) for j in (0, 1))
     oeste = set((x, y) for r in getattr(P, 'RESSALTO_OESTE', []) for x in range(r[0], r[2] + 1) for y in range(r[1], r[3] + 1))
+    if hasattr(P, 'altura'): fech |= set((bx + i, by - k) for bx, by in arv for i in (0, 1) for k in (1, 2) if by >= k and g[by - k][bx + i] in ('erva', 'alta'))      # debaixo das copas nao se anda (no jogo fica fechado)
     vis = {P.INICIO: 0}; f = deque([P.INICIO])
     passa = {}
     for p in P.PREDIOS:
@@ -45,8 +46,8 @@ def preparar(P):
             if n in oeste and n[0] - q[0] != -1: continue
             if n not in vis and n not in fech and livre(*n): vis[n] = vis[q] + (9 if n == passa.get(q) else 1); f.append(n)
     for p in P.PREDIOS:
-        for q in p['portas']: assert q[1] < 0 or q in vis, ('porta onde nao se chega', p['nome'], q)
-    for (n, t, x, y) in P.PONTOS: assert any((x + i, y + j) in vis for i in range(-3, 4) for j in range(-3, 4)), ('sitio onde nao se chega', t)
+        for q in p['portas']: assert q[1] < 0 or not 0 <= q[0] < W or q in vis, ('porta onde nao se chega', p['nome'], q)
+    for (n, t, x, y) in P.PONTOS: assert 'a nadar' in t or any((x + i, y + j) in vis for i in range(-3, 4) for j in range(-3, 4)), ('sitio onde nao se chega', t)
     return g, arv, vis, oc
 S = 24
 C = {'erva': (126, 204, 150), 'terra': (216, 188, 128), 'calcada': (228, 222, 208), 'alta': (62, 146, 92), 'agua': (62, 118, 226), 'ponte': (170, 166, 160), 'escada': (206, 200, 190), 'jardim': (112, 184, 104), 'carril': (150, 140, 120), 'arvore': (44, 92, 48), 'penhasco': (158, 128, 96), 'queda': (120, 176, 248)}
@@ -133,7 +134,7 @@ def desenhar(P):
     for (x0, y0, x1, y1) in getattr(P, 'PEDRA', []): tijolo(d, x0 * S, y0 * S, (x1 + 1) * S, (y1 + 1) * S, (168, 162, 154)); d.rectangle([x0 * S + 6, y1 * S + 4, (x1 + 1) * S - 6, (y1 + 1) * S - 3], fill=(62, 118, 226))
     for (x0, y0, x1, y1) in getattr(P, 'RESSALTO_OESTE', []): d.rectangle([x0 * S + 4, y0 * S, x0 * S + 15, (y1 + 1) * S], fill=(150, 104, 66)); d.rectangle([x0 * S + 15, y0 * S, x0 * S + 20, (y1 + 1) * S], fill=(190, 224, 150))
     for (x, y) in getattr(P, 'ESPIGUEIROS', []):
-        a, b = x * S, y * S; [d.rectangle([a + k, b + 26, a + k + 7, b + 46], fill=(140, 136, 130)) for k in (4, 32, 60)]; d.rectangle([a, b + 2, a + 71, b + 28], fill=(196, 188, 172), outline=(110, 104, 96), width=2); [d.line([a + k, b + 6, a + k, b + 25], fill=(130, 122, 110), width=2) for k in range(8, 68, 8)]; d.polygon([(a - 4, b + 4), (a + 6, b - 12), (a + 66, b - 12), (a + 76, b + 4)], fill=(206, 92, 62), outline=(150, 60, 44))
+        a, b = x * S, y * S; [d.rectangle([a + k, b + 26, a + k + 7, b + 46], fill=(140, 136, 130)) for k in (4, 40, 76, 108)]; d.rectangle([a, b + 2, a + 119, b + 28], fill=(196, 188, 172), outline=(110, 104, 96), width=2); [d.line([a + k, b + 6, a + k, b + 25], fill=(130, 122, 110), width=2) for k in range(8, 116, 8)]; d.polygon([(a - 4, b + 4), (a + 6, b - 12), (a + 114, b - 12), (a + 124, b + 4)], fill=(206, 92, 62), outline=(150, 60, 44))
     for (x, y) in getattr(P, 'EOLICAS', []):
         import math
         a, b = x * S + 24, y * S; d.ellipse([a - 13, b + 30, a + 13, b + 46], fill=(170, 168, 164)); d.polygon([(a - 5, b + 38), (a + 5, b + 38), (a + 3, b - 34), (a - 3, b - 34)], fill=(244, 246, 248), outline=(120, 124, 130))

@@ -11,7 +11,7 @@ index cf30b50c1..516cd81e3 100644
 +# em emuladores sem firmware da DS dava "communication error" ao abrir uma gravacao
 +0074 022276D2 0C
 diff --git a/data/Encounters.c b/data/Encounters.c
-index eb1fc309c..d0cd32f6a 100644
+index eb1fc309c..44a5d42ee 100644
 --- a/data/Encounters.c
 +++ b/data/Encounters.c
 @@ -108,11 +108,11 @@ const EncounterData __data[] =
@@ -255,6 +255,88 @@ index eb1fc309c..d0cd32f6a 100644
                  SPECIES_HOOTHOOT,
 +                SPECIES_ZUBAT,
 +                SPECIES_ZUBAT,
+             },
+         },
+         .hoennSoundSpecies = {
+@@ -415,49 +415,49 @@ const EncounterData __data[] =
+         .rateSuperRod = 75,
+         .landSlots = {
+             .levels = {
+-                3, 4, 3, 4, 3, 3, 5, 5, 5, 5, 5, 5
++                8, 8, 9, 9, 9, 10, 10, 9, 10, 11, 11, 11
+             },
+             .speciesMorning = {
++                SPECIES_MAREEP,
+                 SPECIES_PIDGEY,
+-                SPECIES_CATERPIE,
+-                SPECIES_PIDGEY,
+-                SPECIES_CATERPIE,
+-                SPECIES_BELLSPROUT,
+-                SPECIES_BELLSPROUT,
+-                SPECIES_METAPOD,
+-                SPECIES_METAPOD,
+-                SPECIES_CATERPIE,
+-                SPECIES_METAPOD,
+-                SPECIES_CATERPIE,
+-                SPECIES_METAPOD,
++                SPECIES_NIDORAN_F,
++                SPECIES_NIDORAN_M,
++                SPECIES_LEDYBA,
++                SPECIES_EKANS,
++                SPECIES_GEODUDE,
++                SPECIES_MAREEP,
++                SPECIES_MANKEY,
++                SPECIES_GEODUDE,
++                SPECIES_GROWLITHE,
++                SPECIES_GROWLITHE,
+             },
+             .speciesDay = {
++                SPECIES_MAREEP,
+                 SPECIES_PIDGEY,
+-                SPECIES_CATERPIE,
+-                SPECIES_PIDGEY,
+-                SPECIES_CATERPIE,
+-                SPECIES_BELLSPROUT,
+-                SPECIES_BELLSPROUT,
+-                SPECIES_METAPOD,
+-                SPECIES_METAPOD,
+-                SPECIES_CATERPIE,
+-                SPECIES_METAPOD,
+-                SPECIES_CATERPIE,
+-                SPECIES_METAPOD,
++                SPECIES_NIDORAN_F,
++                SPECIES_NIDORAN_M,
++                SPECIES_LEDYBA,
++                SPECIES_EKANS,
++                SPECIES_GEODUDE,
++                SPECIES_MAREEP,
++                SPECIES_MANKEY,
++                SPECIES_GEODUDE,
++                SPECIES_GROWLITHE,
++                SPECIES_GROWLITHE,
+             },
+             .speciesNight = {
++                SPECIES_HOOTHOOT,
+                 SPECIES_SPINARAK,
+                 SPECIES_RATTATA,
+-                SPECIES_SPINARAK,
+-                SPECIES_RATTATA,
+-                SPECIES_BELLSPROUT,
+-                SPECIES_BELLSPROUT,
+-                SPECIES_RATTATA,
+-                SPECIES_RATTATA,
+-                SPECIES_HOOTHOOT,
+-                SPECIES_HOOTHOOT,
+-                SPECIES_HOOTHOOT,
+                 SPECIES_HOOTHOOT,
++                SPECIES_SPINARAK,
++                SPECIES_ZUBAT,
++                SPECIES_GEODUDE,
++                SPECIES_MAREEP,
++                SPECIES_ZUBAT,
++                SPECIES_GEODUDE,
++                SPECIES_HOUNDOUR,
++                SPECIES_HOUNDOUR,
              },
          },
          .hoennSoundSpecies = {
@@ -939,7 +1021,7 @@ index 1cee48421..3d2c482f8 100644
          .shadowSize = 3,
      },
 diff --git a/data/Trainers.c b/data/Trainers.c
-index 73b4afe6a..f05eee6d2 100644
+index 73b4afe6a..8cef71410 100644
 --- a/data/Trainers.c
 +++ b/data/Trainers.c
 @@ -826,46 +826,46 @@ const TrainerData sTrainerData[] = {
@@ -1100,7 +1182,72 @@ index 73b4afe6a..f05eee6d2 100644
              },
          },
      },
-@@ -1203,42 +1203,42 @@ const TrainerData sTrainerData[] = {
+@@ -1152,93 +1152,83 @@ const TrainerData sTrainerData[] = {
+     },
+ 
+     [28] = {
+-        .name = "Jake",
++        .name = "Artur",
+         .data = {
+-            .trainerType = TRAINER_DATA_TYPE_MOVES,
+-            .trainerClass = TRAINERCLASS_ACE_TRAINER_M,
++            .trainerType = TRAINER_DATA_TYPE_NOTHING,
++            .trainerClass = TRAINERCLASS_FISHERMAN,
+             .items = { ITEM_NONE, ITEM_NONE, ITEM_NONE, ITEM_NONE },
+-            .aiFlags = F_PRIORITIZE_SUPER_EFFECTIVE | F_EVALUATE_ATTACKS | F_EXPERT_ATTACKS,
++            .aiFlags = F_PRIORITIZE_SUPER_EFFECTIVE,
+             .battleType = SINGLE_BATTLE,
+         },
+         .party = {
+             {
+-                .ivs = 50,
+-                .abilitySlot = TRAINER_POKEMON_ABILITY_2,
+-                .level = 33,
+-                .species = SPECIES_PARASECT,
+-                .moves = { MOVE_LEECH_LIFE, MOVE_SPORE, MOVE_SLASH, MOVE_SWORDS_DANCE },
+-                .ballSeal = 0,
+-            },
+-            {
+-                .ivs = 50,
+-                .abilitySlot = TRAINER_POKEMON_ABILITY_2,
+-                .level = 35,
+-                .species = SPECIES_GOLDUCK,
+-                .moves = { MOVE_PSYCHIC, MOVE_SCREECH, MOVE_WATER_PULSE, MOVE_FURY_SWIPES },
++                .ivs = 10,
++                .abilitySlot = TRAINER_POKEMON_ABILITY_1,
++                .level = 10,
++                .species = SPECIES_POLIWAG,
+                 .ballSeal = 0,
+             },
+             {
+-                .ivs = 50,
++                .ivs = 10,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 33,
+-                .species = SPECIES_VAPOREON,
+-                .moves = { MOVE_BITE, MOVE_QUICK_ATTACK, MOVE_SAND_ATTACK, MOVE_SURF },
++                .level = 11,
++                .species = SPECIES_GOLDEEN,
+                 .ballSeal = 0,
+             },
+         },
+         .text = {
+             {
+                 .type = TRMSG_INTRO,
+-                .text = "I’m making my final preparations for the\\nPokémon League.\\r",
++                .text = "O Tâmega dá peixe graúdo.\\nOlha só para estes!\\r",
+             },
+             {
+                 .type = TRMSG_LOSE,
+-                .text = "I blew it!\\n",
++                .text = "Este escapou-se da cana.\\n",
+             },
+             {
+                 .type = TRMSG_AFTER,
+-                .text = "It’s going to be tough to win at the\\nLeague. I need to do some more\\rtraining. I hear that the League’s Elite\\nFour are tougher than Gym Leaders.\\n",
++                .text = "A água vem lá de cima,\\ndas Fisgas. Vai ver a queda.\\n",
+             },
+         },
      },
  
      [29] = {
@@ -1154,7 +1301,7 @@ index 73b4afe6a..f05eee6d2 100644
              },
          },
      },
-@@ -1992,7 +1992,7 @@ const TrainerData sTrainerData[] = {
+@@ -1992,7 +1982,7 @@ const TrainerData sTrainerData[] = {
      },
  
      [47] = {
@@ -1163,7 +1310,7 @@ index 73b4afe6a..f05eee6d2 100644
          .data = {
              .trainerType = TRAINER_DATA_TYPE_NOTHING,
              .trainerClass = TRAINERCLASS_YOUNGSTER,
-@@ -2004,30 +2004,30 @@ const TrainerData sTrainerData[] = {
+@@ -2004,75 +1994,78 @@ const TrainerData sTrainerData[] = {
              {
                  .ivs = 0,
                  .abilitySlot = TRAINER_POKEMON_ABILITY_1,
@@ -1201,7 +1348,70 @@ index 73b4afe6a..f05eee6d2 100644
              },
          },
      },
-@@ -2119,46 +2119,53 @@ const TrainerData sTrainerData[] = {
+ 
+     [48] = {
+-        .name = "Rob",
++        .name = "Nelo",
+         .data = {
+             .trainerType = TRAINER_DATA_TYPE_NOTHING,
+-            .trainerClass = TRAINERCLASS_BUG_CATCHER,
++            .trainerClass = TRAINERCLASS_YOUNGSTER,
+             .items = { ITEM_NONE, ITEM_NONE, ITEM_NONE, ITEM_NONE },
+             .aiFlags = F_PRIORITIZE_SUPER_EFFECTIVE,
+             .battleType = SINGLE_BATTLE,
+         },
+         .party = {
+             {
+-                .ivs = 0,
++                .ivs = 10,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 40,
+-                .species = SPECIES_BEEDRILL,
++                .level = 9,
++                .species = SPECIES_SPINARAK,
+                 .ballSeal = 0,
+             },
+             {
+-                .ivs = 0,
++                .ivs = 10,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 39,
+-                .species = SPECIES_BUTTERFREE,
++                .level = 9,
++                .species = SPECIES_LEDYBA,
++                .ballSeal = 0,
++            },
++            {
++                .ivs = 10,
++                .abilitySlot = TRAINER_POKEMON_ABILITY_1,
++                .level = 10,
++                .species = SPECIES_EKANS,
+                 .ballSeal = 0,
+             },
+         },
+         .text = {
+             {
+                 .type = TRMSG_INTRO,
+-                .text = "My bug Pokémon are tough.\\nPrepare to lose!\\r",
++                .text = "Na erva alta há bichos\\nque tu nem imaginas!\\r",
+             },
+             {
+                 .type = TRMSG_LOSE,
+-                .text = "I was whipped...\\n",
++                .text = "Fugiram todos!\\n",
+             },
+             {
+                 .type = TRMSG_AFTER,
+-                .text = "I’m going to look for stronger\\nbug Pokémon.\\n",
+-            },
+-            {
+-                .type = TRMSG_PHONE_REMATCH_INTRO,
+-                .text = "My bug Pokémon have been waiting\\nfor you!\\r",
++                .text = "Por trás da Casa do Penedo\\ntambém há erva. E mais coisas.\\n",
+             },
+         },
+     },
+@@ -2119,46 +2112,53 @@ const TrainerData sTrainerData[] = {
      },
  
      [50] = {
@@ -1265,7 +1475,7 @@ index 73b4afe6a..f05eee6d2 100644
              .battleType = SINGLE_BATTLE,
          },
          .party = {
-@@ -2166,36 +2173,22 @@ const TrainerData sTrainerData[] = {
+@@ -2166,36 +2166,22 @@ const TrainerData sTrainerData[] = {
                  .ivs = 0,
                  .abilitySlot = TRAINER_POKEMON_ABILITY_1,
                  .level = 3,
@@ -1306,7 +1516,7 @@ index 73b4afe6a..f05eee6d2 100644
              },
          },
      },
-@@ -2516,7 +2509,7 @@ const TrainerData sTrainerData[] = {
+@@ -2516,7 +2502,7 @@ const TrainerData sTrainerData[] = {
      },
  
      [60] = {
@@ -1315,7 +1525,7 @@ index 73b4afe6a..f05eee6d2 100644
          .data = {
              .trainerType = TRAINER_DATA_TYPE_NOTHING,
              .trainerClass = TRAINERCLASS_FISHERMAN,
-@@ -2528,30 +2521,30 @@ const TrainerData sTrainerData[] = {
+@@ -2528,30 +2514,30 @@ const TrainerData sTrainerData[] = {
              {
                  .ivs = 0,
                  .abilitySlot = TRAINER_POKEMON_ABILITY_1,
@@ -1353,7 +1563,199 @@ index 73b4afe6a..f05eee6d2 100644
              },
          },
      },
-@@ -4823,7 +4816,7 @@ const TrainerData sTrainerData[] = {
+@@ -2602,56 +2588,49 @@ const TrainerData sTrainerData[] = {
+     },
+ 
+     [62] = {
+-        .name = "Samuel",
++        .name = "Albino",
+         .data = {
+             .trainerType = TRAINER_DATA_TYPE_NOTHING,
+-            .trainerClass = TRAINERCLASS_YOUNGSTER,
++            .trainerClass = TRAINERCLASS_HIKER,
+             .items = { ITEM_NONE, ITEM_NONE, ITEM_NONE, ITEM_NONE },
+             .aiFlags = F_PRIORITIZE_SUPER_EFFECTIVE,
+             .battleType = SINGLE_BATTLE,
+         },
+         .party = {
+             {
+-                .ivs = 0,
+-                .abilitySlot = TRAINER_POKEMON_ABILITY_2,
+-                .level = 7,
+-                .species = SPECIES_RATTATA,
+-                .ballSeal = 0,
+-            },
+-            {
+-                .ivs = 0,
++                .ivs = 10,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 10,
+-                .species = SPECIES_SANDSHREW,
++                .level = 12,
++                .species = SPECIES_GEODUDE,
+                 .ballSeal = 0,
+             },
+             {
+-                .ivs = 0,
++                .ivs = 10,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 8,
+-                .species = SPECIES_SPEAROW,
++                .level = 12,
++                .species = SPECIES_MACHOP,
+                 .ballSeal = 0,
+             },
+             {
+-                .ivs = 0,
++                .ivs = 10,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 8,
+-                .species = SPECIES_SPEAROW,
++                .level = 13,
++                .species = SPECIES_ONIX,
+                 .ballSeal = 0,
+             },
+         },
+         .text = {
+             {
+                 .type = TRMSG_INTRO,
+-                .text = "This is where I do my training!\\r",
++                .text = "Desço a serra desde miúdo.\\nNão me passas à frente!\\r",
+             },
+             {
+                 .type = TRMSG_LOSE,
+-                .text = "Whoa!\\n",
++                .text = "Rolei pela ladeira abaixo!\\n",
+             },
+             {
+                 .type = TRMSG_AFTER,
+-                .text = "If you fail in practice, then you have\\nto try harder! I’m aiming to be a\\fGym Leader!\\n",
++                .text = "Daqui a Vila Real\\né sempre a descer.\\n",
+             },
+         },
+     },
+@@ -2980,49 +2959,42 @@ const TrainerData sTrainerData[] = {
+     },
+ 
+     [71] = {
+-        .name = "Cathy",
++        .name = "Marta",
+         .data = {
+             .trainerType = TRAINER_DATA_TYPE_NOTHING,
+-            .trainerClass = TRAINERCLASS_LASS,
++            .trainerClass = TRAINERCLASS_PICNICKER,
+             .items = { ITEM_NONE, ITEM_NONE, ITEM_NONE, ITEM_NONE },
+-            .aiFlags = F_PRIORITIZE_SUPER_EFFECTIVE | F_EXPERT_ATTACKS,
++            .aiFlags = F_PRIORITIZE_SUPER_EFFECTIVE,
+             .battleType = SINGLE_BATTLE,
+         },
+         .party = {
+             {
+                 .ivs = 10,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 15,
+-                .species = SPECIES_JIGGLYPUFF,
+-                .ballSeal = 0,
+-            },
+-            {
+-                .ivs = 10,
+-                .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 15,
+-                .species = SPECIES_JIGGLYPUFF,
++                .level = 9,
++                .species = SPECIES_NIDORAN_F,
+                 .ballSeal = 0,
+             },
+             {
+                 .ivs = 10,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 15,
+-                .species = SPECIES_JIGGLYPUFF,
++                .level = 10,
++                .species = SPECIES_MAREEP,
+                 .ballSeal = 0,
+             },
+         },
+         .text = {
+             {
+                 .type = TRMSG_INTRO,
+-                .text = "I like cute Pokémon better than\\nstrong Pokémon.\\rBut I have strong and cute Pokémon!\\r",
++                .text = "Trouxe merenda para a serra\\ntoda. E ainda tenho genica!\\r",
+             },
+             {
+                 .type = TRMSG_LOSE,
+-                .text = "Oh, no, no, no!\\n",
++                .text = "Lá se foi o piquenique...\\n",
+             },
+             {
+                 .type = TRMSG_AFTER,
+-                .text = "I’m training really hard to try to beat\\nWhitney, but I’m starting to get\\fdiscouraged...\\rWhat to do...\\nWell... If I lose, I’ll just try harder\\fnext time!\\n",
++                .text = "Vês aquela casa entre as pedras?\\rBate à porta. São simpáticos.\\n",
+             },
+         },
+     },
+@@ -3131,49 +3103,42 @@ const TrainerData sTrainerData[] = {
+     },
+ 
+     [74] = {
+-        .name = "Ivan",
++        .name = "Simão",
+         .data = {
+             .trainerType = TRAINER_DATA_TYPE_NOTHING,
+             .trainerClass = TRAINERCLASS_CAMPER,
+             .items = { ITEM_NONE, ITEM_NONE, ITEM_NONE, ITEM_NONE },
+-            .aiFlags = F_PRIORITIZE_SUPER_EFFECTIVE | F_EVALUATE_ATTACKS | F_EXPERT_ATTACKS,
++            .aiFlags = F_PRIORITIZE_SUPER_EFFECTIVE,
+             .battleType = SINGLE_BATTLE,
+         },
+         .party = {
+             {
+-                .ivs = 0,
+-                .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 10,
+-                .species = SPECIES_DIGLETT,
+-                .ballSeal = 0,
+-            },
+-            {
+-                .ivs = 0,
++                .ivs = 10,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 10,
+-                .species = SPECIES_ZUBAT,
++                .level = 12,
++                .species = SPECIES_GROWLITHE,
+                 .ballSeal = 0,
+             },
+             {
+-                .ivs = 0,
++                .ivs = 10,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 14,
+-                .species = SPECIES_DIGLETT,
++                .level = 11,
++                .species = SPECIES_MANKEY,
+                 .ballSeal = 0,
+             },
+         },
+         .text = {
+             {
+                 .type = TRMSG_INTRO,
+-                .text = "I’ve been getting Pokémon data off my\\nradio. I think I’m good.\\r",
++                .text = "Já vais a meio da encosta!\\nMostra o que ainda tens!\\r",
+             },
+             {
+                 .type = TRMSG_LOSE,
+-                .text = "I give up!\\n",
++                .text = "Fiquei sem fôlego!\\n",
+             },
+             {
+                 .type = TRMSG_AFTER,
+-                .text = "Music on the radio changes the moods of\\nwild Pokémon.\\n",
++                .text = "No planalto há um abrigo.\\rO pastor cura-te a equipa.\\n",
+             },
+         },
+     },
+@@ -4823,7 +4788,7 @@ const TrainerData sTrainerData[] = {
          .text = {
              {
                  .type = TRMSG_INTRO,
@@ -1362,7 +1764,7 @@ index 73b4afe6a..f05eee6d2 100644
              },
              {
                  .type = TRMSG_LOSE,
-@@ -4835,7 +4828,7 @@ const TrainerData sTrainerData[] = {
+@@ -4835,7 +4800,7 @@ const TrainerData sTrainerData[] = {
              },
              {
                  .type = TRMSG_PHONE_REMATCH_INTRO,
@@ -1371,7 +1773,7 @@ index 73b4afe6a..f05eee6d2 100644
              },
          },
      },
-@@ -10201,10 +10194,10 @@ const TrainerData sTrainerData[] = {
+@@ -10201,10 +10166,10 @@ const TrainerData sTrainerData[] = {
      },
  
      [249] = {
@@ -1384,7 +1786,7 @@ index 73b4afe6a..f05eee6d2 100644
              .items = { ITEM_NONE, ITEM_NONE, ITEM_NONE, ITEM_NONE },
              .aiFlags = F_PRIORITIZE_SUPER_EFFECTIVE,
              .battleType = SINGLE_BATTLE,
-@@ -10221,22 +10214,22 @@ const TrainerData sTrainerData[] = {
+@@ -10221,22 +10186,22 @@ const TrainerData sTrainerData[] = {
                  .ivs = 0,
                  .abilitySlot = TRAINER_POKEMON_ABILITY_1,
                  .level = 3,

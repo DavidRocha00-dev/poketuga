@@ -18,8 +18,8 @@ def verificar():
     for (x, y) in P.ITENS: assert (x, y) in vis, ('item onde nao se chega', x, y)
     for (x, y) in vis:
         if P.altura(x, y) is None: assert g[y][x] == 'escada', (x, y, g[y][x])
-    ida = vis[(95, 44)]
-    i0 = P.INICIO; P.INICIO = (95, 44); volta = D.preparar(P)[2][i0]; P.INICIO = i0
+    ida = vis[(89, 44)]
+    i0 = P.INICIO; P.INICIO = (89, 44); volta = D.preparar(P)[2][i0]; P.INICIO = i0
     return im, ida, volta
 def folha(saida):
     im, ida, volta = verificar(); c = canvas.Canvas(saida, pagesize=(LP, AP)); c.setTitle('Rota 3 - planta proposta')

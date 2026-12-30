@@ -142,7 +142,7 @@ NOVAS = {   # textura, paleta: (desenho, cores, transparente)
     ('slope', 'slope_pl'): (paredes, PAL_PAREDES, 0), ('cliff01gs', 'cliff01'): (flores, PAL_FLOR, 0), ('egrass', 'egrass_pl'): (vidro, PAL_VIDRO, 0),
     ('egrass_u', 'egrass_u_pl'): (azulejo, PAL_AZUL, 0), ('egrass_v', 'egrass_v_pl'): (carril, PAL_CARRIL, 0), ('egrass_ri', 'egrass_ri_pl'): (vaos_a, PAL_VAOS, 1), ('egrass_ro', 'egrass_ro_pl'): (vaos_b, PAL_VAOS, 1)}
 FORA = ('cavekn', 'cliffkn', 'fieldkk', 'roadkk', 'treekn', 'wallkn', 'yo_sp1', 'fence_', 'rock01', 'cavehole', 'etc_a', 'bridge_', 'beach01', 'allpeak', 'grass02')      # texturas do pacote que Braga nao usa: libertam espaco
-def pacote(original):
+def pacote(original, NOVAS=NOVAS, FORA=FORA):
     """original: pacote 2 ja com as cores de Portugal. devolve um pacote com os mesmos nomes, mas com outra arrumacao."""
     b = bytearray(original); t = btx_tex0(b, 0); base = t.b; nt = {k[0]: v for k, v in NOVAS.items()}; np_ = {k[1]: v for k, v in NOVAS.items()}
     from nitro import dict_read

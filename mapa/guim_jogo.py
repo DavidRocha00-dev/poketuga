@@ -357,6 +357,24 @@ def bloco_viz(M_, col, cols, y0):
     return gerar_bloco(M_, [[0x8000] * 32 for _ in range(96)], arv_, [], y0, b'', alta=set(), forro_rua=True, relevo=(lambda m: BR.relevar(m, 96, 0)) if leste_n else None, extra=BR.mata_leste() if leste_n else None,
                        claro=set((x, y) for y in BR.beira(BRT, col, y0) for x in cols) | (set((x, z - k) for x in range(32) for z in BR.MUROS_Z for k in (1, 2)) if leste_n else set()))[0]
 VIZ_BRAGA = [bloco_viz(M_, col, cols, y0) for M_, col, cols in ((OESTE, 0, (30, 31)), (LESTE, 95, (0, 1))) for y0 in (0, 32, 64)]      # oeste e leste, de norte para sul
+# ---------- Rota 3: 6 blocos (3 x 2) e 5 vizinhos, ver rota3_jogo.py ----------
+import rota3_jogo as R3, rota3_tex, relevo
+R3_NOVAS = {('slope', 'slope_pl'): (rota3_tex.rocha, rota3_tex.PAL_ROCHA, 0), ('road01_r', 'road01_r'): (rota3_tex.metal, rota3_tex.PAL_METAL, 0)}
+def molde_r3():
+    from nsbmd import Modelo
+    m_ = Modelo(E.molde_mdl); d = bytearray(E.molde_mdl); o0, o = m_.mat_off[m_.mat_nomes.index('cliff01')], m_.mat_off[m_.mat_nomes.index('slope')]; d[o + 4:o + 44] = E.molde_mdl[o0 + 4:o0 + 44]; return bytes(d)
+R3_MOLDE = molde_r3()
+R3T, r3perm, R3ARV, R3PRED = R3.preparar(mapas); ROTA3 = {}
+for bx, by in R3ARV:
+    for i in (0, 1):
+        for j in (0, 1): R3T[by + j + R3.OY][bx + i] = 'arvore'
+for (c, r) in R3.BLOCOS + R3.VIZ:
+    Tc = [q[32 * c:32 * c + 32] for q in R3T]; pc = [q[32 * c:32 * c + 32] for q in r3perm]; ac = [(bx - 32 * c, by + R3.OY) for (bx, by) in R3ARV if 32 * c <= bx < 32 * c + 32]; xo, yo = 32 * c, 32 * r
+    G.SEM_MARGEM.clear(); G.SEM_MARGEM.update((x - xo, y - yo) for x in range(47, 51) for y in (17, 33))                 # a agua entra por baixo da queda: sem margem de terra
+    G.SEM_MARGEM.update((x - xo, y - yo) for x in (46, 51) for y in (16, 18, 32, 34))
+    ROTA3[(c, r)], i_3 = gerar_bloco(Tc, pc, ac, [], yo + R3.OY, R3PRED.get((c, r), b''), sem_borda=set((x, y) for x in range(5, 12) for y in (19, 20, 21, 22)) if (c, r) == (0, 1) else (), extra=R3.formas_do_bloco(c, r), relevo=lambda m: relevo.relevar(m, xo, yo, R3.nivel, R3.CORTES_X, R3.CORTES_Z), alturas=R3.alturas(c, r), molde=R3_MOLDE,
+                                     alta=set((x - xo, y) for y in range(R3.EH) for x in range(xo - 1, xo + 33) if 0 <= x < R3.EW and R3T[y][x] == 'alta')); print('rota 3', (c, r), i_3); assert i_3['bytes'] < 61440, 'modelo grande demais para o jogo'
+G.SEM_MARGEM.clear()
 # mata nossa para os blocos vizinhos (a mata de enchimento do jogo deixava ver pintas de erva entre as copas)
 MATA_SEM = set()
 def bloco_de_mata(sem):
@@ -376,6 +394,7 @@ m0 = E.m0; mw, nl = E.mw, E.nl; p_cab = 5 + nl
 N_R1 = len(mapas) + len(E.sul); N_GS, N_GN = N_R1 + 1, N_R1 + 2
 def cel_m(cx, cy, mapa, alt, cab): struct.pack_into('<H', m0, p_cab + 2 * (cy * mw + cx), cab); E.celula(cx, cy, mapa, alt)
 cel_m(21, 7, N_GS, 0, 67); cel_m(21, 6, N_GN, 0, 67)
+R3_CEL = N_GN + 33
 for (cx, cy), k in {(20, 5): 0, (21, 5): 0, (22, 5): 0, (20, 6): 1, (20, 7): 2, (22, 6): 3, (22, 7): 4}.items(): cel_m(cx, cy, N_GN + 1 + k, 0, 0)       # a volta de Guimaraes: mata nossa
 ORDEM_ROTA = [(c, r) for r in range(4) for c in (0, 1)]
 for k, (c, r) in enumerate(ORDEM_ROTA): cel_m(21 + c, 8 + r, N_GN + 6 + k, 0, 33)                                                                        # Rota 1: cabecalho da antiga Rota 29
@@ -387,6 +406,8 @@ for (cx, cy) in [(18, 6), (18, 7), (18, 8), (19, 8), (17, 6)] + [(x, 2) for x in
 N_BR = N_GN + 18
 for k, (c, r) in enumerate(ORDEM_BRAGA): cel_m(BR.CX + c, BR.CY + r, N_BR + k, 0, BR.CAB)
 for k, (cx, cy) in enumerate([(17, 3), (17, 4), (17, 5), (21, 3), (21, 4), (21, 5)]): cel_m(cx, cy, N_BR + 9 + k, 0, 0)
+for k, (c, r) in enumerate(R3.BLOCOS + R3.VIZ): cel_m(R3.CX + c, R3.CY + r, R3_CEL + k, 0, R3.CAB if (c, r) in R3.BLOCOS else 0)
+for (cx, cy) in [(23, 5), (24, 5), (23, 6), (25, 2), (25, 3), (25, 4)]: cel_m(cx, cy, N_GN + 1, 0, 0)
 for k, (c, r) in enumerate(ORDEM_ROTA2): cel_m(R2.CX + c, R2.CY + r, N_GN + 14 + k, 0, R2.CAB_ROTA)
 for cy in (12, 13):
     for cx in (20, 23): cel_m(cx, cy, N_GN + 1, 0, 0)      # mata dos dois lados de Entre-os-Rios (eram a Rota 29 e a Rota 27 antigas)
@@ -434,7 +455,7 @@ def regressos():
     for (k, cab_in, cab_out, pos) in ((2, 158, 73, (BR.GX + 81, BR.GY + 70)),):
         r = struct.unpack_from('<HBBHHHHHHH', d, o + 18 * k); assert r[0] == cab_in and r[3] == cab_out, r
         struct.pack_into('<HBBHHHHHHH', d, o + 18 * k, r[0], r[1], r[2], cab_out, *pos, cab_out, *pos, r[9])
-    R1.cabecalhos(d); R2.cabecalhos(d); BR.cabecalhos(d)
+    R1.cabecalhos(d); R2.cabecalhos(d); BR.cabecalhos(d); R3.cabecalhos(d)
     assert d[0x2acb6:0x2acbe] in (bytes.fromhex('0f20814301200843'), bytes.fromhex('0f20814302200843')); d[0x2acba] = 2      # opcoes de origem: velocidade do texto 1 (media) -> 2 (rapida)
     open(p, 'wb').write(d); return casa, centro
 
@@ -447,9 +468,11 @@ if __name__ == '__main__':
     print('blocos:', i_n, i_s, i_r, '| ficheiros', len(guim_norte), len(guim_sul), len(rota1), '| caixas', len(CAIXAS))
     if '--so-ver' not in sys.argv:
         mapas2 = list(mapas); mapas2[E.FICHEIRO[0]], mapas2[E.FICHEIRO[1]] = E.novos
-        mapas2 += E.sul + [rota1, guim_sul, guim_norte] + MATAS + [ROTA[k] for k in ORDEM_ROTA] + [ROTA2[k] for k in ORDEM_ROTA2] + [BRAGA[k] for k in ORDEM_BRAGA] + VIZ_BRAGA; assert len(mapas2) == N_GN + 33
+        mapas2 += E.sul + [rota1, guim_sul, guim_norte] + MATAS + [ROTA[k] for k in ORDEM_ROTA] + [ROTA2[k] for k in ORDEM_ROTA2] + [BRAGA[k] for k in ORDEM_BRAGA] + VIZ_BRAGA + [ROTA3[k] for k in R3.BLOCOS + R3.VIZ]; assert len(mapas2) == N_GN + 33 + 11
+        m_ = mapas2[621]; q_ = list(struct.unpack_from('<4I', m_, 0)); i_ = 16 + (4 + struct.unpack_from('<H', m_, 18)[0] if struct.unpack_from('<H', m_, 16)[0] == 0x1234 else 0)      # gruta das Fisgas: a sala original tinha um radio a meio
+        pm_ = bytearray(m_[i_:i_ + q_[0]]); struct.pack_into('<H', pm_, 2 * (3 * 32 + 7), 0); mapas2[621] = struct.pack('<4I', q_[0], 0, q_[2], q_[3]) + m_[16:i_] + bytes(pm_) + m_[i_ + q_[0] + q_[1]:]
         eventos2 = list(eventos); eventos2[57] = bytes(E.out); eventos2[64] = bytes(out)
-        for k, v_ in {**R1.eventos(ROTA_PLACAS), **R2.eventos(), **BR.eventos(), **BR.interiores(eventos)}.items(): eventos2[k] = v_
+        for k, v_ in {**R1.eventos(ROTA_PLACAS), **R2.eventos(), **R3.eventos(), **BR.eventos(), **BR.interiores(eventos)}.items(): eventos2[k] = v_
         matrizes2 = list(E.matrizes); matrizes2[0] = bytes(m0)
         open(RAIZ + '0/6/5', 'wb').write(G.narc_escrever(E.MAPAS, mapas2)); open(RAIZ + '0/3/2', 'wb').write(G.narc_escrever(E.EVENTOS, eventos2)); open(RAIZ + '0/4/1', 'wb').write(G.narc_escrever(E.MATRIZES, matrizes2))
         # pacote de texturas de Braga (area 3): o mesmo que o das outras terras, ja com as cores de Portugal, mais as texturas proprias
@@ -457,8 +480,14 @@ if __name__ == '__main__':
         for q_ in ('0/4/2', '0/4/4'):
             if not os.path.exists(ORIG + q_.replace('/', '')): shutil.copy(RAIZ + q_, ORIG + q_.replace('/', ''))
         tx = open(ORIG + '044', 'rb').read(); tl = G.narc_ler(tx); pk = bytearray(tl[2]); aplicar.calcada_completa(pk, 0); EO.granito_e_terra(pk, 0); EO.telhas_e_pormenores(pk, 0); EO.remate_da_terra(pk, 0)
-        tl[3] = braga_tex.pacote(pk); open(RAIZ + '0/4/4', 'wb').write(G.narc_escrever(tx, tl))
-        ax = open(ORIG + '042', 'rb').read(); al = G.narc_ler(ax); al[3] = struct.pack('<4H', 0, 3, 0, 257); open(RAIZ + '0/4/2', 'wb').write(G.narc_escrever(ax, al))
+        tl[3] = braga_tex.pacote(pk); assert len(tl) == R3.AREA; tl.append(braga_tex.pacote(pk, R3_NOVAS, ())); open(RAIZ + '0/4/4', 'wb').write(G.narc_escrever(tx, tl))
+        ax = open(ORIG + '042', 'rb').read(); al = G.narc_ler(ax); al[3] = struct.pack('<4H', 0, 3, 0, 257); assert len(al) == R3.AREA; al.append(struct.pack('<4H', 0, R3.AREA, 0, 257)); open(RAIZ + '0/4/2', 'wb').write(G.narc_escrever(ax, al))
+        # a queda de agua do HeartGold (predio 319) entra no conjunto de predios das nossas terras
+        if not os.path.exists(ORIG + '043'): shutil.copy(RAIZ + '0/4/3', ORIG + '043')
+        cx_ = open(ORIG + '043', 'rb').read(); cl = G.narc_ler(cx_); v_ = list(struct.unpack('<%dH' % (len(cl[0]) // 2), cl[0])); assert v_[0] == len(v_) - 1; cl[0] = struct.pack('<%dH' % (len(v_) + 1), v_[0] + 1, *v_[1:], 319); open(RAIZ + '0/4/3', 'wb').write(G.narc_escrever(cx_, cl))
+        import nsbtx_junta
+        if not os.path.exists(ORIG + '070'): shutil.copy(RAIZ + '0/7/0', ORIG + '070')
+        bx_ = open(ORIG + '070', 'rb').read(); bl = G.narc_ler(bx_); bl[0] = nsbtx_junta.juntar(bl[0], G.narc_ler(open(RAIZ + '0/4/0', 'rb').read())[319]); open(RAIZ + '0/7/0', 'wb').write(G.narc_escrever(bx_, bl))
         # objetos do chao e bagas: o nome sai sem o artigo ingles ("a Potion" -> "Potion"): comando 843 -> 194 nos guioes 141, 145 e 146
         gd = open(RAIZ + '0/1/2', 'rb').read(); gs = G.narc_ler(gd)
         for k in (141, 145, 146):

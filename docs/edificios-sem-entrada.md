@@ -17,4 +17,4 @@ Edifícios que já existem no jogo mas onde ainda não se entra: carregar em A n
 | 11 | Braga | Arcada | "O café por baixo dos arcos ainda está em obras." | (69, 51) |
 | 12 | Braga | Torre de Menagem | "Torre de Menagem. A porta está trancada." | (53, 50) |
 
-Na Rota 1 e na Rota 2 não há nenhum: abrem as quatro casas de passagem, a quinta e as termas. Em Braga abrem o Centro, a loja, o ginásio e as seis casas.
+Na Rota 3 não há nenhum: abrem as duas casas de passagem, a Casa do Penedo, o abrigo do pastor e a gruta. Na Rota 1 e na Rota 2 não há nenhum: abrem as quatro casas de passagem, a quinta e as termas. Em Braga abrem o Centro, a loja, o ginásio e as seis casas.

@@ -58,6 +58,7 @@ scrdef scr_br_33
 scrdef scr_br_34
 scrdef scr_br_35
 scrdef scr_br_36
+scrdef scr_br_37
 scrdef_end
 
 .macro placa_br msg
@@ -172,6 +173,29 @@ _br_fim:
 	closemsg
 	releaseall
 	end
+
+// 37: passagem para a Rota 3. Sem o cracha, o agente manda voltar para tras; com ele, a cena desliga-se.
+scr_br_37:
+	scrcmd_609
+	lockall
+	check_badge BADGE_ZEPHYR, VAR_SPECIAL_RESULT
+	compare VAR_SPECIAL_RESULT, 1
+	goto_if_eq _br_passa
+	npc_msg 20
+	closemsg
+	apply_movement obj_player, _br_recua
+	wait_movement
+	releaseall
+	end
+_br_passa:
+	setvar VAR_UNK_40F0, 1
+	releaseall
+	end
+	.balign 4
+_br_recua:
+	step 14, 1
+	step_end
+	.balign 4
 
 // elevador: 31 sobe, 32 desce
 .macro elevador msg, xx, yy, vira
