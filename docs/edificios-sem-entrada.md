@@ -41,9 +41,26 @@ Edifícios que já existem no jogo mas onde ainda não se entra: carregar em A n
 | 35 | Peso da Régua | Casa do Douro | "A porta não abre." | (19, 30) |
 | 36 | Peso da Régua | Igreja matriz | "Está fechada." | (36, 30) |
 | 37 | Rota 7 | Casa de Tormes, em Baião | "A porta não abre." | (49, 22) |
+| 38 | Porto | Câmara do Porto | "Hoje já fechou." | (47, 8) |
+| 39 | Porto | Torre dos Clérigos | "Está fechada. As tuas pernas agradecem." | (22, 26) |
+| 40 | Porto | Igreja do Carmo, de azulejo | "A porta da igreja está fechada." | (4, 26) |
+| 41 | Porto | Palácio de Cristal | "A porta só abre no dia." | (8, 12) |
+| 42 | Porto | Casa da Música | "Estão a ensaiar. Não se pode entrar." | (23, 12) |
+| 43 | Porto | Capela das Almas | "Está fechada, mas o melhor está cá fora." | (84, 17) |
+| 44 | Porto | Estádio do Dragão | "Ouve-se a rega do relvado." | (106, 12) |
+| 45 | Porto | Sé do Porto | "A porta grande está fechada." | (73, 42) |
+| 46 | Porto | Palácio da Bolsa | "Só com visita marcada!" | (40, 41) |
+| 47 | Porto | São Francisco | "Está fechada." | (53, 41) |
+| 48 | Porto | Casas da Ribeira (bloco do meio) | "Casas da Ribeira. Ninguém responde." | (53, 52) |
+| 49 | Porto | Casas da Ribeira (bloco de leste) | "Casas da Ribeira. Cheira a sardinha assada!" | (70, 52) |
+| 50 | Porto | Armazém de vinho do Porto (do meio) | "Armazém de vinho do Porto. Está trancado." | (57, 74) |
+| 51 | Porto | Armazém de vinho do Porto (de leste) | "Armazém de vinho do Porto. Está trancado." | (70, 74) |
+| 52 | Porto | Mosteiro da Serra do Pilar | "Está fechada." | (104, 87) |
 
 Na Rota 3 não há nenhum: abrem as duas casas de passagem, a Casa do Penedo, o abrigo do pastor e a gruta. Na Rota 1 e na Rota 2 não há nenhum: abrem as quatro casas de passagem, a quinta e as termas. Em Braga abrem o Centro, a loja, o ginásio e as seis casas. Em Vila Real abrem o Centro, a loja, o Palácio de Mateus, a casa de passagem da Rota 4 e sete casas.
 
 Na Rota 4 e nas minas de Tresminas não há nenhum: abrem as cinco casas e a casa de passagem. Em Bragança abrem o Centro, a loja, o ginásio, cinco casas e o Museu da Máscara.
 
 Em Miranda abrem o Centro, a loja, as duas casas e a artesã das capas. Na Régua abrem o Centro, a loja, a estação, as três casas e o tanoeiro. Nas Rotas 5, 6, 7 e 8 abrem as casas de descanso, a Casa de Outeiro, o ourives e as casas de passagem. As frases desta parte estão resumidas.
+
+No Porto abrem o Centro, a loja, o ginásio, a Estação de São Bento, a Lello, o Majestic, o Bolhão, cinco casas, uma casa da Ribeira, as caves e as casas de passagem. A da Rota 9 tem a saída sul fechada.

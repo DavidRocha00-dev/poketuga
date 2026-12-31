@@ -20,7 +20,10 @@ def extra(s, F, c, r, aqui):
 def mais(s, t, poe, fecha, predio, res): ZJ.fecha_figuras(P, fecha)
 Z = ZJ.Zona('rota8', P, CX, CY, CAB, AREA, None, entram=CASAS, placas=PLACAS, passagens=[(0, 4, 'O'), (0, 5, 'O')] if PORTO else [], mais=mais, desenhos={'solar': ourives, 'xisto': ED.casa_lousa, 'extra': extra})
 ZONAS = [Z]
-def novas(pk): return {**ZT.tons(pk, .2, (.9, .84, .76)), ('slope', 'slope_pl'): (rota3_tex.rocha, ZT.molha(rota3_tex.PAL_ROCHA, (.74, .76, .84)), 0)}
+def novas(pk):
+    if not PORTO: return {**ZT.tons(pk, .2, (.9, .84, .76)), ('slope', 'slope_pl'): (rota3_tex.rocha, ZT.molha(rota3_tex.PAL_ROCHA, (.74, .76, .84)), 0)}
+    pg = ZT.molha(ZT.PAL_PARALELO, (.74, .75, .8)); t = ZT.tons(pk, .2, (.9, .84, .76), mais={'road01_r': lambda c: c}); g_, c, tr = t[('road01_r', 'road01_r')]; t[('road01_r', 'road01_r')] = (g_, ZT.bordo(pg)(c), tr)      # o granito do Porto, que se ve ao fundo
+    return {**t, ('road01', 'road01'): (ZT.paralelo, pg, 0), ('slope', 'slope_pl'): (rota3_tex.rocha, ZT.molha(rota3_tex.PAL_ROCHA, (.74, .76, .84)), 0)}
 TEXTURAS = [novas]
 g = GU.Guiao(GUI, TXT, 'rota8', 'Rota 8: placas, gente, casas e casa de passagem'); f = g.fala
 PL = {1: g.placa('Rota 8\\nEntre-os-Rios - Porto'), 2: g.placa('Ponte para a margem sul'), 3: g.placa('Gondomar\\nOurives da filigrana'), 4: g.placa('Barragem de Crestuma\\nComportas fechadas. Passar a pé'), 5: g.placa('Serra de Valongo\\nEscadas'), 6: g.placa('Casa de lousa\\nEntra e descansa'), 7: g.placa('Porto\\nPela casa de passagem')}

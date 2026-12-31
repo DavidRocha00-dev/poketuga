@@ -249,6 +249,7 @@ def rebordos(rua, livres, x_off=0):
 
 # perfil da margem do HeartGold: (distancia a agua em mosaicos: + para terra, - para dentro de agua; altura; v da textura)
 _PERFIL = [(.22, 1154, .02), (.02, 1134, .21), (-.11, 987, .35), (-.16, 620, .76), (-.29, 536, .98)]
+SEM_RUA = set()                                   # mosaicos de rua tapados por lajes: o chao de cima nao se desenha (as duas camadas lutavam)
 SEM_MARGEM = set()                                # mosaicos de terra sem margem natural (cais de granito)
 def margens(agua, W=32, x_off=0):
     """agua: mosaicos de agua da vila inteira (pontes incluidas), W: largura total. devolve os quads de margem do bloco que comeca em x_off."""

@@ -323,7 +323,7 @@ class Zona:
         out = {}
         for (c, r) in s.BLOCOS + s.VIZ:
             if so and not so(s.CX + c, s.CY + r, (c, r) in s.BLOCOS): continue
-            i0, j0 = 32 * c + M, 32 * r + M; fx = lambda l: l[i0:i0 + 32]; G.SEM_MARGEM.clear(); G.SEM_MARGEM.update((x - 32 * c, y - 32 * r) for x, y in s.sem_margem)
+            i0, j0 = 32 * c + M, 32 * r + M; fx = lambda l: l[i0:i0 + 32]; G.SEM_RUA.clear(); G.SEM_RUA.update((x - 32 * c, y - 32 * r) for x, y in getattr(s.PV, 'LAJEADO', ()) if 32 * c <= x < 32 * c + 32 and 32 * r <= y < 32 * r + 32); G.SEM_MARGEM.clear(); G.SEM_MARGEM.update((x - 32 * c, y - 32 * r) for x, y in s.sem_margem)
             tt = lambda x, y: s.T[y][x] if 0 <= x < s.EW and 0 <= y < s.EH else None
             canto = set((x - i0, y - j0) for y in range(j0, j0 + 32) for x in range(i0, i0 + 32) if tt(x, y) == 'erva' and not any(tt(*q) == 'calcada' for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))
                 and any(tt(x + a, y + b) == 'calcada' for a in (-1, 1) for b in (-1, 1)) and all(tt(x + a, y) == 'terra' == tt(x, y + b) for a in (-1, 1) for b in (-1, 1) if tt(x + a, y + b) == 'calcada'))      # so toca na rua em diagonal, com terra dos dois lados: sem rebordo
@@ -332,7 +332,7 @@ class Zona:
                 alta=set((x - i0, y) for y in range(s.EH) for x in range(i0 - 1, i0 + 33) if 0 <= x < s.EW and s.T[y][x] == 'alta'))
             if inf['bytes'] >= 61440: import formas as FM; FM.PERFIL = {}; print('POR MATERIAL', c, r, {k: len(v) for k, v in s.formas(c, r).items()}); [print('  PF', n, k) for k, n in sorted(FM.PERFIL.items(), key=lambda t: -t[1])[:25]]
             print(s.nome, (c, r), inf); assert inf['bytes'] < 61440, ('modelo grande demais para o jogo', s.nome, c, r)
-        G.SEM_MARGEM.clear(); return out
+        G.SEM_MARGEM.clear(); G.SEM_RUA.clear(); return out
     def g_(s, q): return (s.GX + q[0], s.GY + q[1])
 # ---------- pecas comuns ----------
 def escada_sul(F, x0, x1, zc, zb, hs, hn):

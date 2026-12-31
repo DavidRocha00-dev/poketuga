@@ -319,7 +319,7 @@ def gerar_bloco(T, perm, ARV, CAIXAS, yo, pred, Wt=32, extra=None, alta=None, se
     for (a0, b0, a1, b1, h, base) in CAIXAS:
         if not (yo <= b0 < yo + 32): continue
         topos += G.tampo(a0, b0 - yo, a1, b1 - yo, h, base); lados += G.faces(a0, b0 - yo, a1, b1 - yo, h, base)
-    mat = {'grass01': chao(erva + loc(cel('alta')) + loc(cel('tanque'))), 'road01': chao(loc(cel('calcada'))), 'road01_r': borda, 'cliff01': chao(loc(cel('terra'))),
+    mat = {'grass01': chao(erva + loc(cel('alta')) + loc(cel('tanque'))), 'road01': chao([q for q in loc(cel('calcada')) if q not in G.SEM_RUA]), 'road01_r': borda, 'cliff01': chao(loc(cel('terra'))),
            'sea_un': chao(agua, y=448), 'sea_on': chao(agua, y=512), 'pond_line': G.margens(agua, W=32, x_off=0),
            'tree01_re': copas, 'tree01_un': chao_arv, 'wall01_d': topos, 'wall01_g': lados}
     franja, D16 = [], 1 / 16
