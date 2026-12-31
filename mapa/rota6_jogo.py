@@ -1,9 +1,9 @@
-"""Rota 6 (Miranda do Douro - Peso da Regua): planalto das amendoeiras em cima, vale do Douro com vinha e comboio em baixo. Planta: plantas/rota6.py. Cabecalho 43 (eventos 40, guioes 249, textos 396). Casa: 384 Quinta do Douro (eventos 341). Casa de passagem para a Regua: 171 (eventos 165)."""
+"""Rota 6 (Miranda do Douro - Peso da Regua): planalto das amendoeiras em cima, vale do Douro com vinha e comboio em baixo. Planta: plantas/rota6.py. Cabecalho 43 (eventos 40, guioes 249, textos 396). Casa: 399 Quinta do Douro (eventos 356). Casa de passagem para a Regua: 171 (eventos 165)."""
 import struct, sys, os
 sys.path.insert(0, '/home/claude/plantas')
 import rota6 as P6, genmapa as G, volume as V, rota1_jogo as R1, zona_jogo as ZJ, vreal_jogo as VR, guiao as GU, braga_jogo as BR, zona_tex as ZT, rota3_tex, edificios as ED
 from zona_jogo import N, S, O, L, B
-CAB, CX, CY, AREA, GUI, TXT, CAB_PASS = 43, 25, 8, 113, 249, 396, 171; CASAS = {'Quinta do Douro: cura a equipa': 384}; EV = {CAB: 40, 384: 341, CAB_PASS: 165}
+CAB, CX, CY, AREA, GUI, TXT, CAB_PASS = 43, 25, 8, 113, 249, 396, 171; CASAS = {'Quinta do Douro: cura a equipa': 399}; EV = {CAB: 40, 399: 356, CAB_PASS: 165}
 P6.PENHASCO[:] = [(50, 28, 127, 30), (50, 0, 52, 30)]                    # a serra acaba num esporao de rocha a oeste
 def altura(x, y): return None if (28 <= y <= 30 and x >= 50) or (50 <= x <= 52 and y <= 30) else 1 if y < 28 and x > 52 else 0
 P6.VINHA[:] = [(24, 34, 40, 34), (24, 36, 40, 36)] + [q for q in P6.VINHA if not (q[0] == 24 and q[1] < 40)]
@@ -38,7 +38,7 @@ PL = {1: g.placa('Rota 6\\nMiranda do Douro - Peso da Régua'), 2: g.placa('Torr
 T_TORRE = f('A Torre do Galo, em Freixo de Espada à Cinta.|Contas os lados... seis... sete! A porta está fechada.'); T_EST = f('Estação do Pinhão. Os azulejos mostram as vindimas e os barcos.|O próximo comboio está atrasado. Só um bocadinho.')
 T_GRAV = [f('Um auroque riscado na pedra.|Quem o fez viveu aqui há mais de vinte mil anos.'), f('Um cavalo riscado na pedra.|Parece que tem duas cabeças. Está a mexer-se!')]; T_PIPAS = f('Pipas de vinho empilhadas. Cheiram a uva.')
 GN = [f('Em fevereiro isto fica tudo cor-de-rosa e branco.|É das amendoeiras. Vem gente de todo o lado!'), f('Lá em baixo é o Douro.|Às vezes passam aqui aves enormes, sem bater as asas uma única vez.'), f('Trabalho na estação há trinta anos.|Sei os azulejos todos de cor. O horário é que não.'), f('Vim ver as gravuras de noite, com uma lanterna.|É quando se veem melhor!')]
-CASA = {384: g.cura('Bem-vindo à quinta! Andamos na poda, mas há sempre lugar à mesa.|Queres que tratemos dos teus Pokémon?', 'Pronto, já estão bons!|Leva umas amêndoas para o caminho.', 'Então bebe um copo de água, ao menos.')}
+CASA = {399: g.cura('Bem-vindo à quinta! Andamos na poda, mas há sempre lugar à mesa.|Queres que tratemos dos teus Pokémon?', 'Pronto, já estão bons!|Leva umas amêndoas para o caminho.', 'Então bebe um copo de água, ao menos.')}
 TREINAM = {556: ('Serafim', 'BIRD_KEEPER_GS', [('PIDGEOTTO', 19), ('NATU', 19), ('FEAROW', 20)], 'Do planalto até se vê o ninho das águias!|Os meus também voam alto.', 'Hoje voaram baixinho.', 'No Penedo Durão é que se vê bem o rio.'),
            546: ('Leonel', 'CAMPER', [('SANDSLASH', 20)], 'Montei a tenda debaixo de uma amendoeira.|Acordei todo cor-de-rosa!', 'Murchei.', 'As escadas para o vale são já a oeste.'),
            365: ('Firmo', 'SUPER_NERD', [('SMEARGLE', 19), ('KABUTO', 20)], 'Estas gravuras têm mais de vinte mil anos!|O meu Smeargle quer aprender com elas.', 'Isto também vai ficar gravado.', 'Quase fizeram aqui uma barragem. Ficava tudo debaixo de água!'),
@@ -55,6 +55,6 @@ def eventos():
     pe = [pessoa(0, 331, GN[0], *q((80, 21)), S), pessoa(1, 317, GN[1], *q((109, 25)), S), pessoa(2, 341, GN[2], *q((47, 42 - 1 + 0)), N) if False else pessoa(2, 341, GN[2], *q((55, 38)), S), pessoa(3, 319, GN[3], *q((101, 33)), N), tr(4, 323, 556, 118, 14, N, 2), tr(5, 345, 546, 86, 21, S, 2), tr(6, 338, 365, 95, 34, S, 2), tr(7, 329, 571, 58, 41, N, 2), tr(8, 347, 322, 38, 54, N, 2)]
     pe += [it(9 + i, n, b, P6.ITENS[i]) for i, (n, b) in enumerate([(7093, 1162), (7112, 1174), (7024, 1139), (7076, 1154), (7005, 1059), (7071, 1149), (7057, 1096)])]
     po = [porta(*q((127, 12)), 172, 0), porta(*q((127, 13)), 172, 0), porta(*q((60, 63)), CAB_PASS, 1), porta(*q((61, 63)), CAB_PASS, 1)] + [porta(*q(p_[n]), c, 0) for n, c in CASAS.items()]
-    ev = {EV[CAB]: R1.ficheiro(pl, pe, po, []), EV[384]: R1.ficheiro([], [pessoa(0, 331, CASA[384], 5, 5, S)], [porta(4, 8, CAB, 4)], [])}
+    ev = {EV[CAB]: R1.ficheiro(pl, pe, po, []), EV[399]: R1.ficheiro([], [pessoa(0, 331, CASA[399], 5, 5, S)], [porta(4, 8, CAB, 4)], [])}
     return ev
 def cabecalhos(arm9, matrizes): ZJ.cabecalho_zona(arm9, CAB, AREA, GUI, TXT, EV, CASAS.values(), [(CAB_PASS, 'NS')])

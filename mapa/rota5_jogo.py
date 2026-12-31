@@ -43,7 +43,7 @@ def eventos():
     pl = [placa(PL[k], *q(p)) for k, p in PLACAS.items()] + [placa(T_IGR, *q(p_['Santo Cristo de Outeiro']))] + [placa(T_POMBAL, *q((x + d, y + 1))) for n, x, y in P.FIGURAS if n == 'pombal' for d in (0, 1)] + [placa(T_BURRO, *q((x, y))) for n, x, y in P.FIGURAS if n == 'burro']
     pe = [pessoa(0, 331, GN[0], *q((32, 29)), O), pessoa(1, 328, GN[1], *q((28, 88)), L), pessoa(2, 347, GN[2], *q((35, 57)), S), tr(3, 345, 560, 14, 20, O, 2), tr(4, 333, 547, 37, 38, L, 2), tr(5, 323, 555, 34, 74, N, 2), tr(6, 346, 562, 45, 92, N, 2), tr(7, 328, 349, 49, 104, L, 2)]
     pe += [it(8 + i, n, b, P5.ITENS[i]) for i, (n, b) in enumerate([(7066, 1276), (7111, 1173), (7092, 1161), (7064, 1145), (7045, 1085), (7103, 1267)])]
-    po = [porta(*q((28, 0)), 103, 0), porta(*q((29, 0)), 103, 0), porta(*q((44, 127)), 105, 1), porta(*q((45, 127)), 105, 1)] + [porta(*q(p_[n]), c, 0) for n, c in CASAS.items()]
+    po = [porta(*q((28, 0)), 245, 0), porta(*q((29, 0)), 245, 0), porta(*q((44, 127)), 105, 1), porta(*q((45, 127)), 105, 1)] + [porta(*q(p_[n]), c, 0) for n, c in CASAS.items()]
     ev = {EV[CAB]: R1.ficheiro(pl, pe, po, [])}; F_ = {214: 330, 215: 331}
     for k, c in enumerate(CASAS.values()): ev[EV[c]] = R1.ficheiro([], [pessoa(0, F_[c], CASA[c], 5, 5, S)], [porta(4, 8, CAB, 4 + k)], [])
     return ev

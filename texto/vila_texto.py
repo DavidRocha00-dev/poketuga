@@ -58,6 +58,20 @@ PT = {
  '554': {1: 'Quando eu era novo, era cá um Treinador!|Ouve um conselho: apanha muitos Pokémon!|Mas contigo só podes levar seis.|Os outros vão para o PC.|De lá não fogem, podes ficar descansado.|E nunca te esqueças: trata-os a todos com carinho!'},
  '555': {1: 'Os Pokémon ganham experiência nos combates e mudam de forma.', 2: 'Cada Pokémon tem a sua natureza, e isso mexe com a força dele!'},
 }
+_POKE, _FOLHAS, _FALTAM, _PREMIO = '{STRVAR_1 0, 1, 0}', '{STRVAR_1 50, 1, 0}', '{STRVAR_1 50, 2, 0}', '{STRVAR_1 1, 1, 0}'
+_FALAR = 'Vai falando com ele pelo caminho, que a amizade cresce assim!|...'
+_QUARTO = {        # quarto da Lyra (ou do Ethan, se o jogador for a rapariga): (linha da Lyra, linha do Ethan): fala
+ (1, 2): f'{N}!|O professor Elm anda à tua procura.|Já foste ao laboratório dele?',
+ (3, 4): f'O meu MARILL é um amor...|Mas o teu {_POKE} também tem muita pinta, {N}!',
+ (6, 7): f'Já reparaste? Com os Pokémon ao lado, passear tem outra graça!|{N}! Vai a sítios diferentes e fala com os teus Pokémon!|Vais ver o que descobres sobre eles!',
+ (8, 9): f'Olá, {N}! Como estão os teus Pokémon?|Não te esqueças de falar com...|Olha lá! O teu Pokémon traz uma folha...|Será uma Folha Brilhante?|Dizem os antigos que só as encontram os Pokémon muito amigos das pessoas...|E quem juntava cinco fazia com elas uma coroa linda.|Que maravilha! Eu sabia que ias conseguir uma, {N}!|Quando achares outra, mostra-me!',
+ (10, 11): f'Olá, {N}! Como está o Pokémon que anda contigo?|{_FALAR}|Oh! Encontraste uma Folha Brilhante! Deixa ver!|Ena! Já juntaste...|{_FOLHAS}!|Boa, continua assim! Folhas que faltam: {_FALTAM}!',
+ (12, 13): f'Olá, {N}! Como está o Pokémon que anda contigo?|{_FALAR}|Ena! Já tens as cinco Folhas Brilhantes!|Dá cá, que eu faço-te uma coroa com elas!|E mais... Leva também isto!',
+ (14, 15): 'Que a amizade com os teus Pokémon dure muitos anos!',
+ (16, 17): f'Olá, {N}! Como está o teu Pokémon?|{_FALAR}|Ah, já percebi.|Vens saber do prémio com o teu {_PREMIO}?'}
+PT['549'] = {**{l: q + ': ' + t for ks, t in _QUARTO.items() for l, q in zip(ks, ('Lyra', 'Ethan'))}, 5: 'MARILL: Rilurilu.', 18: 'É uma consola!|Também há disto por cá!', 19: 'Não se mexe no PC dos outros!'}
+# falas novas, a seguir as do original (casa: a mae da o mapa; ver mapa/casa_guiao.py)
+MAIS = {'545': ['Olha, e leva também isto!|É o mapa da nossa região. Era do teu avô, que a correu toda a pé.\\r', f'{N} recebeu o Mapa da mãe!', 'Está nos objetos importantes da mochila.|Mostra as terras todas e diz-te onde estás. Assim não te perdes!\\r', 'E agora vai, que o professor Elm está à tua espera. Ajuda-o, sim?']}
 if __name__ == '__main__':
     for n, d in PT.items():
         orig = open(f'{T}/orig_{n}.txt', encoding='utf-8', newline='').read(); m = orig.split('\r\n'); fim = m.pop() if m[-1] == '' else None
@@ -68,6 +82,7 @@ if __name__ == '__main__':
             if not set(b) <= set(a): print('MARCAS', n, k, a, b)
             if ('{YESNO' in m[k - 1]) != ('{YESNO' in novo): print('SIM/NAO', n, k)
             atual[k - 1] = novo
+        atual += [fala(t, '') for t in MAIS.get(n, ())]
         open(f'{DEST}/{n}.txt', 'w', encoding='utf-8', newline='').write('\r\n'.join(atual) + ('\r\n' if fim is not None else ''))
     # escolha do inicial (190), objetos apanhados do chao (199, 210) e frases comuns do hg-engine (040): so as linhas em portugues, por numero de linha
     import json, subprocess

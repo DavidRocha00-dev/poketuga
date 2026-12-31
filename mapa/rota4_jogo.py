@@ -156,7 +156,7 @@ def eventos():
     F_ = {232: 332, 235: 331, 289: 37, 290: 330, 291: 319}
     for k, p in enumerate(ent): c = CASAS[p['nome']]; ev[EV[c]] = R1.ficheiro([], [pessoa(0, F_[c], CASA[c], 5, 5, S)], [porta(4, 8, CAB, 8 + k)], [])
     mt = lambda i, fig, n, x, y, v, vi: pessoa(i, fig, 3000 + n - 1, x, y, v, treinador=1, vista=vi); mi = lambda i, n, b, p: GU.item(i, n, b, *p, R1)
-    MI = [(7043 + 1, 1084), (7063, 1144), (7065, 1286), (7070, 1148), (7074, 1152), (7072, 1150)]
+    MI = [(7043 + 1, 1084), (7063, 1144), (7065, 1286), (7070, 1148), (7073, 1151), (7072, 1150)]
     ev[EV[CAB_MINA]] = R1.ficheiro([placa(T_PEDRA, 53, 45), placa(T_PEDRA, 54, 45), placa(T_LUZ, 61, 39), placa(T_LUZ, 62, 39)], [pessoa(0, 333, MINEIRO, 39, 56, L), mt(1, 332, 43, 69, 39, S, 2), mt(2, 333, 55, 81, 57, N, 2)] + [mi(3 + i, n, b, PM.ITENS[i]) for i, (n, b) in enumerate(MI)],
                                    [porta(40, 62, CAB, 2), porta(41, 62, CAB, 3), porta(86, 62, CAB, 4), porta(87, 62, CAB, 5)], [])
     ev[EV[CAB_PASS]] = R1.ficheiro([], [pessoa(0, 0x149, PASS[0], 6, 4, S), pessoa(1, 319, PASS[1], 3, 6, L)], [porta(1, 7, CAB, 6), porta(10, 7, 78, 0)], [])

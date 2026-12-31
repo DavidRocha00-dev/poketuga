@@ -5,11 +5,11 @@ sys.path.insert(0, '/home/claude/plantas')
 import rota3_jogo as R3, porto as PP, genmapa as G, volume as V, rota1_jogo as R1, zona_jogo as ZJ, vreal_jogo as VR, guiao as GU, braga_jogo as BR, zona_tex as ZT, rota3_tex, edificios as ED, porto_edificios as PE
 from zona_jogo import N, S, O, L, B, SLOT1, SLOT2
 from formas import D as TOPO
-CAB, CAB_CENTRO, CAB_LOJA, CAB_GIN, CAB_LESTE, CAB_SUL = 77, 226, 227, 138, 376, 389; CX, CY, AREA = 14, 11, 117; GUI, TXT, GUI_G, TXT_G = 911, 604, 913, 606
+CAB, CAB_CENTRO, CAB_LOJA, CAB_GIN, CAB_LESTE, CAB_SUL = 77, 226, 227, 138, 391, 389; CX, CY, AREA = 14, 11, 117; GUI, TXT, GUI_G, TXT_G = 911, 604, 913, 606
 GIN, LELLO, BOLHAO, MAJ, CAVES, RIB, SB = 'Ginásio do Porto (Aço): ponte de ferro em obras', 'Livraria Lello', 'Mercado do Bolhão', 'Café Majestic', 'Caves do vinho do Porto', 'Casas da Ribeira', 'Estação de São Bento'
-CASAS = {'a': 228, 'b': 229, 'c': 230, 'd': 231, 'e': 240, LELLO: 379, MAJ: 380, RIB: 381, CAVES: 383, BOLHAO: 386}; CAB_SB = 387
+CASAS = {'a': 233, 'b': 236, 'c': 241, 'd': 231, 'e': 240, LELLO: 379, MAJ: 380, RIB: 381, CAVES: 383, BOLHAO: 386}; CAB_SB = 387
 INT = {LELLO: (233, (5, 9)), MAJ: (231, (5, 10)), BOLHAO: (116, (5, 9)), CAVES: (163, (4, 9))}      # interiores do jogo original que se copiam (os outros sao a casa de sempre): cabecalho e porta
-EV = {CAB: 74, CAB_CENTRO: 212, CAB_LOJA: 213, CAB_GIN: 134, 228: 214, 229: 215, 230: 216, 231: 217, 240: 226, 379: 336, 380: 337, 381: 338, 383: 340, 386: 343, CAB_SB: 344, CAB_SUL: 346}
+EV = {CAB: 74, CAB_CENTRO: 212, CAB_LOJA: 213, CAB_GIN: 134, 233: 219, 236: 222, 241: 227, 231: 217, 240: 226, 379: 336, 380: 337, 381: 338, 383: 340, 386: 343, CAB_SB: 344, CAB_SUL: 346}
 PRACA = lambda x, y: y <= 44 and (x >= 36 or y >= 27 and x >= 28) or 48 <= y <= 55 and 14 <= x <= 81 or 66 <= y <= 76 and 32 <= x <= 79          # onde o chao e todo empedrado
 ALIADOS = [(43, 11, 44, 26), (50, 11, 51, 26), (42, 28, 53, 30)]; LAJES = [(33, 48, 81, 55), (14, 48, 30, 55), (32, 66, 79, 76), (63, 43, 82, 44), (32, 42, 58, 43), (64, 31, 79, 32), (66, 18, 78, 19), (80, 18, 104, 19), (94, 43, 113, 44), (36, 9, 58, 10)]      # toda a beira-rio e passeios largos a frente dos predios grandes
 BOSQUE = [(28, 20, 31, 25), (14, 16, 17, 19), (60, 2, 65, 7), (112, 4, 117, 7), (92, 4, 97, 11), (30, 29, 33, 32)]

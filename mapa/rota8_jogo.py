@@ -1,9 +1,9 @@
-"""Rota 8 (Entre-os-Rios - Porto): Gondomar, a barragem de Crestuma e as pedreiras de lousa de Valongo. Planta: plantas/rota8.py. Cabecalho 46 (eventos 43, guioes 257, textos 404). Casas: 374 ourives, 375 casa de lousa. Casa de passagem para o Porto: 376 (eventos 333). Casa de passagem de Entre-os-Rios: 378 (eventos 335)."""
+"""Rota 8 (Entre-os-Rios - Porto): Gondomar, a barragem de Crestuma e as pedreiras de lousa de Valongo. Planta: plantas/rota8.py. Cabecalho 46 (eventos 43, guioes 257, textos 404). Casas: 374 ourives, 375 casa de lousa. Casa de passagem para o Porto: 391 (eventos 348). Casa de passagem de Entre-os-Rios: 378 (eventos 335)."""
 import struct, sys, os
 sys.path.insert(0, '/home/claude/plantas')
 import rota8 as P8, genmapa as G, volume as V, rota1_jogo as R1, zona_jogo as ZJ, vreal_jogo as VR, guiao as GU, braga_jogo as BR, zona_tex as ZT, rota3_tex, edificios as ED
 from zona_jogo import N, S, O, L, B
-CAB, CX, CY, AREA, GUI, TXT, CAB_PASS, CAB_LESTE = 46, 18, 12, 116, 257, 404, 376, 378; CASAS = {'Ourives da filigrana, em Gondomar': 374, 'Casa de lousa, em Valongo: cura a equipa': 375}; EV = {CAB: 43, 374: 331, 375: 332, CAB_PASS: 333, CAB_LESTE: 335}
+CAB, CX, CY, AREA, GUI, TXT, CAB_PASS, CAB_LESTE = 46, 18, 12, 116, 257, 404, 391, 378; CASAS = {'Ourives da filigrana, em Gondomar': 374, 'Casa de lousa, em Valongo: cura a equipa': 375}; EV = {CAB: 43, 374: 331, 375: 332, CAB_PASS: 348, CAB_LESTE: 335}
 P8.PREDIOS.append(dict(n=0, tipo='passagem', nome='Casa de passagem de Entre-os-Rios', x=90, y=8, w=6, h=7, portas=[(89, 11), (96, 11)]))
 import importlib.util
 PORTO = bool(os.environ.get('PORTO', '1'))              # enquanto o Porto nao existir, a casa de passagem do lado de la fica deste lado e fechada

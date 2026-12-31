@@ -1,14 +1,14 @@
 """Braganca: cidade em baixo (terra batida, praca da Se em pedra) e cidadela em cima (lajes gastas). Planta: plantas/braganca.py. Cabecalho 78 (eventos 75, guioes 920, textos 612); Centro 81, loja 79, ginasio 80 (guioes 922, textos 614).
-Casas: 83 a, 84 b, 85 c, 86 d, 133 e, 295 Museu da Mascara. Casa de passagem para a Rota 5: 103 (eventos 100)."""
+Casas: 83 a, 84 b, 85 c, 86 d, 133 e, 295 Museu da Mascara. Casa de passagem para a Rota 5: 245 (eventos 231)."""
 import struct, sys, os, math
 sys.path.insert(0, '/home/claude/plantas')
 import braganca as PB, genmapa as G, volume as V, rota1_jogo as R1, rota3_jogo as R3, zona_jogo as ZJ, vreal_jogo as VR, guiao as GU, braga_jogo as BR, zona_tex as ZT, rota3_tex
 from zona_jogo import N, S, O, L, ROCHA, SLOT1, SLOT2, SLOT3, B
 from formas import G as GRANITO, D as TOPO
 from braga_jogo import CAL, SILHAR, JN, JCASA, SINO, ROSA, ARCO, PVERM, PVERDE, PMAD, RELOGIO, CREME
-CAB, CAB_CENTRO, CAB_LOJA, CAB_GIN, CAB_PASS = 78, 81, 79, 80, 103; CX, CY, AREA = 28, 1, 110
+CAB, CAB_CENTRO, CAB_LOJA, CAB_GIN, CAB_PASS = 78, 81, 79, 80, 245; CX, CY, AREA = 28, 1, 110
 CASAS = {'a': 83, 'b': 84, 'c': 85, 'd': 86, 'e': 133, 'Museu da Máscara e do Traje': 295}; GIN = 'Ginásio de Bragança (Fantasma), oficina de máscaras'
-EV = {CAB: 75, CAB_CENTRO: 78, CAB_LOJA: 76, CAB_GIN: 77, CAB_PASS: 100, 83: 80, 84: 81, 85: 82, 86: 83, 133: 129, 295: 266}; GUI, TXT, GUI_G, TXT_G = 920, 612, 922, 614
+EV = {CAB: 75, CAB_CENTRO: 78, CAB_LOJA: 76, CAB_GIN: 77, CAB_PASS: 231, 83: 80, 84: 81, 85: 82, 86: 83, 133: 129, 295: 266}; GUI, TXT, GUI_G, TXT_G = 920, 612, 922, 614
 NEGRO = (160, 240, 170, 240); VERM = [(20, 150), (100, 150), (100, 220), (20, 220)]
 class Planta: pass
 P = Planta(); P.__dict__.update({k: getattr(PB, k) for k in dir(PB) if not k.startswith('__')})

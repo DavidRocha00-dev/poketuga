@@ -6,7 +6,7 @@ import regua as PR, genmapa as G, volume as V, rota1_jogo as R1, zona_jogo as ZJ
 from zona_jogo import N, S, O, L, B
 from formas import D as TOPO
 CAB, CAB_CENTRO, CAB_LOJA, CAB_R6, CAB_R7 = 87, 246, 382, 171, 390; CX, CY, AREA = 26, 10, 114; GUI, TXT = 930, 620
-CASAS = {'a': 370, 'b': 371, 'c': 372, 'Tanoeiro, que faz as pipas': 373}; CAB_EST = 377; EV = {CAB: 84, CAB_CENTRO: 232, CAB_LOJA: 339, CAB_R6: 165, CAB_R7: 347, 370: 327, 371: 328, 372: 329, 373: 330, CAB_EST: 334}
+CASAS = {'a': 370, 'b': 371, 'c': 372, 'Tanoeiro, que faz as pipas': 373}; CAB_EST = 396; EV = {CAB: 84, CAB_CENTRO: 232, CAB_LOJA: 339, CAB_R6: 165, CAB_R7: 347, 370: 327, 371: 328, 372: 329, 373: 330, CAB_EST: 353}
 def grelha():
     g = PR.grelha()
     for y in range(PR.H):

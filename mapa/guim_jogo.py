@@ -532,7 +532,7 @@ MATAS = [bloco_de_mata(set()), bloco_de_mata(encostados(0, (30, 31), 0)), bloco_
 # ---------- matriz ----------
 m0 = E.m0; mw, nl = E.mw, E.nl; p_cab = 5 + nl
 AREA_ENTRE = max(z.AREA for md in ato1.MODULOS for z in md.ZONAS) + 1
-ZONAS_PERTO = {'entre': 60, 'rota3': R3.CAB, 'vreal': VR.CAB, **{z.nome: z.CAB for md in ato1.MODULOS for z in md.ZONAS if z.VIZ}}      # zonas com o conjunto feito a medida do que se ve
+ZONAS_PERTO = {'entre': 60, 'braga': BR.CAB, 'rota3': R3.CAB, 'vreal': VR.CAB, **{z.nome: z.CAB for md in ato1.MODULOS for z in md.ZONAS if z.VIZ}}      # zonas com o conjunto feito a medida do que se ve
 N_R1 = len(mapas) + len(E.sul); N_GS, N_GN = N_R1 + 1, N_R1 + 2
 CELS = {(21 + b_, 12): (E.FICHEIRO[b_], 60) for b_ in (0, 1)}      # Entre-os-Rios ja vem feita de entre_jogo.py
 def cel_m(cx, cy, mapa, alt, cab): CELS[(cx, cy)] = (mapa, cab); struct.pack_into('<H', m0, p_cab + 2 * (cy * mw + cx), cab); E.celula(cx, cy, mapa, alt)
@@ -609,7 +609,7 @@ def regressos():
         r = struct.unpack_from('<HBBHHHHHHH', d, o + 18 * k); assert r[0] == cab_in and r[3] == cab_out, r
         struct.pack_into('<HBBHHHHHHH', d, o + 18 * k, r[0], r[1], r[2], cab_out, *pos, cab_out, *pos, r[9])
     d0 = open(ORIG + 'arm9.bin', 'rb').read()
-    for k_ in range(540): d[0xF6BE0 + 24 * k_] = d0[0xF6BE0 + 24 * k_]      # selvagens de origem (a copia de teste tira-os e o ficheiro fica de uma montagem para a outra)
+    d[0xF6BE0:0xF6BE0 + 24 * 540] = d0[0xF6BE0:0xF6BE0 + 24 * 540]      # cabecalhos de origem: o ficheiro fica de uma montagem para a outra e guardava restos de numeros antigos
     R1.cabecalhos(d); R2.cabecalhos(d); BR.cabecalhos(d); R3.cabecalhos(d); VR.cabecalhos(d)
     for md in ato1.MODULOS: md.cabecalhos(d, MATRIZ_NOVA)
     d[0xF6BE0 + 24 * 60 + 1] = AREA_ENTRE

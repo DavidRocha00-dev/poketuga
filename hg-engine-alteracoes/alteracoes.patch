@@ -1,8 +1,8 @@
 diff --git a/bytereplacement b/bytereplacement
-index cf30b50c1..516cd81e3 100644
+index cf30b50c1..bb889f05e 100644
 --- a/bytereplacement
 +++ b/bytereplacement
-@@ -570,3 +570,7 @@ arm9 020701AC 08 E0
+@@ -570,3 +570,137 @@ arm9 020701AC 08 E0
  
  # sub_02070854 always call GetMonPicHeightBySpeciesGenderForm
  arm9 020708B0 06 E0
@@ -10,6 +10,136 @@ index cf30b50c1..516cd81e3 100644
 +# Poketuga: o menu inicial nao liga a rede sem fios (procurava presentes misteriosos);
 +# em emuladores sem firmware da DS dava "communication error" ao abrir uma gravacao
 +0074 022276D2 0C
++
++# >>> mapa da regiao (feito por mapa/mapa_regiao.py)
++0101 021F7372 84 00 19 03 11 00 0A 00 00 00 00 00 17 1A 01 01
++0101 021F7382 3C 00 15 0E 12 00 0B 00 00 00 00 00 02 15 02 01
++0101 021F7392 43 00 15 08 21 00 0C 00 00 00 00 00 05 15 01 02
++0101 021F73A2 49 00 12 05 33 44 0D 00 00 00 00 00 09 15 05 05
++0101 021F73B2 4A 00 18 05 22 00 0E 00 00 00 00 00 10 15 02 02
++0101 021F73C2 4E 00 1C 03 22 00 0F 00 00 00 00 00 14 15 02 02
++0101 021F73D2 59 00 1D 09 22 00 10 00 00 00 00 00 18 15 02 02
++0101 021F73E2 57 00 1A 0C 22 00 11 00 00 00 00 00 1C 15 02 02
++0101 021F73F2 4D 00 0E 0D 34 44 12 00 00 00 00 00 22 15 06 05
++0101 021F7402 21 00 15 0A 42 40 13 00 00 00 00 00 00 1A 02 04
++0101 021F7412 22 00 13 08 22 00 14 00 00 00 00 00 02 1A 02 02
++0101 021F7422 23 00 15 05 23 04 15 00 00 00 00 00 04 1A 03 02
++0101 021F7432 28 00 18 03 24 04 16 00 00 00 00 00 07 1A 04 02
++0101 021F7442 2A 00 1C 05 42 40 17 00 00 00 00 00 0B 1A 02 04
++0101 021F7452 2B 00 19 0A 24 04 18 00 00 00 00 00 0D 1A 04 02
++0101 021F7462 2C 00 17 0D 23 04 19 00 00 00 00 00 11 1A 03 02
++0101 021F7472 2E 00 12 0E 23 04 1A 00 00 00 00 00 14 1A 03 02
++0101 021F7482 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7492 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F74A2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F74B2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F74C2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F74D2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F74E2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F74F2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7502 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7512 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7522 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7532 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7542 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7552 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7562 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7572 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7582 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7592 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F75A2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F75B2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F75C2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F75D2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F75E2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F75F2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7602 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7612 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7622 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7632 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7642 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7652 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7662 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7672 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7682 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7692 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F76A2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F76B2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F76C2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F76D2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F76E2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F76F2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7702 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7712 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7722 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7732 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7742 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7752 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7762 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7772 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7782 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7792 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F77A2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F77B2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F77C2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F77D2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F77E2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F77F2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7802 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7812 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7822 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7832 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7842 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7852 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7862 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7872 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7882 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7892 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F78A2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F78B2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F78C2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F78D2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F78E2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F78F2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7902 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7912 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7922 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7932 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7942 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7952 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7962 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7972 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7982 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7992 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F79A2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F79B4 31 00 31 00 00 FF C8 C8 00 14 11 33 11 00 32 00
++0101 021F79C4 32 00 01 FF C8 C8 05 14 22 44 11 00 33 00 33 00
++0101 021F79D4 02 FF C8 C8 0A 14 22 44 11 00 34 00 34 00 03 FF
++0101 021F79E4 C8 C8 0F 14 22 44 11 00 35 00 35 00 04 FF C8 C8
++0101 021F79F4 14 14 11 33 11 00 36 00 36 00 05 FF C8 C8 19 14
++0101 021F7A04 22 44 11 00 37 00 37 00 06 FF C8 C8 1E 14 22 44
++0101 021F7A14 11 00 38 00 38 00 07 FF C8 C8 23 14 22 44 11 00
++0101 021F7A24 39 00 39 00 08 FF C8 C8 00 18 11 33 11 00 3A 00
++0101 021F7A34 3A 00 09 FF C8 C8 00 00 11 00 00 00 3B 00 3B 00
++0101 021F7A44 0A FF C8 C8 05 18 22 44 11 00 3C 00 3C 00 0B 00
++0101 021F7A54 15 0C 00 15 12 12 00 00 43 00 43 00 0C 00 15 06
++0101 021F7A64 04 15 21 21 00 00 49 00 49 00 0D 00 12 03 06 15
++0101 021F7A74 33 33 00 00 4A 00 4A 00 0E 00 18 03 0E 15 22 22
++0101 021F7A84 00 00 4B 00 4B 00 0F FF C8 C8 1E 18 21 43 11 00
++0101 021F7A94 4C 00 4C 00 10 FF C8 C8 23 18 23 45 11 00 4D 00
++0101 021F7AA4 4D 00 11 00 0E 0B 1E 15 34 34 00 00 4E 00 4E 00
++0101 021F7AB4 12 00 1C 01 12 15 22 22 00 00 57 00 57 00 13 00
++0101 021F7AC4 1A 0A 1A 15 22 22 00 00 59 00 59 00 15 00 1D 07
++0101 021F7AD4 16 15 22 22 00 00 58 00 58 00 14 FF C8 C8 00 00
++0101 021F7AE4 23 00 00 00 5A 00 5A 00 16 FF C8 C8 00 00 11 00
++0101 021F7AF4 00 00 AE 00 AE 00 1E FF C8 C8 00 00 22 00 00 00
++0101 021F7B04 10 01 9B 01 1B FF C8 C8 00 00 22 00 00 00 60 00
++0101 021F7B14 18 01 23 FF C8 C8 00 00 22 00 00 00 7C 00 1E 00
++0101 021F7B24 21 FF C8 C8 00 00 21 00 00 00
++0101 021F7358 21 00 21 00 21 00
++0101 021F7F3C 21 00 21 00 21 00
++0100 021E5C50 FF
++0101 021EA7BC FF
 diff --git a/data/Encounters.c b/data/Encounters.c
 index eb1fc309c..869b72179 100644
 --- a/data/Encounters.c
@@ -5721,6 +5851,19 @@ index 73b4afe6a..fa7149b4f 100644
              },
          },
      },
+diff --git a/data/itemdata/itemdata.c b/data/itemdata/itemdata.c
+index 8f10be19e..2c9bdd0f8 100644
+--- a/data/itemdata/itemdata.c
++++ b/data/itemdata/itemdata.c
+@@ -28755,7 +28755,7 @@ const ITEMDATA __data[] =
+     .selectable = TRUE,
+     .fieldPocket = POCKET_KEY_ITEMS,
+     .battlePocket = BATTLE_POCKET_NONE,
+-    .fieldUseFunc = 2,
++    .fieldUseFunc = 36,
+     .battleUseFunc = 0,
+     .partyUse = 0,
+     .partyUseParam = {
 diff --git a/data/learnsets/learnsets.json b/data/learnsets/learnsets.json
 index 638b9a491..35cee2f9e 100644
 --- a/data/learnsets/learnsets.json
@@ -6580,6 +6723,137 @@ index 3c8d5f1d7..721989a27 100644
      goto _08C0
  
  _08BB:
+diff --git a/data/text/222.txt b/data/text/222.txt
+index 5421e894e..bf0b8d8e2 100644
+--- a/data/text/222.txt
++++ b/data/text/222.txt
+@@ -440,7 +440,7 @@ Works Key
+ Old Charm
+ Galactic Key
+ Red Chain
+-Town Map
++Mapa
+ Vs. Seeker
+ Coin Case
+ Old Rod
+diff --git a/data/text/830.txt b/data/text/830.txt
+index ef52532f4..8cc5318ff 100644
+--- a/data/text/830.txt
++++ b/data/text/830.txt
+@@ -440,7 +440,7 @@ A large key for operating the doors of\nthe Valley Windworks in the canyon.\nIt
+ An ancient good-luck charm made of\nPokémon bones to be taken to the\nelder of Celestic Town.
+ A card key for disengaging the security\nsystems in the Galactic HQ. Losing it\ncan result in punishment, apparently.
+ A mythical chain that is said to\nbind the Legendary Pokémon that\ncreated the Sinnoh region.
+-A very convenient map that can be\nviewed anytime. It even shows you\nyour present location in the region.
++O mapa da região, que era do\nteu avô. Mostra as terras todas\ne o sítio onde estás.
+ A device that indicates Trainers who\nwant to battle.\nIts battery charges while you walk.
+ A case for holding coins obtained at the\nGame Corner.\nIt can hold up to 50,000 coins.
+ An old and beat-up fishing rod.\nUse it at bodies of water to fish\nfor Pokémon.
+diff --git a/data/text/831.txt b/data/text/831.txt
+index 99e711ab2..50beafeae 100644
+--- a/data/text/831.txt
++++ b/data/text/831.txt
+@@ -440,7 +440,7 @@ a {COLOR 255}Works Key{COLOR 0}
+ an {COLOR 255}Old Charm{COLOR 0}
+ a {COLOR 255}Galactic Key{COLOR 0}
+ a {COLOR 255}Red Chain{COLOR 0}
+-a {COLOR 255}Town Map{COLOR 0}
++um {COLOR 255}Mapa{COLOR 0}
+ a {COLOR 255}Vs. Seeker{COLOR 0}
+ a {COLOR 255}Coin Case{COLOR 0}
+ an {COLOR 255}Old Rod{COLOR 0}
+diff --git a/data/text/832.txt b/data/text/832.txt
+index dc5c2dfbf..2ab9fa115 100644
+--- a/data/text/832.txt
++++ b/data/text/832.txt
+@@ -440,7 +440,7 @@ None
+ {COLOR 255}Old Charms{COLOR 0}
+ {COLOR 255}Galactic Keys{COLOR 0}
+ {COLOR 255}Red Chains{COLOR 0}
+-{COLOR 255}Town Maps{COLOR 0}
++{COLOR 255}Mapas{COLOR 0}
+ {COLOR 255}Vs. Seekers{COLOR 0}
+ {COLOR 255}Coin Cases{COLOR 0}
+ {COLOR 255}Old Rods{COLOR 0}
+diff --git a/data/text/833.txt b/data/text/833.txt
+index 47b4ad936..db9d678cf 100644
+--- a/data/text/833.txt
++++ b/data/text/833.txt
+@@ -440,7 +440,7 @@ a {COLOR 255}Works Key{COLOR 0}
+ an {COLOR 255}Old Charm{COLOR 0}
+ a {COLOR 255}Galactic Key{COLOR 0}
+ a {COLOR 255}Red Chain{COLOR 0}
+-a {COLOR 255}Town Map{COLOR 0}
++um {COLOR 255}Mapa{COLOR 0}
+ a {COLOR 255}Vs. Seeker{COLOR 0}
+ a {COLOR 255}Coin Case{COLOR 0}
+ an {COLOR 255}Old Rod{COLOR 0}
+diff --git a/include/item.h b/include/item.h
+index bb031e032..632859358 100644
+--- a/include/item.h
++++ b/include/item.h
+@@ -282,6 +282,7 @@ void LONG_CALL THUMB_FUNC ItemMenuUseFunc_VSRecorder(struct ItemMenuUseData *dat
+ BOOL LONG_CALL THUMB_FUNC ItemFieldUseFunc_VSRecorder(struct ItemFieldUseData *data);
+ void *LONG_CALL sub_0203FAE8(FieldSystem *fsys, u32 heapId, u32 itemId);
+ void LONG_CALL sub_0203C8F0(struct BagViewAppWork *env, u32 task); // task is a func ptr
++void *LONG_CALL AbreMapa(FieldSystem *fieldSystem, int soVer);
+ void LONG_CALL RegisteredItem_CreateGoToAppTask(struct ItemFieldUseData *data, FieldApplicationWorkCtor ctorTask, BOOL something);
+ s32 LONG_CALL GetItemAttrSub(ITEMPARTYPARAM *param, u16 attrno);
+ 
+diff --git a/rom.ld b/rom.ld
+index 180594518..4d76cd910 100644
+--- a/rom.ld
++++ b/rom.ld
+@@ -843,6 +843,7 @@ SetupAndStartWildBattle = 0x02051020 | 1;
+ BattleSetup_New_Tutorial = 0x02051AAC | 1;
+ Encounter_New = 0x020506BC | 1;
+ TaskManager_Call = 0x02050530 | 1;
++AbreMapa = 0x0203EAB0 | 1; /* poketuga: ecra do mapa da regiao */
+ Task_TutorialBattle = 0x0205128C | 1;
+ 
+ GetItemAttrSub = 0x02077E48 | 1;
+diff --git a/src/item.c b/src/item.c
+index 138dfebc3..8a78fe4b1 100644
+--- a/src/item.c
++++ b/src/item.c
+@@ -27,6 +27,9 @@ void ItemMenuUseFunc_Mint(struct ItemMenuUseData *data, const struct ItemCheckUs
+ void ItemMenuUseFunc_Nectar(struct ItemMenuUseData *data, const struct ItemCheckUseData *dat2 UNUSED);
+ void ItemMenuUseFunc_RotomCatalog(struct ItemMenuUseData *data, const struct ItemCheckUseData *dat2 UNUSED);
+ 
++void ItemMenuUseFunc_Mapa(struct ItemMenuUseData *data, const struct ItemCheckUseData *dat2 UNUSED);
++BOOL ItemFieldUseFunc_Mapa(struct ItemFieldUseData *data);
++
+ const struct ItemUseFuncDat sNewItemFieldUseFuncs[] = {
+     { ItemMenuUseFunc_RevealGlass, ItemFieldUseFunc_RevealGlass, NULL },
+     { ItemMenuUseFunc_DNASplicers, ItemFieldUseFunc_DNASplicers, NULL },
+@@ -34,6 +37,7 @@ const struct ItemUseFuncDat sNewItemFieldUseFuncs[] = {
+     { ItemMenuUseFunc_Mint, NULL, NULL },
+     { ItemMenuUseFunc_Nectar, NULL, NULL },
+     { ItemMenuUseFunc_RotomCatalog, NULL, NULL },
++    { ItemMenuUseFunc_Mapa, ItemFieldUseFunc_Mapa, NULL },
+ };
+ 
+ extern const struct ItemUseFuncDat sItemFieldUseFuncs[NUM_VANILLA_FIELD_USE_FUNCS];
+@@ -324,3 +328,19 @@ void ItemMenuUseFunc_RotomCatalog(struct ItemMenuUseData *data, const struct Ite
+     env->atexit_TaskEnv = sub_0203FAE8(fieldSystem, HEAPID_WORLD, ITEM_ROTOM_CATALOG);
+     sub_0203C8F0(env, 0x0203CA9C | 1);
+ }
++
++// poketuga: o mapa da regiao (Town Map) abre-se da mochila, e ao fechar volta-se a ela, ou do botao registado na rua
++#define GUIAO_MAPA 2508
++
++void ItemMenuUseFunc_Mapa(struct ItemMenuUseData *data, const struct ItemCheckUseData *dat2 UNUSED)
++{
++    struct BagViewAppWork *env = data->taskManager->env;
++    env->atexit_TaskEnv = AbreMapa(data->taskManager->fieldSystem, TRUE);
++    sub_0203C8F0(env, 0x0203D718 | 1);
++}
++
++BOOL ItemFieldUseFunc_Mapa(struct ItemFieldUseData *data)
++{
++    EventSet_Script(data->fieldSystem, GUIAO_MAPA, NULL);
++    return FALSE;
++}
 diff --git a/src/starters.c b/src/starters.c
 index fed3f7b8d..738bdb1c2 100644
 --- a/src/starters.c
