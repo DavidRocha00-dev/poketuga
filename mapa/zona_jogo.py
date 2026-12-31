@@ -105,7 +105,7 @@ class Zona:
             for y in range(q['y'], q['y'] + q['h']):
                 for x in range(q['x'], q['x'] + q['w']):
                     if q.get('passa') and x in q['passa']: continue
-                    poe(x, y, 'erva' if s.lev.get((x, y)) is not None else t(x, y)); res[(x, y)] = 0x8000
+                    poe(x, y, (PV.CHAO_PREDIO(x, y) if hasattr(PV, 'CHAO_PREDIO') else 'erva') if s.lev.get((x, y)) is not None else t(x, y)); res[(x, y)] = 0x8000
             px, py = VR.porta_tile(q); h = s.nivel(px, py)
             if q['tipo'] in ('centro', 'loja'):
                 ox, oy, ks = (20, 7, (4, 5)) if q['tipo'] == 'centro' else (11, 7, (2, 3)); res[(px, py)] = po5(ox, oy)
@@ -140,6 +140,15 @@ class Zona:
         for y in range(-M, H + M):
             for x in range(-M, W + M):
                 if t(x, y) == 'arvore' and (x, y) not in feito: poe(x, y, 'erva')
+        if getattr(PV, 'ENCHE_RUA', False):                                   # nesgas de erva sem rebordo possivel (apertadas entre ruas) passam a rua
+            muda = True; V4 = (('N', 0, -1), ('S', 0, 1), ('O', -1, 0), ('E', 1, 0))
+            while muda:
+                muda = False
+                for y in range(-M + 1, H + M - 1):
+                    for x in range(-M + 1, W + M - 1):
+                        if t(x, y) != 'erva': continue
+                        o = ''.join(k for k, a, b in V4 if t(x + a, y + b) == 'calcada'); dg = sum(t(x + a, y + b) == 'calcada' for a in (-1, 1) for b in (-1, 1))
+                        if len(o) > 2 or o in ('NS', 'OE') or not o and dg > 1: poe(x, y, 'calcada'); muda = True
         perm = [[{'alta': 2, 'agua': 0x15, 'penhasco': 0x8000}.get(v, 0) for v in l] for l in T]
         for (x, y), v in res.items():
             if dentro(x, y): perm[y + M][x + M] = v
@@ -306,8 +315,11 @@ class Zona:
         for (c, r) in s.BLOCOS + s.VIZ:
             if so and not so(s.CX + c, s.CY + r, (c, r) in s.BLOCOS): continue
             i0, j0 = 32 * c + M, 32 * r + M; fx = lambda l: l[i0:i0 + 32]; G.SEM_MARGEM.clear(); G.SEM_MARGEM.update((x - 32 * c, y - 32 * r) for x, y in s.sem_margem)
+            tt = lambda x, y: s.T[y][x] if 0 <= x < s.EW and 0 <= y < s.EH else None
+            canto = set((x - i0, y - j0) for y in range(j0, j0 + 32) for x in range(i0, i0 + 32) if tt(x, y) == 'erva' and not any(tt(*q) == 'calcada' for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))
+                and any(tt(x + a, y + b) == 'calcada' for a in (-1, 1) for b in (-1, 1)) and all(tt(x + a, y) == 'terra' == tt(x, y + b) for a in (-1, 1) for b in (-1, 1) if tt(x + a, y + b) == 'calcada'))      # so toca na rua em diagonal, com terra dos dois lados: sem rebordo
             out[(c, r)], inf = gerar([fx(q) for q in s.T], [fx(q) for q in s.perm], [(x - 32 * c, y + M) for x, y in s.ARV if 32 * c <= x < 32 * c + 32], [], j0, s.pred.get((c, r), b''), extra=s.formas(c, r),
-                relevo=lambda m: relevo.relevar(m, 32 * c, 32 * r, s.nivel, s.CORTES_X, s.CORTES_Z), alturas=s.bdhc(c, r), molde=molde, forro_rua=True, fora=lambda x, y: s.T[y][x + i0] if 0 <= x + i0 < s.EW else None,
+                relevo=lambda m: relevo.relevar(m, 32 * c, 32 * r, s.nivel, s.CORTES_X, s.CORTES_Z), alturas=s.bdhc(c, r), molde=molde, sem_borda=canto, forro_rua=True, fora=lambda x, y: s.T[y][x + i0] if 0 <= x + i0 < s.EW else None,
                 alta=set((x - i0, y) for y in range(s.EH) for x in range(i0 - 1, i0 + 33) if 0 <= x < s.EW and s.T[y][x] == 'alta'))
             print(s.nome, (c, r), inf); assert inf['bytes'] < 61440, ('modelo grande demais para o jogo', s.nome, c, r)
         G.SEM_MARGEM.clear(); return out

@@ -242,7 +242,7 @@ def boca_tunel(F):
     P0, P1 = (46.75, 18.15), (48.55, 14.75); L = math.hypot(P1[0] - P0[0], P1[1] - P0[1]); nx, nz = (P0[1] - P1[1]) / L, (P1[0] - P0[0]) / L; p = lambda t, y, o=0: (P0[0] + (P1[0] - P0[0]) * t / L + nx * o, y, P0[1] + (P1[1] - P0[1]) * t / L + nz * o); nm = (nx, .3, nz); fo = (nx, .1, nz)
     q = lambda mat, a, uv: V.f(F, mat, a, uv, nm, fo)
     q(V.PED, [p(0, 3.1), p(L, 3.1), p(L, 0), p(0, 0)], [(0, 0), (900, 0), (900, 790), (0, 790)]); V.f(F, V.LAJE, [p(0, 3.1, -.5), p(L, 3.1, -.5), p(L, 3.1, .1), p(0, 3.1, .1)], [(0, 0), (900, 0), (900, 120), (0, 120)], (0, 1, 0), (0, 1, 0)); q(V.LAJE, [p(-.05, 3.1, .1), p(L + .05, 3.1, .1), p(L + .05, 2.85, .1), p(-.05, 2.85, .1)], [(0, 60), (900, 60), (900, 110), (0, 110)])
-    c, r, h0, n = L / 2, 1.28, 1.15, 8; A = [(c - r * math.cos(math.pi * k / n), h0 + r * math.sin(math.pi * k / n)) for k in range(n + 1)]; O = [(c - (r + .28) * math.cos(math.pi * k / n), h0 + (r + .28) * math.sin(math.pi * k / n)) for k in range(n + 1)]; ES = [(190, 200), (210, 200), (210, 220), (190, 220)]
+    c, r, h0, n = L / 2, 1.28, 1.15, 8; A = [(c - r * math.cos(math.pi * k / n), h0 + r * math.sin(math.pi * k / n)) for k in range(n + 1)]; O = [(c - (r + .28) * math.cos(math.pi * k / n), h0 + (r + .28) * math.sin(math.pi * k / n)) for k in range(n + 1)]; ES = [(200, 210)] * 4
     q(V.MET, [p(c - r, h0, .16), p(c + r, h0, .16), p(c + r, 0, .16), p(c - r, 0, .16)], ES)
     for k in range(1, n - 1, 2): q(V.MET, [p(A[0][0], h0, .16), p(*A[k], .16), p(*A[k + 1], .16), p(*A[min(k + 2, n)], .16)], ES)
     for k in range(n): q(V.LAJE, [p(*O[k], .22), p(*O[k + 1], .22), p(*A[k + 1], .22), p(*A[k], .22)], [(10, 10), (100, 10), (100, 60), (10, 60)])
@@ -272,5 +272,4 @@ def crestuma(F, x0, z0, z1):
     n = int((z1 - z0) // 2)
     for k in range(n + 1):
         z = z0 + (z1 - z0) * k / n; F.caixa_de(V.MET, (150, 210, 30, 90), x0 - 1.0, z - .32, x0 - .02, z + .32, 2.5, base=-1.0); F.caixa_de(V.MET, (170, 215, 60, 100), x0 - 1.1, z - .42, x0 + .02, z + .42, .16, base=1.5); F.caixa_de(V.MET, (20, 100, 150, 220), x0 - .72, z - .16, x0 - .34, z + .16, .3, base=1.66)
-        F.caixa_de(V.MET, (150, 210, 30, 90), x0 + 2.35, z - .25, x0 + 2.7, z + .25, 1.1, base=-1.0)
         if k < n: F.caixa_de(V.MET, (392, 504, 264, 344), x0 - .62, z + .32, x0 - .42, z + (z1 - z0) / n - .32, 1.3, base=-.9); F.caixa_de(V.MET, (150, 210, 30, 90), x0 - .8, z + .32, x0 - .24, z + (z1 - z0) / n - .32, .14, base=1.2)

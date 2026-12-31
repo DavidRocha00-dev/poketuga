@@ -80,6 +80,6 @@ def relativo(q, cx, cz, h=0):
     """quads em coordenadas do bloco -> relativos a (cx, cz) (unidades do mapa) e ao chao."""
     return {m: [(n, [(v[0] - cx, v[1] - Y0 - int(h * M_), v[2] - cz) + tuple(v[3:]) for v in vs]) for n, vs in l] for m, l in q.items()}
 def registo(ident, cx, cz, h=0): return struct.pack('<I11i', ident, cx * 64, int((16 + 16 * h) * 4096), cz * 64, 0, 0, 0, 4096, 4096, 4096, 0, 0)
-def matshp(d, novos):
+def matshp(d, novos, rep=()):
     """tabela dos pares material/malha por edificio: o jogo usa-a em vez da lista do modelo. (0, 0xffff) = seguir o modelo."""
-    n, t = struct.unpack_from('<2H', d, 0); return struct.pack('<2H', n + novos, t) + d[4:4 + 4 * n] + struct.pack('<2H', 0, 0xffff) * novos + d[4 + 4 * n:]
+    n, t = struct.unpack_from('<2H', d, 0); return struct.pack('<2H', n + novos, t) + b''.join(struct.pack('<2H', 0, 0xffff) if i in rep else d[4 + 4 * i:8 + 4 * i] for i in range(n)) + struct.pack('<2H', 0, 0xffff) * novos + d[4 + 4 * n:]

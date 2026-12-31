@@ -613,6 +613,8 @@ def regressos():
     R1.cabecalhos(d); R2.cabecalhos(d); BR.cabecalhos(d); R3.cabecalhos(d); VR.cabecalhos(d)
     for md in ato1.MODULOS: md.cabecalhos(d, MATRIZ_NOVA)
     d[0xF6BE0 + 24 * 60 + 1] = AREA_ENTRE
+    CAMPO = int(os.environ.get('CAMPO', '0xC4000'), 0)                          # memoria do mapa (tabela em 0x020FC5D0; de origem 0xC4000)
+    for k_ in (0xFC5D0, 0xFC5D8, 0xFC5E0, 0xFC5E8, 0xFC5F8): struct.pack_into('<I', d, k_, CAMPO)
     if os.environ.get('SEM_VISTA'):
         for k_ in [30, 31, 32, 33, 35, 37, 74] + [z.CAB for md in ato1.MODULOS for z in md.ZONAS]: d[0xF6BE0 + 24 * k_] = 255        # copia de teste: sem Pokemon selvagens
     assert d[0x2acb6:0x2acbe] in (bytes.fromhex('0f20814301200843'), bytes.fromhex('0f20814302200843')); d[0x2acba] = 2      # opcoes de origem: velocidade do texto 1 (media) -> 2 (rapida)
@@ -644,9 +646,15 @@ if __name__ == '__main__':
         tl[3] = braga_tex.pacote(pk); assert len(tl) == R3.AREA; tl.append(braga_tex.pacote(pk, R3_NOVAS, ())); assert len(tl) == VR.AREA; tl.append(braga_tex.pacote(pk, vreal_tex.novas(pk), ())); open(RAIZ + '0/4/4', 'wb').write(G.narc_escrever(tx, tl))
         ax = open(ORIG + '042', 'rb').read(); al = G.narc_ler(ax); al[3] = struct.pack('<4H', volume.CONJ['braga'] if volume.LIGA else 0, 3, 0, 257); assert len(al) == R3.AREA; al.append(struct.pack('<4H', volume.CONJ['rota3'] if volume.LIGA else 0, R3.AREA, 0, 257)); al.append(struct.pack('<4H', volume.CONJ['vreal'] if volume.LIGA else 0, VR.AREA, 0, 257)); open(RAIZ + '0/4/2', 'wb').write(G.narc_escrever(ax, al))
         # predios: a queda de agua do HeartGold (319) e os nossos edificios soltos (volume.py)
+        def so_usadas(z, pacote):
+            """cidades grandes: o pacote do chao fica so com as texturas que se usam (39 -> 13 KB). Ao entrar, o jogo tem de ter o pacote e os predios na memoria ao mesmo tempo."""
+            if not getattr(z.PV, 'POUPA', False) or os.environ.get('SEMPOUPA'): return pacote
+            import nsbmd, nsbtx_junta; a_, b_ = set('sea_on swave_p swave_un sea_rock sea_rock_m flower01 flower02'.split()), set('swave_p swave_un sea_rock sea_rock_m flower01 flower02'.split())      # as que o jogo anima (data/fldtanime.narc)
+            for m_ in [m for y, q, m in ATO if y.nome in (z.nome, *z.PV.POUPA)] + MATAS: M_ = nsbmd.Modelo(m_[m_.find(b'BMD0'):]); a_ |= set(M_.tex.values()); b_ |= set(M_.pal.values())
+            return nsbtx_junta.filtrar(pacote, a_, b_)
         for md in ato1.MODULOS:
             for z, novas_ in zip(md.ZONAS, md.TEXTURAS):
-                assert len(tl) == z.AREA, (z.nome, len(tl)); tl.append(braga_tex.pacote(pk, novas_(pk), ())); al.append(struct.pack('<4H', volume.CONJ[z.nome] if volume.LIGA else 0, z.AREA, 0, 257))
+                assert len(tl) == z.AREA, (z.nome, len(tl)); tl.append(so_usadas(z, braga_tex.pacote(pk, novas_(pk), ()))); al.append(struct.pack('<4H', volume.CONJ[z.nome] if volume.LIGA else 0, z.AREA, 0, 257))
         assert len(al) == AREA_ENTRE; al.append(struct.pack('<4H', volume.CONJ['entre'] if volume.LIGA else 0, 2, 0, 257))      # Entre-os-Rios: as texturas de sempre, com um conjunto de predios so dela (ve as casas de passagem das Rotas 7 e 8)
         open(RAIZ + '0/4/4', 'wb').write(G.narc_escrever(tx, tl)); open(RAIZ + '0/4/2', 'wb').write(G.narc_escrever(ax, al))
         usados = {z: set() for z in volume.CONJ}; n_ = N_R1 - len(E.sul); ondeb = set(range(n_ + 3 + len(E.sul) + len(MATAS) + len(ROTA) + len(ROTA2), n_ + 3 + len(E.sul) + len(MATAS) + len(ROTA) + len(ROTA2) + len(BRAGA))); iniv = ATO_CEL - len(VR.BLOCOS) - len(VR.VIZ); ini3 = iniv - len(R3.BLOCOS) - len(R3.VIZ)
