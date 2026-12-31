@@ -3,6 +3,7 @@ Eventos: 30 (rota), 130 e 98 (casas de passagem), 124 (casa da quinta). Guiao: d
 import struct, sys, os, math
 sys.path.insert(0, '/home/claude/plantas')
 import rota1 as PR, genmapa as G, formas
+import volume
 from formas import Forma, PORTA, JANELA, TELHA, TIJOLO, G as GRANITO, D as TOPO
 RW, RH = PR.W, PR.H
 GX, GY = 21 * 32, 8 * 32
@@ -105,12 +106,24 @@ def espigueiro(F, x0, z0):
     F.lado(GRANITO, x1, zn, zs, .81, 1.55, True); F.lado(GRANITO, x0, zn, zs, .81, 1.55, False)
     for i in range(6): a = min(x0 + i, x1 - .14); F.caixa(a, zs - .02, a + .14, zs + .05, .74, base=.81, topo=False)        # prumos de granito
     F.telhado_ew(x0 - .12, zn - .12, x1 + .12, zs + .12, 1.55, 2.1)
+    if getattr(F, 'solto', False):                                       # ripas salientes, com frestas escuras entre elas, e cruzes nas empenas
+        import volume as V; m = [(60, 80), (90, 80), (90, 200), (60, 200)]
+        V.f(F, V.DEN, [(x0 + .14, 1.52, zs + .015), (x1 - .14, 1.52, zs + .015), (x1 - .14, .84, zs + .015), (x0 + .14, .84, zs + .015)], [(0, 0), (120, 0), (120, 120), (0, 120)], (0, 1, 0), (0, 0, 1))
+        for i in range(5):
+            for k in range(5): a = x0 + i + .19 + k * .155; V.f(F, PORTA, [(a, 1.52, zs + .05), (a + .1, 1.52, zs + .05), (a + .1, .84, zs + .05), (a, .84, zs + .05)], m, V.LUZ, (0, 0, 1))
+            F.caixa_de(PORTA, F.MADEIRA, x0 + i + .14, zs, x0 + i + 1, zs + .08, .07, base=1.14)
+        for a in (x0 + .12, x1 - .12): F.caixa(a - .05, z0 + 1.25, a + .05, z0 + 1.35, .42, base=2.1); F.caixa(a - .15, z0 + 1.25, a + .15, z0 + 1.35, .09, base=2.32)
+        V.sombra(F, x0, zn, x1, zs, .12, .5)
 def alminhas(F, x, z):
     """alminhas: nicho de granito a beira do caminho, com painel e cruz."""
     F.caixa(x + .1, z + .35, x + .9, z + .95, .3); F.caixa(x + .18, z + .45, x + .82, z + .85, 1.0, base=.3); F.painel(JANELA, x + .3, x + .7, z + .85, .5, 1.1)
     F.empena_sul(x + .12, x + .88, z + .87, 1.3, 1.62); F.caixa(x + .45, z + .6, x + .55, z + .7, .4, base=1.45); F.caixa(x + .32, z + .6, x + .68, z + .7, .1, base=1.65)
 def cruzeiro(F, x, z):
     F.caixa(x + .02, z + .05, x + .98, z + .98, .16); F.caixa(x + .18, z + .2, x + .82, z + .82, .16, base=.16); F.caixa(x + .4, z + .42, x + .6, z + .62, 1.5, base=.32); F.caixa(x + .16, z + .44, x + .84, z + .6, .2, base=1.35)
+def cruzeiro_v(F, x, z):
+    """cruzeiro com degraus redondos, fuste torneado e cruz."""
+    V = volume; cx, cz = x + .5, z + .52; V.torno(F, cx, cz, [(.5, 0), (.5, .14), (.36, .14), (.36, .28), (.24, .28), (.22, .42), (.09, .5), (.075, 1.4), (.15, 1.46), (.15, 1.56)], n=8)
+    F.caixa(cx - .07, cz - .06, cx + .07, cz + .06, .78, base=1.56); F.caixa(cx - .3, cz - .06, cx + .3, cz + .06, .15, base=1.96); V.sombra(F, cx - .45, cz - .4, cx + .45, cz + .4, .06, .35)
 def penedo(F, x, z, k):
     """penedo de granito: calhau baixo de oito lados, mais largo em baixo, com o topo torto."""
     cx, cz, n = x + .5, z + .56, 8; lado = lambda i: (.94, 1.06, .9, 1.0, 1.08, .92, 1.04, .96)[(i + k * 3) % 8]
@@ -135,13 +148,17 @@ def formas_do_bloco(c, r):
     for (a, b, a1, b1) in PR.RESSALTOS:
         if aqui(a, b): socalco(F, a, a1 + 1, b)
     for (a, b, a1, b1) in PR.ESPIGUEIRO:
-        if aqui(a, b): espigueiro(F, a, b)
+        if aqui(a, b):
+            with volume.Solto(F, 'espigueiro', a + 2.5, b + 1): espigueiro(F, a, b)
     for q in PR.ALMINHAS:
-        if aqui(*q): alminhas(F, *q)
+        if aqui(*q):
+            with volume.Solto(F, 'alminhas', q[0] + .5, q[1] + .5): alminhas(F, *q); volume.LIGA and volume.sombra(F, q[0] + .1, q[1] + .35, q[0] + .9, q[1] + .95, .08, .25)
     for q in PR.CRUZEIRO:
-        if aqui(*q): cruzeiro(F, *q)
+        if aqui(*q):
+            with volume.Solto(F, 'cruzeiro', q[0] + .5, q[1] + .5): (cruzeiro_v if volume.LIGA else cruzeiro)(F, *q)
     for k, q in enumerate(PR.PENEDOS):
-        if aqui(*q): penedo(F, *q, k)
+        if aqui(*q):
+            penedo(F, *q, k)
     return F.q
 
 # ---------- eventos ----------

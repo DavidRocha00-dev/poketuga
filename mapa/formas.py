@@ -160,3 +160,4 @@ class Forma:
 import os
 if (os.environ.get('BORDAS', '1') != '0'):
     import redondo; redondo.aplica()
+import volume      # edificios soltos com volume (SOLTA=0 desliga)

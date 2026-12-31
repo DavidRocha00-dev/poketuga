@@ -13,7 +13,9 @@ def localizar(rom, narc, n):
     return pos
 def paleta(rom, pos, nome, regra, n=16):
     """regra(i, cor) -> cor nova ou None."""
-    t = btx_tex0(rom, pos); p = next(x for x in t.pal if x['name'] == nome); a = t.pal_abs(p); cs = t.colors(p, n); mud = 0
+    t = btx_tex0(rom, pos); p = next((x for x in t.pal if x['name'] == nome), None); mud = 0
+    if p is None: return 0                                              # cada zona so leva as texturas que usa
+    a = t.pal_abs(p); cs = t.colors(p, n)
     for i, c in enumerate(cs):
         nv = regra(i, c)
         if nv and tuple(nv) != tuple(c): struct.pack_into('<H', rom, a + 2 * i, bgr555(nv)); mud += 1
@@ -21,8 +23,8 @@ def paleta(rom, pos, nome, regra, n=16):
 
 SOCO = {0: (128, 126, 118), 1: (152, 150, 140)}      # soco de granito das casas pequenas
 CAL_A, CAL_B = cores.cal(.47, .75), cores.cal(.63, .94)
-def predios(rom):
-    pos = localizar(rom, '0/7/0', 0); r = {}
+def predios(rom, pos):
+    r = {}
     # casa do jogador: telhado azul -> telha; tabuas -> cal (as traves escuras ficam cor de granito)
     r['wk_hh_a'] = paleta(rom, pos, 'wk_hh_a_pl', lambda i, c: cores.telha(c) if 3 <= i <= 7 else CAL_A(c) if 8 <= i <= 13 else None)
     r['wk_hh_b'] = paleta(rom, pos, 'wk_hh_b_pl', lambda i, c: cores.telha(c) if 8 <= i <= 12 else None)
@@ -88,8 +90,10 @@ def casas_de_guimaraes(rom, pos):
 
 def aplicar_tudo(rom):
     pos2, _ = aplicar.localizar(rom, 2); aplicar.calcada_completa(rom, pos2); vinhas(rom, pos2); granito_e_terra(rom, pos2); telhas_e_pormenores(rom, pos2); remate_da_terra(rom, pos2)
-    pos7 = localizar(rom, '0/7/0', 0)             # antes de mexer nas paletas, senao ja nao se encontra o pacote
-    r = predios(rom); r.update(casas_de_guimaraes(rom, pos7)); return r
+    r = {}
+    n = len(narc_files(open(BASE + '0/7/0', 'rb').read()))
+    for pos7 in [localizar(rom, '0/7/0', k) for k in [0] + list(range(104, n))]: r = predios(rom, pos7); r.update(casas_de_guimaraes(rom, pos7))
+    return r
 
 if __name__ == '__main__':
     rom = bytearray(open(sys.argv[1], 'rb').read()); n0 = len(rom)

@@ -102,7 +102,13 @@ def termas(F, x, y):
     F.caixa(x + 2.3, zf + .02, x + 4.7, zf + .34, .22, base=1.6); F.empena_sul(x + 2.3, x + 4.7, zf + .34, 1.82, 2.5)
     F.painel(JANELA, x + 3.3, x + 3.7, zf + .34, 1.88, 2.2)
     F.chamine(x + 1.2, y + 2.6, 2.1, 3.2, l=.45); F.chamine(x + 5.8, y + 2.6, 2.1, 3.2, l=.45)
-    F.tampo(GRANITO, x, zf, x + 2.3, zf + .2, .07, uv=(0, 256, 0, 52)); F.tampo(GRANITO, x + 4.7, zf, x + 7, zf + .2, .07, uv=(0, 256, 0, 52)); F.escala()
+    F.tampo(GRANITO, x, zf, x + 2.3, zf + .2, .07, uv=(0, 256, 0, 52)); F.tampo(GRANITO, x + 4.7, zf, x + 7, zf + .2, .07, uv=(0, 256, 0, 52))
+    if getattr(F, 'solto', False):                                       # cornija, colunas redondas, degrau, cunhais e sombra
+        V = R1.volume; V.moldura(F, x + 2.25, x + 4.75, zf + .32, 1.58, 1.84, .1); [V.coluna(F, x + a, zf + .32, .13, 0, 1.58) for a in (2.58, 4.42)]; V.bloco3(F, 3, x + 2.3, x + 4.7, zf, zf + .5, 0, .08)
+        for a in (.03, 6.75): V.bloco3(F, 3, x + a, x + a + .22, zf, zf + .1, 0, 1.4)
+        for a in (.3, 6.7): V.moita(F, x + a, zf + .3, .24, .17, .32, n=6)
+        V.sombra(F, x + .05, y + 1.3, x + 6.95, zf + .1, .22, .7)
+    F.escala()
 T_ = P2.grelha()
 def formas_do_bloco(c, r):
     F = R1.F2(c, r); x0, y0 = 32 * c, 32 * r; aqui = lambda x, y: x0 <= x < x0 + 32 and y0 <= y < y0 + 32
@@ -113,8 +119,10 @@ def formas_do_bloco(c, r):
         a, a1 = max(a, x0), min(a1, x0 + 31)
         if y0 <= b < y0 + 32 and a <= a1: R1.socalco(F, a, a1 + 1, b)
     for k, q in enumerate(P2.CASTRO):
-        if aqui(*q): casa_redonda(F, *q, k)
-    if aqui(TERMAS['x'], TERMAS['y']): termas(F, TERMAS['x'], TERMAS['y'])
+        if aqui(*q):
+            with R1.volume.Solto(F, 'castro', q[0] + 1, q[1] + 1, 'castro %d' % (k % 2)): casa_redonda(F, *q, k % 2 if R1.volume.LIGA else k); R1.volume.LIGA and R1.volume.sombra(F, q[0] + .15, q[1] + .3, q[0] + 1.8, q[1] + 1.8, .08, .3)
+    if aqui(TERMAS['x'], TERMAS['y']): 
+        with R1.volume.Solto(F, 'termas', TERMAS['x'] + 4.5, TERMAS['y'] + 3): termas(F, TERMAS['x'], TERMAS['y'])
     for (a, b, a1, b1) in P2.TANQUES:
         if aqui(a, b): F.bacia(a + .06, b + .1, a1 + .94, b1 + .9, .4, b=.22)
     for xb, leste in ((0, True), (RW, False)):                                                # o rio acaba na mata vizinha: parede escura entre a relva e a agua (via-se o vazio)

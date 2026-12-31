@@ -6,6 +6,7 @@ sys.path.insert(0, '/home/claude/hg/calcada'); sys.path.insert(0, '/home/claude/
 import genmapa as G
 from genmapa import chao, arvores
 import formas
+import volume, math
 from formas import Forma, PORTA, JANELA, TELHA, G as GRANITO, D as TOPO
 
 RAIZ = '/home/claude/hg/hg-engine/base/root/a/'
@@ -68,35 +69,71 @@ CAPELA = (31, 4); CHAFARIZ = (30, 9); CAIS = (23, 21, 31)                 # cant
 ret('calcada', 32, 9, 34, 10)                                             # caminho da capela para a rua principal
 for x in range(31, 36):
     for y in range(4, 9): reservado.add((x, y))
+def rabelo(F, w0, wz, b):
+    """barco rabelo com casco curvo de tabuas, pipas redondas, mastro, vela colhida e espadela."""
+    V = volume; n = 10; L = 6.4; cz = wz + .5; tab = lambda i, k: [(60 + 20 * (i % 3), 76 + 30 * k), (130 + 20 * (i % 3), 76 + 30 * k), (130 + 20 * (i % 3), 106 + 30 * k), (60 + 20 * (i % 3), 106 + 30 * k)]
+    lar = lambda t: .56 * (1 - abs(2 * t - 1) ** 3.2) + .04; bor = lambda t: b + .42 + .75 * abs(2 * t - 1) ** 3.5; fun = lambda t: b + .02 + .5 * abs(2 * t - 1) ** 4
+    for i in range(n):
+        t, s = i / n, (i + 1) / n; xa, xb = w0 + L * t, w0 + L * s
+        for k in range(3):                                             # tres fiadas de tabuas no lado sul, do fundo para a borda
+            r0, r1 = k / 3, (k + 1) / 3; P = lambda q, r: (w0 + L * q, fun(q) + (bor(q) - fun(q)) * r, cz + lar(q) * (.72 + .28 * r)); V.f(F, PORTA, [P(t, r1), P(s, r1), P(s, r0), P(t, r0)], tab(i, k), [(0, .3 + .3 * r1, .9)] * 2 + [(0, .1 + .3 * r0, .9)] * 2, (0, 0, 1))
+        for d in (1, -1):                                              # borda clara
+            V.f(F, PORTA, [(xa, bor(t) + .03, cz + d * lar(t) - .05), (xb, bor(s) + .03, cz + d * lar(s) - .05), (xb, bor(s) + .03, cz + d * lar(s) + .05), (xa, bor(t) + .03, cz + d * lar(t) + .05)], [(60, 90), (180, 90), (180, 104), (60, 104)], (0, 1, 0), (0, 1, 0))
+        h = lambda q: fun(q) + .16; V.f(F, PORTA, [(xa, h(t), cz - lar(t)), (xb, h(s), cz - lar(s)), (xb, h(s), cz + lar(s)), (xa, h(t), cz + lar(t))], tab(i, 0), (0, .6, 0), (0, 1, 0))
+        V.f(F, PORTA, [(xa, bor(t), cz - lar(t)), (xb, bor(s), cz - lar(s)), (xb, h(s), cz - lar(s)), (xa, h(t), cz - lar(t))], tab(i, 1), (0, .2, .8), (0, 0, 1))
+    for i in range(5):                                                 # pipas deitadas, com arcos
+        x = w0 + 1.7 + i * .62 + (.3 if i > 2 else 0); r = .3; m = 8
+        for zz, za, ra, rb in ((0, cz - .36, .24, .3), (1, cz - .12, .3, .3), (2, cz + .12, .3, .24)):
+            for j in range(m // 2 + 1):
+                p, q = math.radians(200 - 45 * j), math.radians(155 - 45 * j); y = b + .5; f_ = lambda k, rr, zc: (x + rr * math.cos(k), y + rr * math.sin(k), zc)
+                V.f(F, V.TER if zz != 1 else PORTA, [f_(p, ra, za), f_(q, ra, za), f_(q, rb, za + .24), f_(p, rb, za + .24)], [(70, 80), (120, 80), (120, 140), (70, 140)], [(math.cos(k), math.sin(k), .25) for k in (p, q, q, p)], (math.cos((p + q) / 2), math.sin((p + q) / 2), 0))
+        for j in range(m): p, q = 2 * math.pi * j / m, 2 * math.pi * (j + 1) / m; V.f(F, V.TER, [(x, b + .5, cz + .36), (x, b + .5, cz + .36), (x + .24 * math.cos(q), b + .5 + .24 * math.sin(q), cz + .36), (x + .24 * math.cos(p), b + .5 + .24 * math.sin(p), cz + .36)], [(100, 90), (100, 90), (130, 120), (80, 120)], (0, .4, .9), (0, 0, 1))
+    MAD = [(60, 80), (100, 80), (100, 200), (60, 200)]; mx_ = w0 + 3.72
+    V.torno(F, mx_, cz, [(.11, b + .2), (.1, 1.9), (.07, 2.35)], V.TER, 6, [(60, 80), (100, 80), (100, 120), (60, 120)])
+    for i in range(6):                                                 # vela colhida na verga: rolo de pano
+        x = mx_ - 1.5 + i * .5
+        for j in range(4): p, q = math.radians(180 - 60 * j), math.radians(120 - 60 * j); r = .15 + .04 * (i % 2); g = lambda k, x_: (x_, 1.5 + .1 * (x_ - mx_) + r * math.sin(k), cz + .12 - r * math.cos(k)); V.f(F, V.PAR, [g(p, x), g(p, x + .5), g(q, x + .5), g(q, x)], [(20, 20), (90, 20), (90, 50), (20, 50)], [(0, math.sin(k) + .2, -math.cos(k)) for k in (p, p, q, q)], (0, math.sin((p + q) / 2), -math.cos((p + q) / 2)))
+    F.caixa_de(PORTA, F.MADEIRA, w0 + .45, cz - .42, w0 + 1.35, cz + .42, .1, base=b + 1.0)                                       # apegada
+    for x in (w0 + .55, w0 + 1.2): F.caixa_de(PORTA, F.MADEIRA, x, cz + .3, x + .09, cz + .39, .7, base=b + .35)
+    F.caixa_de(PORTA, F.MADEIRA, w0 - 1.2, cz - .05, w0 + 1.1, cz + .07, .1, base=b + 1.22); F.caixa_de(PORTA, F.MADEIRA, w0 - 1.7, cz - .1, w0 - 1.1, cz + .12, .14, base=b + 1.1)      # espadela
 def marcos(xo):
     """formas proprias do bloco que comeca na coluna xo."""
     class F2(Forma):
         def X(s, x): return Forma.X(s, x - xo)      # sem escala aqui: xo da classe fica a zero
     F = F2(0)
     if xo <= CAPELA[0] < xo + 32:
-        x, y = CAPELA; z = y + 5                                          # capela caiada de granito, empena virada a sul, sineira e cruz
-        F.caixa(x, y + 2, x + 5, z, 2.3, topo=False); F.telhado_ns(x, y + 2, x + 5, z, 2.3, 3.2); F.painel(PORTA, x + 1.8, x + 3.2, z, 0, 1.95); F.painel(JANELA, x + 2.22, x + 2.78, z, 2.12, 2.64); x += .5      # sineira ao centro
-        for a in (1.45, 2.27): F.caixa(x + a, z - .3, x + a + .28, z - .02, .75, base=2.95)      # sineira de dois pilares por cima da empena, com o sino e a cruz
-        F.caixa(x + 1.38, z - .34, x + 2.62, z + .02, .2, base=3.7); F.caixa_de(PORTA, F.MADEIRA, x + 1.86, z - .24, x + 2.14, z - .06, .34, base=3.3)
-        F.caixa(x + 1.93, z - .22, x + 2.07, z - .08, .55, base=3.9); F.caixa(x + 1.76, z - .22, x + 2.24, z - .08, .12, base=4.16)
-        F.tampo(GRANITO, x - .5, z, x + 4.5, z + .22, .07, uv=(0, 256, 0, 52))
-    if xo <= CHAFARIZ[0] < xo + 32: F.chafariz(*CHAFARIZ)
+        with volume.Solto(F, 'capela rio', CAPELA[0] + 2.5, CAPELA[1] + 3) as F:
+         x, y = CAPELA; z = y + 5                                          # capela caiada de granito, empena virada a sul, sineira e cruz
+         F.caixa(x, y + 2, x + 5, z, 2.3, topo=False); F.telhado_ns(x, y + 2, x + 5, z, 2.3, 3.2); F.painel(PORTA, x + 1.8, x + 3.2, z, 0, 1.95); F.painel(JANELA, x + 2.22, x + 2.78, z, 2.12, 2.64); x += .5      # sineira ao centro
+         if getattr(F, 'solto', False): volume.sombra(F, x - .5, y + 2, x + 4.5, z + .1); [volume.bloco3(F, 3, x - .5 + a, x - .5 + a + .22, z, z + .1, 0, 1.95) for a in (.02, 4.76)]; volume.bloco3(F, 3, x + 1.25, x + 2.75, z, z + .45, 0, .1)
+         for a in (1.45, 2.27): F.caixa(x + a, z - .3, x + a + .28, z - .02, .75, base=2.95)      # sineira de dois pilares por cima da empena, com o sino e a cruz
+         F.caixa(x + 1.38, z - .34, x + 2.62, z + .02, .2, base=3.7); F.caixa_de(PORTA, F.MADEIRA, x + 1.86, z - .24, x + 2.14, z - .06, .34, base=3.3)
+         F.caixa(x + 1.93, z - .22, x + 2.07, z - .08, .55, base=3.9); F.caixa(x + 1.76, z - .22, x + 2.24, z - .08, .12, base=4.16)
+         F.tampo(GRANITO, x - .5, z, x + 4.5, z + .22, .07, uv=(0, 256, 0, 52))
+    if xo <= CHAFARIZ[0] < xo + 32:
+        with volume.Solto(F, 'chafariz', CHAFARIZ[0] + 1, CHAFARIZ[1] + 1, 'chafariz'):
+            F.chafariz(*CHAFARIZ)
+            if getattr(F, 'solto', False): volume.sombra(F, CHAFARIZ[0] + .06, CHAFARIZ[1] + .06, CHAFARIZ[0] + 1.94, CHAFARIZ[1] + 1.94, .1, .22)
     F.cancela(2.05 if xo == 0 else 61.95, 11, 13)                          # barreiras das estradas do Porto e da Regua
     if xo <= CAIS[0] < xo + 32:
         x0, yb, x1 = CAIS; MAD = F.MADEIRA
         F.caixa(x0, yb + .55, x1 + 1, yb + 1.25, .5, base=-.42); 
         for a in (x0 + .4, (x0 + x1 + 1) / 2, x1 + .4): F.caixa(a, yb + .95, a + .22, yb + 1.17, .42, base=.08)                       # cabecos de amarracao
-        # barco rabelo: fundo chato, proa e popa levantadas, espadela comprida a re, mastro com a vela colhida e pipas de vinho
         w0, wz = x0 + 1.6, yb + 2.15; b = -.5
-        F.caixa_de(PORTA, MAD, w0 + .8, wz, w0 + 5.6, wz + 1.0, .34, base=b); F.caixa_de(PORTA, MAD, w0 + .3, wz + .12, w0 + .8, wz + .88, .34, base=b + .16); F.caixa_de(PORTA, MAD, w0, wz + .26, w0 + .3, wz + .74, .34, base=b + .36)
-        F.caixa_de(PORTA, MAD, w0 + 5.6, wz + .12, w0 + 6.1, wz + .88, .34, base=b + .16); F.caixa_de(PORTA, MAD, w0 + 6.1, wz + .26, w0 + 6.4, wz + .74, .34, base=b + .36)
-        F.caixa_de(PORTA, MAD, w0 + .7, wz + .1, w0 + 1.5, wz + .9, .5, base=b + .34)                                                 # apegada: estrado do arrais
-        F.caixa_de(PORTA, MAD, w0 - .9, wz + .44, w0 + 1.0, wz + .56, .1, base=b + .98)                                              # espadela
-        F.caixa_de(PORTA, MAD, w0 + 3.0, wz + .42, w0 + 3.16, wz + .58, 2.2, base=b + .3)                                            # mastro
-        F.caixa(w0 + 1.9, wz + .36, w0 + 4.3, wz + .64, .24, base=b + 1.95)                                                          # vela colhida na verga
-        for i in range(4):
-            a = w0 + 1.75 + i * .92 + (.25 if i > 1 else 0)
-            F.caixa_de(PORTA, (56, 120, 72, 216), a, wz + .2, a + .6, wz + .8, .42, base=b + .34); F.caixa(a + .12, wz + .16, a + .2, wz + .84, .44, base=b + .34); F.caixa(a + .4, wz + .16, a + .48, wz + .84, .44, base=b + .34)      # pipas com arcos
+        if volume.LIGA:
+            with volume.Solto(F, 'rabelo', w0 + 3, wz + .5): rabelo(F, w0, wz, b)
+        else:
+            # barco rabelo: fundo chato, proa e popa levantadas, espadela comprida a re, mastro com a vela colhida e pipas de vinho
+            w0, wz = x0 + 1.6, yb + 2.15; b = -.5
+            F.caixa_de(PORTA, MAD, w0 + .8, wz, w0 + 5.6, wz + 1.0, .34, base=b); F.caixa_de(PORTA, MAD, w0 + .3, wz + .12, w0 + .8, wz + .88, .34, base=b + .16); F.caixa_de(PORTA, MAD, w0, wz + .26, w0 + .3, wz + .74, .34, base=b + .36)
+            F.caixa_de(PORTA, MAD, w0 + 5.6, wz + .12, w0 + 6.1, wz + .88, .34, base=b + .16); F.caixa_de(PORTA, MAD, w0 + 6.1, wz + .26, w0 + 6.4, wz + .74, .34, base=b + .36)
+            F.caixa_de(PORTA, MAD, w0 + .7, wz + .1, w0 + 1.5, wz + .9, .5, base=b + .34)                                                 # apegada: estrado do arrais
+            F.caixa_de(PORTA, MAD, w0 - .9, wz + .44, w0 + 1.0, wz + .56, .1, base=b + .98)                                              # espadela
+            F.caixa_de(PORTA, MAD, w0 + 3.0, wz + .42, w0 + 3.16, wz + .58, 2.2, base=b + .3)                                            # mastro
+            F.caixa(w0 + 1.9, wz + .36, w0 + 4.3, wz + .64, .24, base=b + 1.95)                                                          # vela colhida na verga
+            for i in range(4):
+                a = w0 + 1.75 + i * .92 + (.25 if i > 1 else 0)
+                F.caixa_de(PORTA, (56, 120, 72, 216), a, wz + .2, a + .6, wz + .8, .42, base=b + .34); F.caixa(a + .12, wz + .16, a + .2, wz + .84, .44, base=b + .34); F.caixa(a + .4, wz + .16, a + .48, wz + .84, .44, base=b + .34)      # pipas com arcos
     return F.q
 
 # ---------- mata ----------
@@ -180,7 +217,8 @@ for b in range(NB):
         'pond_line': G.margens(agua, W=W, x_off=xo),
         'tree01_re': copas, 'tree01_un': chao_arv,
     }
-    for k, qs in marcos(xo).items(): mat[k] = mat.get(k, []) + qs
+    ext_ = marcos(xo); regs_ = volume.tira_registos(ext_)
+    for k, qs in ext_.items(): mat[k] = mat.get(k, []) + qs
     # forro por baixo do chao (frinchas) e chao escuro dentro da mata, como em Guimaraes
     forro = {}
     for y in range(32):
@@ -204,6 +242,7 @@ for b in range(NB):
     for nome, g in GRUPOS.items():
         if g['bloco'] != b: continue
         for k in g['regs']: pred += G.predio_bytes(pred_o[48 * k:48 * k + 48], g['d'][0] - xo, g['d'][1])
+    pred += regs_
     novos.append(G.ficheiro_mapa(mapas[FICHEIRO[b]], perm_b, pred, modelo, G.alturas_planas(16.0)))
 
 # ---------- blocos a sul da vila: mata nossa ----------

@@ -4,7 +4,7 @@ Tres alturas a leste do rio (relevo.py). Pacote de texturas proprio (rota3_tex.p
 import struct, sys, math, os
 sys.path.insert(0, '/home/claude/plantas')
 import rota3 as P3, genmapa as G, formas
-import rota1_jogo as R1, relevo
+import rota1_jogo as R1, relevo, volume as V
 from rota2_jogo import ler
 from formas import PORTA, JANELA, TELHA, G as GRANITO, D as TOPO
 RW, RH = P3.W, P3.H; CX, CY = 21, 3; GX, GY = CX * 32, CY * 32
@@ -257,10 +257,10 @@ def formas_do_bloco(c, r):
         if aqui(q[0], q[1]): hc, hb = (H2, H1) if q[1] == Z2 else (H1, 0); escada(F, q[0], q[2] + 1, q[1], q[3] + 1, hb, hc)
     for k, q in enumerate(P3.EOLICAS):
         if aqui(*q):
-            with Alto(nivel(*q)): eolica(F, *q, k)
+            with Alto(nivel(*q)), V.Solto(F, 'eolica', q[0] + 1, q[1] + 1, None, V.ROTA3, nivel(*q)): eolica(F, *q, k); V.LIGA and V.sombra(F, q[0] + .4, q[1] + .5, q[0] + 1.6, q[1] + 1.5, .1, .6)
     for q in P3.ESPIGUEIROS:
         if aqui(*q):
-            with Alto(nivel(*q)): R1.espigueiro(F, *q)
+            with Alto(nivel(*q)), V.Solto(F, 'espigueiro', q[0] + 2.5, q[1] + 1, 'espigueiro 3', V.ROTA3, nivel(*q)): R1.espigueiro(F, *q)
     for (a, b, a1, b1) in P3.MUROS:
         for y in range(b, b1 + 1):
             for x in range(a, a1 + 1):
@@ -269,12 +269,16 @@ def formas_do_bloco(c, r):
     for (a, b, a1, b1) in P3.RESSALTO_OESTE:
         if aqui(a, b):
             with Alto(nivel(a, b)): ressalto_oeste(F, a, b, b1 + 1)
-    if aqui(PENEDO['x'], PENEDO['y']): casa_penedo(F, PENEDO)
+    if aqui(PENEDO['x'], PENEDO['y']):
+        with V.Solto(F, 'casa penedo', PENEDO['x'] + 4.5, PENEDO['y'] + 3, None, V.ROTA3):
+            casa_penedo(F, PENEDO)
+            if V.LIGA: px, py = porta_tile(PENEDO); V.bloco3(F, 3, px - .4, px + 1.4, py + .18, py + .5, 0, .1); V.sombra(F, PENEDO['x'] + .2, PENEDO['y'] + 1.5, PENEDO['x'] + 8.8, py + .2, .2, .7)
     if aqui(ABRIGO['x'], ABRIGO['y']):
-        with Alto(nivel(ABRIGO['x'], ABRIGO['y'])): F.casa(ABRIGO['x'], ABRIGO['y'], 'ew', chamine=1.1)
+        with Alto(nivel(ABRIGO['x'], ABRIGO['y'])), V.Solto(F, 'abrigo', ABRIGO['x'] + 2.5, ABRIGO['y'] + 2.5, None, V.ROTA3, nivel(ABRIGO['x'], ABRIGO['y'])): F.casa(ABRIGO['x'], ABRIGO['y'], 'ew', chamine=1.1)
     if (c, r) == (0, 1):                                                  # lancil da calcada a saida da casa de passagem
         for z in (51.86, 54): F.tampo(GRANITO, 6, z, 10, z + .16, .07, uv=(0, 1024, 0, 44)); F.sul(GRANITO, 6, 10, z + .16, 0, .07, uv=(0, 1024, 14, 30))
-    if aqui(*P3.GRUTA): boca_da_gruta(F)
+    if aqui(*P3.GRUTA):
+        with V.Solto(F, 'gruta', P3.GRUTA[0] + .5, P3.GRUTA[1] - 1, None, V.ROTA3): boca_da_gruta(F)
     for (a, b, a1, b1) in P3.PONTE:
         if aqui(a, b):
             F.q.setdefault(TOPO, []).extend(G.chao([(x - x0, y - y0) for x in range(a, a1 + 1) for y in range(b, b1 + 1)], y=1088)); F.q.setdefault(GRANITO, []).extend(G.guardas(a - x0, a1 + 1 - x0, b - y0, b1 + 1 - y0, ao_longo='x', alt=470, larg=.22))

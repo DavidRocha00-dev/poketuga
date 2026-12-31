@@ -11,10 +11,13 @@ import genmapa as G
 from genmapa import chao, arvores
 import entre_jogo as E
 import guim as P
-import formas
+import formas, volume
 from formas import PORTA, JANELA
 
 RAIZ = E.RAIZ; ORIG = E.ORIG; BASE = '/home/claude/hg/hg-engine/base/'
+for n_, o_ in (('0/4/0', '040'), ('0/7/0', '070'), ('0/4/3', '043'), ('1/0/7', '107')):
+    if not os.path.exists(ORIG + o_): shutil.copy(RAIZ + n_, ORIG + o_)
+if not os.path.exists(ORIG + 'bm_field_matshp.dat'): shutil.copy(RAIZ + '../fielddata/build_model/bm_field_matshp.dat', ORIG + 'bm_field_matshp.dat')
 mapas, eventos = E.mapas, E.eventos
 MODELO_BASE = E.mapas[0]
 CX, CY = 21, 6                                   # celula do bloco norte de Guimaraes (subiu 3 celulas para caber a Rota 1 nova)
@@ -85,8 +88,106 @@ for n in (4, 6, 8):
 CANTEIROS = [(5, 26, 7, 27), (11, 26, 13, 27), (18, 34, 20, 35)]; BANCOS = [(8, 25), (18, 36)]
 for (a0, b0, a1, b1) in CANTEIROS: fechar(a0, b0, a1 - 1, b1 - 1)
 for (a0, b0) in BANCOS: fechar(a0, b0, a0 + 1, b0)
+def edificios_v(yo):
+    """Guimaraes com volume: um modelo solto por edificio (volume.py)."""
+    V = volume; F = formas.Forma(yo); G_, D_ = formas.G, formas.D; aqui = lambda b: yo <= b < yo + 32
+    def torre_v(x, z, x_, z_, h, n=2):                              # torre com cordao, matacaes, ameias e seteiras
+        F.caixa(x, z, x_, z_, h); V.moldura(F, x + .3, x_ - .3, z_, h - .42, h - .14, .13); F.ameias(x - .04, z - .04, x_ + .04, z_ + .04, h, n=n, l=.52, alt=.4); m = (x + x_) / 2
+        for a in (h * .42, h * .68)[:2 if h > 3.5 else 1]: V.seteira(F, m, z_, a)
+        F.tampo(G_, x - .04, z_, x_ + .04, z_ + .2, .07, uv=(0, 256, 0, 52))
+    muralha = lambda b0: b0 in (30, 51)
+    if yo == 0:
+        with V.Solto(F, 'castelo', x0 + 7.5, y0 + 5.5):
+            F.tampo(G_, x0, y1 - 2.2, x1, y1, .03)
+            for (a0, b0, a1, b1, h, base) in CAIXAS:
+                if b0 >= y1 or (a1 - a0 == 2 and h >= HT) or h == HK: continue
+                F.plano = True; F.caixa(a0, b0, a1, b1, h, base); F.plano = False
+                if base == 0 and b1 == y1:                          # ameias e cordao dos muros da frente; soco
+                    F.tampo(G_, a0, b1, a1, b1 + .2, .07, uv=(0, 512, 0, 52)); V.moldura(F, a0, a1, b1, h - .3, h - .08, .1)
+                    for i in range(int(a1 - a0)): F.caixa(a0 + .22 + i, b1 - .3, a0 + .78 + i, b1, .34, base=h)
+            torre_v(x0 + 5, y0 + 2, x0 + 9, y0 + 6, HK, n=4)
+            V.portal(F, V.VB, (1, 32, 31, 64), pg + .05, pg + 1.95, y1, 0, 2.75, .66, .16, .16); V.bloco3(F, 3, pg + .55, pg + 1.45, y1, y1 + .1, 2.8, 3.02)      # portao de madeira em arco
+            for a in (pg + .2, pg + 1.68): V.bloco3(F, 3, a, a + .12, y1, y1 + .26, 2.62, 2.8)
+            V.sombra(F, x0, y0, x1, y1 + .1, .35, 1.2)
+        for k, (tx, ty) in enumerate(TORRES):
+            with V.Solto(F, 'torre castelo', tx + 1, ty + 1, 'torre castelo %s' % alt_torre(k)): torre_v(tx, ty, tx + 2, ty + 2, alt_torre(k))
+        with V.Solto(F, 'muralha norte', 16, 30.5): muralha_v(F, 0)
+        cunhais_v(F, 0)
+        with V.Solto(F, 'capela', 6.5, 21):
+            F.caixa(4, 20, 9, 23, 2.3, topo=False); F.telhado_ns(4, 20, 9, 23, 2.3, 3.3); F.painel(PORTA, 5.75, 7.25, 23, 0, 1.95); F.painel(JANELA, 6.1, 6.9, 23, 2.05, 2.75)
+            F.caixa(6.42, 22.8, 6.58, 22.96, .62, base=3.4); F.caixa(6.22, 22.8, 6.78, 22.96, .13, base=3.7); F.tampo(G_, 4, 23, 9, 23.22, .07, uv=(0, 256, 0, 52))
+            for a in (4.02, 8.76): V.bloco3(F, 3, a, a + .22, 23, 23.12, 0, 1.9)
+            V.bloco3(F, 3, 5.7, 7.3, 23, 23.45, 0, .1); V.sombra(F, 4, 20, 9, 23.1)
+        with V.Solto(F, 'paco', 24.5, 23): paco_v(F)
+        with V.Solto(F, 'estatua', 12.5, 20.5): F.estatua(12, 20)
+    else:
+        with V.Solto(F, 'muralha sul', 16, 51.5): muralha_v(F, 1)
+        cunhais_v(F, 1)
+        with V.Solto(F, 'igreja', 24.5, 37): igreja_v(F)
+        with V.Solto(F, 'padrao', 25, 43): F.padrao(24, 42)
+        with V.Solto(F, 'chafariz', 11, 55, 'chafariz'): F.chafariz(10, 54); V.sombra(F, 10.06, 54.06, 11.94, 55.94, .1, .22)
+        with V.Solto(F, 'oliveira', 19.5, 41.5):
+            F.oliveira(18, 40, 3)
+            for (x, z, l) in ((18, 40, 3),):
+                for (a0, b0, a1, b1) in ((x - .02, z - .02, x + l + .02, z + .22), (x - .02, z + l - .2, x + l + .02, z + l + .02), (x - .02, z + .22, x + .2, z + l - .2), (x + l - .2, z + .22, x + l + .02, z + l - .2)): F.caixa(a0, b0, a1, b1, .3)
+        with V.Solto(F, 'tanques', 23.5, 58): F.tanques(20, 57, 27, 59); V.sombra(F, 20, 57, 27, 59, .12, .25)
+    for n, tipo in ((11, 'ns'), (12, 'ew'), (16, 'ns')):
+        p = pr[n]; x, y = p['x'], p['y']
+        if aqui(y):
+            with V.Solto(F, 'casa granito', x + 2.5, y + 2.5, 'granito ' + tipo): F.casa(x, y, tipo)
+    with V.Solto(F, 'mobiliario %d' % yo, 16, yo + 16):
+        for (a0, b0) in FLOREIRAS:
+            if aqui(b0): F.floreira(a0, b0)
+        for (a0, b0, a1, b1) in CANTEIROS:                          # sebe de buxo aparada, com flores a frente
+            if aqui(b0): F.caixa(a0 + .08, b0 + .12, a1 - .08, b1 - .08, .3); V.moita(F, (a0 + a1) / 2, (b0 + b1) / 2 - .06, (a1 - a0) / 2 - .24, .26, .52, .26, n=12, p=.55); V.filas(F, a0 + .16, a1 - .16, b0 + .6, b1 - .12, .28, .4, .4, a0); V.sombra(F, a0 + .08, b0 + .12, a1 - .08, b1 - .08, .1, .25)
+        for (a0, b0) in BANCOS:                                     # bancos corridos de granito, com encosto
+            if aqui(b0):
+                for a in (.14, 1.56): F.caixa(a0 + a, b0 + .34, a0 + a + .3, b0 + .84, .3)
+                F.caixa(a0 + .04, b0 + .3, a0 + 1.96, b0 + .88, .13, base=.3); F.caixa(a0 + .04, b0 + .22, a0 + 1.96, b0 + .36, .42, base=.4); V.sombra(F, a0 + .04, b0 + .3, a0 + 1.96, b0 + .88, .08, .2)
+    return F.q
+def muralha_v(F, sul):
+    """muralha com cordao, ameias a serio e a porta entre dois cunhais."""
+    V = volume; b1 = 52 if sul else 31
+    for (a0, z0, a1, z1, h, base) in CAIXAS:
+        if z1 != b1: continue
+        F.plano = True; F.caixa(a0, z0, a1, z1, h, base); F.plano = False; F.tampo(formas.G, a0, z1, a1, z1 + .2, .07, uv=(0, 256 * (a1 - a0), 0, 52)); V.moldura(F, a0, a1, z1, h - .3, h - .1, .09)
+        for i in range(int(a1 - a0)): F.caixa(a0 + .22 + i, z1 - .34, a0 + .78 + i, z1, .36, base=h)
+        V.sombra(F, a0, z0, a1, z1 + .05, .3, .3)
+    if sul:
+        F.caixa(10.45, 51, 11.02, 52, 2.0)
+        for lx in (11, 12, 13, 18, 19): F.sul(formas.TIJOLO, lx, lx + 1, 52.05, .62, 1.52, uv=(0, 256, 128, 256))
+        for a, b in ((11, 14 - .1), (18.1, 20)): V.bloco3(F, 3, a, b, 52, 52.12, 1.52, 1.62, lados=False); V.bloco3(F, 3, a, b, 52, 52.12, .52, .62, lados=False)      # moldura da inscricao
+def cunhais_v(F, sul):
+    """torreoes da porta e marcos: iguais entre si, um so modelo."""
+    V = volume; b1 = 52 if sul else 31
+    for cx in ((14, 17) if sul else (13, 18)):
+        with V.Solto(F, 'cunhal', cx + .5, b1 - .5, 'cunhal'): F.caixa(cx - .08, b1 - 1.08, cx + 1.08, b1 + .08, 2.8); V.moldura(F, cx + .2, cx + .8, b1 + .08, 2.42, 2.66, .12); F.ameias(cx - .12, b1 - 1.12, cx + 1.12, b1 + .12, 2.8, n=2, l=.42, alt=.34); V.seteira(F, cx + .5, b1 + .08, 1.1)
+    if sul:
+        for cx in (14, 17):
+            with V.Solto(F, 'marco', cx + .5, 63.5, 'marco'): V.torno(F, cx + .5, 63.5, [(.4, 0), (.4, .16), (.28, .22), (.26, 1.0), (.34, 1.06), (.34, 1.16)], n=7); F.piramide(cx + .2, 63.2, cx + .8, 63.8, 1.16, 1.6); V.sombra(F, cx + .15, 63.15, cx + .85, 63.85, .08, .3)
+def paco_v(F):
+    """Paco dos Duques: telhado alto, torreoes, janelas de pedra e as chamines redondas de tijolo."""
+    V = volume; F.caixa(19.2, 21, 29.8, 25.6, 2.2, topo=False); F.telhado_ew(19.2, 21, 29.8, 25.6, 2.2, 3.5)
+    for tx in (19, 28): F.caixa(tx, 24, tx + 2, 26, 3.45); V.moldura(F, tx + .3, tx + 1.7, 26, 3.02, 3.28, .12); F.ameias(tx - .04, 23.96, tx + 2.04, 26.04, 3.45, n=3, l=.36, alt=.32); F.painel(JANELA, tx + .45, tx + 1.55, 26, 1.7, 2.75); V.seteira(F, tx + 1, 26, .65)
+    F.painel(PORTA, 23.7, 25.3, 25.6, 0, 2.05); V.bloco3(F, 3, 23.6, 25.4, 25.6, 26, 0, .1); F.tampo(formas.G, 19, 26, 30, 26.22, .07, uv=(0, 256, 0, 52)); F.tampo(formas.G, 21, 25.6, 28, 26, .05, uv=(0, 1792, 60, 160))
+    for wx in (21.75, 22.95, 26.05, 27.25): F.painel(JANELA, wx - .5, wx + .5, 25.6, .75, 1.85)
+    tij = [(4, 4), (250, 4), (250, 250), (4, 250)]
+    for cx, cz, h in ((20.6, 23.3, 5.0), (22.2, 23.0, 5.3), (23.6, 23.3, 5.0), (25.4, 23.3, 5.0), (26.8, 23.0, 5.3), (28.4, 23.3, 5.0)): V.torno(F, cx, cz, [(.27, 2.9), (.25, h - .42), (.33, h - .38), (.33, h - .18), (.25, h - .14), (.25, h)], formas.TELHA, 8, tij, V.LAJE); V.disco(F, cx, cz, .16, h + .03, V.DEN)
+    V.sombra(F, 19, 21, 30, 26.1, .3, .9)
+def igreja_v(F):
+    """Igreja da Oliveira: portal em arco, janelao gotico, torre sineira com sino e coruchéu."""
+    V = volume; G_ = formas.G; F.sul(G_, 23, 28, 39, 0, 2.6); F.lado(G_, 28, 35, 39, 0, 2.6, True); F.lado(G_, 23, 35, 37, 0, 2.6, False); F.telhado_ns(23, 35, 28, 39, 2.6, 3.9); F.sul(G_, 22.3, 23.02, 38.6, 0, 2.6); F.lado(G_, 23, 38.6, 39, 0, 2.6, False)
+    F.caixa(21, 37, 23, 39, 4.6); F.plano = True; F.caixa(21, 35, 23, 37, 1.4, leste=False); F.plano = False
+    V.portal(F, V.VB, (1, 32, 31, 64), 24.6, 26.4, 39, 0, 2.15, .66, .14, .16); V.bloco3(F, 3, 24.6, 26.4, 39, 39.45, 0, .1)
+    V.f(F, V.VA, [(24.95, 3.35, 39.03), (26.05, 3.35, 39.03), (26.05, 2.3, 39.03), (24.95, 2.3, 39.03)], [(2, 514), (510, 514), (510, 1022), (2, 1022)], V.LUZ, (0, 0, 1)); V.anel(F, 25.5, 2.825, .5, .48, .11, 39, .12, 0, 360, 10)
+    for a in (23.02, 27.76): V.bloco3(F, 3, a, a + .22, 39, 39.14, 0, 2.2)
+    V.portal(F, V.VA, (40, 7, 56, 9), 21.45, 22.55, 39, 3.1, 4.3, .5, .11, .1); V.sino(F, 22, 39.06, 3.25, .24, .5); V.seteira(F, 22, 39, 1.6)
+    for h_ in (2.72, 4.3): V.moldura(F, 21.4, 22.6, 39, h_, h_ + .2, .1)
+    F.ameias(20.96, 36.96, 23.04, 39.04, 4.6, n=2, l=.42, alt=.32); F.piramide(21.5, 37.5, 22.5, 38.5, 4.6, 5.7, mat=formas.TELHA); F.tampo(G_, 21, 39, 28, 39.22, .07, uv=(0, 256, 0, 52)); F.caixa(25.42, 38.8, 25.58, 38.96, .62, base=4.0); F.caixa(25.22, 38.8, 25.78, 38.96, .13, base=4.3)
+    V.sombra(F, 21, 35, 28, 39.1, .28, .9)
 def edificios(yo):
     """Os predios ficam encostados ao lado sul da sua pegada: as linhas de tras sao a zona que o telhado tapa (0,625 linhas por mosaico de altura)."""
+    if volume.LIGA: return edificios_v(yo)
     F = formas.Forma(yo)
     for (a0, b0, a1, b1, h, base) in CAIXAS:      # soco de granito escuro ao pe de muros e torres (faz de sombra na base)
         if base == 0 and yo <= b0 < yo + 32: F.tampo(formas.G, a0 - .04, b1, a1 + .04, b1 + .2, .07, uv=(0, 256, 0, 52))
@@ -304,6 +405,7 @@ def gerar_bloco(T, perm, ARV, CAIXAS, yo, pred, Wt=32, extra=None, alta=None, se
     pe = lambda impar: chao([(bx + i, by + j - yo) for (bx, by) in ARV if yo <= by < yo + 32 and bx % 2 == impar for i in (0, 1) for j in (0, 1) if (bx + i, by + j - yo) not in dentro_tudo], partir=6)
     mat['tree01_un'] = pe(0) + [(n, [(v[0], v[1], v[2], v[3] + 256) + tuple(v[4:]) for v in q]) for n, q in pe(1)]      # arvores em colunas impares: o tronco desenhado no chao anda um mosaico com elas
     if relevo: mat = relevo(mat)
+    pred = pred + volume.tira_registos(extra)
     for k, qs in (extra or {}).items(): mat[k] = mat.get(k, []) + qs
     modelo, info = G.novo_modelo(molde or E.molde_mdl, mat)
     pb = b''.join(struct.pack('<H', perm[y][x]) for y in range(yo, yo + 32) for x in range(Wt))
@@ -333,14 +435,10 @@ for c in (0, 1):
     for r in (0, 1): ROTA2[(c, r)], i_2 = gerar_bloco(Tc, pc, ac, [], 32 * r, R2PRED.get((c, r), b''), extra=R2.formas_do_bloco(c, r), alta=set((x - 32 * c, y) for y in range(64) for x in range(32 * c - 1, 32 * c + 33) if 0 <= x < 64 and R2T[y][x] == 'alta'), sem=junto_da_cidade(32 * r) if c else ()); print('rota 2', (c, r), i_2)
 # ---------- Braga: 9 blocos (3 x 3), ver braga_jogo.py ----------
 import braga_jogo as BR, braga_tex
+volume.ZONA[0] = 'braga'
 G.SEM_MARGEM.clear()                                                                         # a excecao do cais de Entre-os-Rios e em coordenadas do bloco: apagava a margem do rio Este
 MATA_SEM = set()
 BRT, brperm, BRARV, BRPRED = BR.preparar(mapas); BRAGA = {}; MOLDE_BRAGA = braga_tex.molde(E.molde_mdl); ORDEM_BRAGA = [(c, r) for r in range(3) for c in range(3)]
-if os.environ.get('SOLTA'):
-    import braga_solto
-    for q_ in ('040', '070'):
-        if not os.path.exists(ORIG + q_): shutil.copy(RAIZ + '0/%s/%s' % (q_[1], q_[2]), ORIG + q_)
-    casa_ = G.narc_ler(open(ORIG + '040', 'rb').read())[22]; SOLTOS, regs_, _ = braga_solto.fazer(BR.PB, casa_[0x48 + 64:0x48 + 108]); BRPRED[(1, 1)] = BRPRED.get((1, 1), b'') + regs_
 for bx, by in BRARV:
     for i in (0, 1):
         for j in (0, 1): BRT[by + j][bx + i] = 'arvore'
@@ -371,6 +469,7 @@ def bloco_viz(M_, col, cols, y0):
 VIZ_BRAGA = [bloco_viz(M_, col, cols, y0) for M_, col, cols in ((OESTE, 0, (30, 31)), (LESTE, 95, (0, 1))) for y0 in (0, 32, 64)]      # oeste e leste, de norte para sul
 # ---------- Rota 3: 6 blocos (3 x 2) e 5 vizinhos, ver rota3_jogo.py ----------
 import rota3_jogo as R3, rota3_tex, relevo
+volume.ZONA[0] = 'rota3'
 R3_NOVAS = {('slope', 'slope_pl'): (rota3_tex.rocha, rota3_tex.PAL_ROCHA, 0), ('road01_r', 'road01_r'): (rota3_tex.metal, rota3_tex.PAL_METAL, 0)}
 def molde_r3():
     from nsbmd import Modelo
@@ -493,22 +592,13 @@ if __name__ == '__main__':
             if not os.path.exists(ORIG + q_.replace('/', '')): shutil.copy(RAIZ + q_, ORIG + q_.replace('/', ''))
         tx = open(ORIG + '044', 'rb').read(); tl = G.narc_ler(tx); pk = bytearray(tl[2]); aplicar.calcada_completa(pk, 0); EO.granito_e_terra(pk, 0); EO.telhas_e_pormenores(pk, 0); EO.remate_da_terra(pk, 0)
         tl[3] = braga_tex.pacote(pk); assert len(tl) == R3.AREA; tl.append(braga_tex.pacote(pk, R3_NOVAS, ())); open(RAIZ + '0/4/4', 'wb').write(G.narc_escrever(tx, tl))
-        ax = open(ORIG + '042', 'rb').read(); al = G.narc_ler(ax); al[3] = struct.pack('<4H', 0, 3, 0, 257); assert len(al) == R3.AREA; al.append(struct.pack('<4H', 0, R3.AREA, 0, 257)); open(RAIZ + '0/4/2', 'wb').write(G.narc_escrever(ax, al))
-        # a queda de agua do HeartGold (predio 319) entra no conjunto de predios das nossas terras
-        if not os.path.exists(ORIG + '043'): shutil.copy(RAIZ + '0/4/3', ORIG + '043')
-        cx_ = open(ORIG + '043', 'rb').read(); cl = G.narc_ler(cx_); v_ = list(struct.unpack('<%dH' % (len(cl[0]) // 2), cl[0])); assert v_[0] == len(v_) - 1; cl[0] = struct.pack('<%dH' % (len(v_) + 1), v_[0] + 1, *v_[1:], 319); open(RAIZ + '0/4/3', 'wb').write(G.narc_escrever(cx_, cl))
-        import nsbtx_junta
-        if not os.path.exists(ORIG + '070'): shutil.copy(RAIZ + '0/7/0', ORIG + '070')
-        bx_ = open(ORIG + '070', 'rb').read(); bl = G.narc_ler(bx_); bl[0] = nsbtx_junta.juntar(bl[0], G.narc_ler(open(RAIZ + '0/4/0', 'rb').read())[319]); 
-        ox_ = open(ORIG + '040', 'rb').read() if os.path.exists(ORIG + '040') else None
-        if os.environ.get('SOLTA'):
-            import solto
-            ol = G.narc_ler(ox_); assert sorted(SOLTOS) == list(range(len(ol), len(ol) + len(SOLTOS))); ol += [SOLTOS[k_] for k_ in sorted(SOLTOS)]; cl[0] = struct.pack('<%dH' % (len(cl[0]) // 2 + len(SOLTOS)), len(cl[0]) // 2 - 1 + len(SOLTOS), *struct.unpack('<%dH' % (len(cl[0]) // 2), cl[0])[1:], *sorted(SOLTOS)); open(RAIZ + '0/4/3', 'wb').write(G.narc_escrever(cx_, cl))
-            open(RAIZ + '0/4/0', 'wb').write(G.narc_escrever(ox_, ol)); bl[0] = nsbtx_junta.juntar(bl[0], solto.btx(braga_solto.texturas(tl[3])))
-        elif ox_: open(RAIZ + '0/4/0', 'wb').write(ox_)
-        n_ = len(SOLTOS) if os.environ.get('SOLTA') else 0; an_ = open(ORIG + '107', 'rb').read(); open(RAIZ + '1/0/7', 'wb').write(G.narc_escrever(an_, G.narc_ler(an_) + [G.narc_ler(an_)[0]] * n_))
-        import solto; open(RAIZ + '../fielddata/build_model/bm_field_matshp.dat', 'wb').write(solto.matshp(open(ORIG + 'bm_field_matshp.dat', 'rb').read(), n_))
-        open(RAIZ + '0/7/0', 'wb').write(G.narc_escrever(bx_, bl))
+        ax = open(ORIG + '042', 'rb').read(); al = G.narc_ler(ax); al[3] = struct.pack('<4H', volume.CONJ['braga'] if volume.LIGA else 0, 3, 0, 257); assert len(al) == R3.AREA; al.append(struct.pack('<4H', volume.CONJ['rota3'] if volume.LIGA else 0, R3.AREA, 0, 257)); open(RAIZ + '0/4/2', 'wb').write(G.narc_escrever(ax, al))
+        # predios: a queda de agua do HeartGold (319) e os nossos edificios soltos (volume.py)
+        usados = {z: set() for z in volume.CONJ}; n_ = N_R1 - len(E.sul); ondeb = set(range(n_ + 3 + len(E.sul) + len(MATAS) + len(ROTA) + len(ROTA2), n_ + 3 + len(E.sul) + len(MATAS) + len(ROTA) + len(ROTA2) + len(BRAGA))); ini3 = len(mapas2) - len(R3.BLOCOS) - len(R3.VIZ)
+        for k0_ in list(range(n_, len(mapas2))) + list(E.FICHEIRO):
+            m_ = mapas2[k0_]; z_ = 'rota3' if k0_ >= ini3 else 'braga' if k0_ in ondeb else 'sul'
+            q_ = struct.unpack_from('<4I', m_, 0); i_ = 16 + (4 + struct.unpack_from('<H', m_, 18)[0] if struct.unpack_from('<H', m_, 16)[0] == 0x1234 else 0) + q_[0]; usados[z_] |= set(struct.unpack_from('<I', m_, i_ + 48 * k_)[0] for k_ in range(q_[1] // 48))
+        print('predios usados', usados); volume.escreve(RAIZ, ORIG, usados, tl, pk)
         # objetos do chao e bagas: o nome sai sem o artigo ingles ("a Potion" -> "Potion"): comando 843 -> 194 nos guioes 141, 145 e 146
         gd = open(RAIZ + '0/1/2', 'rb').read(); gs = G.narc_ler(gd)
         for k in (141, 145, 146):

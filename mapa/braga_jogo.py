@@ -5,7 +5,7 @@ Relevo: o Bom Jesus sobe 7,5 mosaicos em tres lancos; as alturas em que se anda 
 import struct, sys, os, math
 sys.path.insert(0, '/home/claude/plantas')
 import braga as PB, genmapa as G, formas
-import rota1_jogo as R1
+import rota1_jogo as R1, volume as V
 from rota2_jogo import ler
 from genmapa import mx, orientar, N_CIMA
 from formas import PORTA, JANELA, TELHA, TIJOLO, G as GRANITO, D as TOPO
@@ -193,6 +193,7 @@ class FB(R1.F2):
             self.junta(GRANITO, n, [(self.X(x + a), self.Y(h), self.Z(z + c), 0, 60), (self.X(x + d), self.Y(h), self.Z(z + e), 60, 60), (self.X(x), k[0], k[1], 30, 0), (self.X(x), k[0], k[1], 30, 0)], (n[0], n[1], n[2]))
 if (os.environ.get('BORDAS', '1') != '0'):
     import redondo; redondo.aplica_braga(FB, SILHAR, PAREDES, (PAREDES, AZUL), JN)
+if V.LIGA: V.aplica_braga(FB)
 def casa(F, q, k):
     """casas de Braga (mesmo volume das de Guimaraes): granito, azulejo ou cal com cunhais de granito."""
     x, y = q['x'], q['y']; t = 'azul' if q['tipo'] == 'azul' else ('cal' if k % 2 else 'pedra')
@@ -210,16 +211,34 @@ def escalado(f, w0, h0):
     def g(F, q):
         s = q['w'] / w0; b = q['y'] + q['h']; F.escala(s, q['x'], b); f(F, dict(q, y=b - h0)); F.escala()
     return g
+def torre_se(F, x, zf):
+    """uma das duas torres da Se (sao iguais: partilham o modelo)."""
+    F.caixa(x, zf - 3, x + 3, zf, 4.6); F.caixa(x - .08, zf - 3.08, x + 3.08, zf + .08, .16, base=2.9); F.vao(SINO, x + .8, x + 2.2, zf, 3.1, 4.5); F.vao(JN, x + 1, x + 2, zf, 1.4, 2.5)
+    F.caixa(x - .08, zf - 3.08, x + 3.08, zf + .08, .18, base=4.6); F.piramide(x + .6, zf - 2.4, x + 2.4, zf - .6, 4.78, 6.3)
+    for u in (.28, 2.72):
+        for w in (.28, 2.72): F.piramide(x + u - .24, zf - 3 + w - .24, x + u + .24, zf - 3 + w + .24, 4.78, 5.6)
+    for h_ in (1.22, 2.62): V.moldura(F, x + .3, x + 2.7, zf - .02, h_, h_ + .16, .09)
+def torre_bj(F, x, zf):
+    """uma das duas torres do Bom Jesus."""
+    F.bloco(CAL, x, zf - 2.1, x + 2.1, zf, 4.3, acaba=True)
+    for u in (0, 1.8): F.parede(SILHAR, x + u, x + u + .3, zf + .06, 0, 4.3)
+    F.vao(JN, x + .55, x + 1.55, zf, .6, 1.6); F.vao(RELOGIO, x + .6, x + 1.5, zf, 2.0, 2.85); V.moldura(F, x - .04, x + 2.14, zf + .02, 2.9, 3.1, .12); F.vao(SINO, x + .5, x + 1.6, zf, 3.14, 4.26)
+    F.caixa(x - .1, zf - 2.2, x + 2.2, zf + .1, .2, base=4.3); F.caixa(x + .3, zf - 1.8, x + 1.8, zf - .3, .5, base=4.5); F.piramide(x + .3, zf - 1.8, x + 1.8, zf - .3, 5.0, 6.1)
+    for u in (.15, 1.95): F.urna(x + u, zf - .15, 4.5)
+    V.moldura(F, x + .1, x + 2.0, zf + .02, 1.74, 1.9, .1); V.moldura(F, x - .05, x + 2.15, zf + .04, 4.12, 4.34, .15)
 def se(F, q):
     """Se de Braga: fachada de granito com galile de tres arcos, rosacea e duas torres sineiras com coruchel."""
     x, y = q['x'], q['y']; zf = y + 9
     F.caixa(x + 2.8, y + 3.4, x + 8.2, zf - .5, 3.5, topo=False); F.telhado_ns(x + 2.8, y + 3.4, x + 8.2, zf - .5, 3.5, 4.7)
-    for a in (0, 8): 
+    for a in (0, 8) if not getattr(F, 'solto', False) else ():
         F.caixa(x + a, zf - 3, x + a + 3, zf, 4.6); F.caixa(x + a - .08, zf - 3.08, x + a + 3.08, zf + .08, .16, base=2.9); F.vao(SINO, x + a + .8, x + a + 2.2, zf, 3.1, 4.5); F.vao(JN, x + a + 1, x + a + 2, zf, 1.4, 2.5)
         F.caixa(x + a - .08, zf - 3.08, x + a + 3.08, zf + .08, .18, base=4.6); F.piramide(x + a + .6, zf - 2.4, x + a + 2.4, zf - .6, 4.78, 6.3)
         for u in (.28, 2.72):
             for w in (.28, 2.72): F.piramide(x + a + u - .24, zf - 3 + w - .24, x + a + u + .24, zf - 3 + w + .24, 4.78, 5.6)
     F.vao(ROSA, x + 4.6, x + 6.4, zf - .5, 2.0, 3.8)
+    if getattr(F, 'solto', False):                                       # cordoes de pedra nas torres, cornija e pinaculos da galile
+        for u in (3.06, 4.6, 6.4, 7.94): V.bloco3(F, 3, x + u - .08, x + u + .08, zf - .1, zf + .06, 0, 1.75); F.piramide(x + u - .13, zf - .2, x + u + .13, zf + .06, 1.9, 2.4)
+        V.moldura(F, x + 3, x + 8, zf - .04, 1.72, 1.92, .1); V.sombra(F, x, y + 5, x + 11, zf + .1, .25, .9)
     F.caixa(x + 3, zf - .5, x + 8, zf - .04, 1.9); F.vao(ARCO, x + 3.15, x + 4.45, zf - .04, .02, 1.45); F.vao(ARCO, x + 6.55, x + 7.85, zf - .04, .02, 1.45); F.vao(PVERM, x + 4.72, x + 6.28, zf - .04, 0, 1.7)
     F.soco(x, x + 11, zf); F.caixa(x + 5.42, zf - .62, x + 5.58, zf - .48, .8, base=4.7); F.caixa(x + 5.2, zf - .62, x + 5.8, zf - .48, .14, base=5.15)
 def arcada(F, q):
@@ -233,10 +252,49 @@ def arcada(F, q):
     F.bloco(CREME, x + 4, zf - .4, x + 7, zf + c, 1.5, base=1.62, topo=False); F.empena_sul(x + 3.85, x + 7.15, zf + c + .02, 3.12, 3.8)
     for k in (4.1, 5.05, 6.0): F.vao(JN, x + k, x + k + .9, zf + c, 1.9, 2.95)
     F.tampo(TOPO, x + 3.9, zf - .6, x + 7.1, zf + c, 3.12); F.soco(x, x + 11, zf)
+def arcada_v(F, x, y):
+    """Arcada com galeria a serio: arcos recortados, portico de colunas, varanda e janelas encastradas."""
+    zf = y + 4.8; W = 11; p = .5; SP, R, TOP = .86, .355, 1.42; e = F.esc; pano, PAR = V.pano, V.PAR
+    for k in range(W): V.f(F, PAR, [(x + k, .07, zf - p), (x + k + 1, .07, zf - p), (x + k + 1, .07, zf + .28), (x + k, .07, zf + .28)], [(8, 776), (8 + e * 256, 776), (8 + e * 256, 986), (8, 986)], (0, 1, 0), (0, 1, 0))
+    V.f(F, PAR, [(x, .07, zf + .28), (x + W, .07, zf + .28), (x + W, 0, zf + .28), (x, 0, zf + .28)], [(0, 800), (W * e * 256, 800), (W * e * 256, 830), (0, 830)], V.MEIA, (0, 0, 1))
+    pano(F, CREME, x, x + W, zf - p, .07, 1.4, V.LUZ); V.dentro(F, x + .1, x + W - .1, zf - p + .1, zf - .04, .11, 1.4)
+    for k in range(W):
+        u, v = ((0, 32) if k % 2 else (32, 0)) if k != 5 else (0, 0); V.f(F, V.VB, [(x + k + .2, 1.2, zf - p + .04), (x + k + .8, 1.2, zf - p + .04), (x + k + .8, .07, zf - p + .04), (x + k + .2, .07, zf - p + .04)], [(16 * u + 2, 16 * v + 2), (16 * u + 510, 16 * v + 2), (16 * u + 510, 16 * v + 510), (16 * u + 2, 16 * v + 510)], V.LUZ, (0, 0, 1))
+    A = [math.pi - math.pi * i / 6 for i in range(7)]
+    for k in range(W + 1):
+        a, b = max(x, x + k - .145), min(x + W, x + k + .145); V.pano1(F, SILHAR, a, b, zf, 0, SP)
+        if k < W: V.lado1(F, SILHAR, b, zf - .3, zf, 0, SP + .2, True)
+        if k: V.lado1(F, SILHAR, a, zf - .3, zf, 0, SP + .2, False)
+        V.bloco3(F, SILHAR, a - .02, b + .02, zf - .02, zf + .07, 0, .14, lados=False); V.bloco3(F, SILHAR, a - .03, b + .03, zf - .02, zf + .07, SP - .07, SP + .03, lados=False)
+    for k in range(W):
+        m = x + k + .5; pt = lambda r, t: (m + r * math.cos(t), SP + r * math.sin(t))
+        for a, b in ((x + k, m - R), (m + R, x + k + 1)): pano(F, CREME, a, b, zf, SP, TOP)
+        for i in range(6):
+            (xa, ha), (xb, hb) = pt(R, A[i]), pt(R, A[i + 1]); u0 = xa * e * 256 % 512; V.f(F, PAR, [(xa, TOP, zf), (xb, TOP, zf), (xb, hb, zf), (xa, ha, zf)], [(u0, 520), (u0 + (xb - xa) * e * 256, 520), (u0 + (xb - xa) * e * 256, 520 + (TOP - hb) * e * 244), (u0, 520 + (TOP - ha) * e * 244)], V.LUZ, (0, 0, 1))
+        V.anel(F, m, SP, R, R, .1, zf, .06); V.bloco3(F, SILHAR, m - .06, m + .06, zf, zf + .11, SP + R - .03, SP + R + .15)
+    V.moldura(F, x - .05, x + W + .05, zf, 1.42, 1.62, .13); pano(F, CREME, x, x + 3.95, zf, 1.6, 2.66, V.LUZ, (0, -.2, .7)); pano(F, CREME, x + 7.05, x + W, zf, 1.6, 2.66, V.LUZ, (0, -.2, .7))
+    for k in range(W):
+        if not 4 <= k <= 6: V.vidraca(F, V.VA, (4, 8, 20, 20), x + k + .22, x + k + .78, zf, 1.84, 2.5)
+    for X_, l in ((x + W, True), (x, False)): V.faixa_lado(F, CREME, X_, y + 2, zf, 0, 2.62, l); V.faixa_lado(F, SILHAR, X_ + (.05 if l else -.05), zf - .3, zf + .02, 0, 2.6, l); V.faixa_lado(F, SILHAR, X_ + (.05 if l else -.05), y + 2, zf, 1.42, 1.62, l)
+    for a, b in ((x - .05, x + .18), (x + W - .18, x + W + .05)): pano(F, SILHAR, a, b, zf + .05, 1.62, 2.6)
+    F.telhado_ew(x - .1, y + 1.9, x + W + .1, zf + .12, 2.68, 3.65)
+    for c in (2.2, 8.8): F.chamine(x + c, y + 2.9, 3.0, 4.1, l=.42)
+    zc = zf + .42; pano(F, CREME, x + 3.9, x + 7.1, zc, 1.5, 3.12)
+    for m in (4.54, 5.5, 6.46): V.vidraca(F, V.VA, (4, 8, 20, 20), x + m - .24, x + m + .24, zc, 1.86, 2.6, 'frontao')
+    for X_, l in ((x + 7.1, True), (x + 3.9, False)): V.faixa_lado(F, CREME, X_, zf - .9, zc, 1.5, 3.12, l)
+    for c in (3.98, 5.0, 6.0, 7.02): V.coluna(F, x + c, zc - .04, .1, .07, 1.46)
+    for a, b in ((x + 3.86, x + 4.08), (x + 6.92, x + 7.14)): pano(F, SILHAR, a, b, zc + .05, 1.62, 3.1)
+    V.moldura(F, x + 3.84, x + 7.16, zc, 1.42, 1.62, .1); V.varanda(F, x + 4.0, x + 7.0, zc, 1.7, .36)
+    V.moldura(F, x + 3.82, x + 7.18, zc, 3.0, 3.18, .14); F.empena_sul(x + 3.85, x + 7.15, zc + .02, 3.16, 3.86); F.vao(RELOGIO, x + 5.24, x + 5.76, zc + .02, 3.2, 3.72)
+    F.telhado_ns(x + 3.85, y + 2.9, x + 7.15, zc - .1, 3.12, 3.86, empena=False); V.sombra(F, x, y + 2, x + W, zf + .28, .3, .9)
 def torre(F, q):
     x, y = q['x'], q['y']; zf = y + 5.9
     F.caixa(x + .4, zf - 4.2, x + 4.6, zf, 5.4); F.ameias(x + .4, zf - 4.2, x + 4.6, zf, 5.4, n=4, l=.55); F.vao(PMAD, x + 1.8, x + 3.2, zf, 0, 1.5)
     F.vao(JN, x + 2, x + 3, zf, 2.1, 3.2); F.vao(SINO, x + 2, x + 3, zf, 3.8, 5.0); F.caixa(x + .32, zf - 4.28, x + 4.68, zf + .08, .16, base=3.4); F.soco(x + .3, x + 4.7, zf)
+    if getattr(F, 'solto', False):                                       # matacaes por baixo das ameias, seteiras e varanda
+        V.moldura(F, x + .7, x + 4.3, zf, 5.12, 5.4, .16); [V.bloco3(F, 3, x + u - .1, x + u + .1, zf, zf + .16, 4.92, 5.14) for u in (1.0, 1.6, 2.2, 2.8, 3.4, 4.0)]
+        for u in (1.15, 3.85): V.seteira(F, x + u, zf, 1.0); V.seteira(F, x + u, zf, 2.3)
+        V.varanda(F, x + 1.95, x + 3.05, zf, 2.12); V.sombra(F, x + .4, zf - 4.2, x + 4.6, zf + .1, .25, .9)
 def estufa(F, q):
     """ginasio: grande estufa de ferro e vidro (17 mosaicos), com a nave a meio mais alta e uma entrada de cal."""
     x, y = q['x'], q['y']; zf = y + q['h'] - .82
@@ -261,8 +319,25 @@ def estufa(F, q):
     vidro(x + .1, x + 5.4, zf - 4.3, zf - .25, 2.7, 4.1); vidro(x + 11.6, x + 16.9, zf - 4.3, zf - .25, 2.7, 4.1); vidro(x + 5.4, x + 11.6, zf - 5.0, zf - .12, 4.0, 5.7)
     F.bloco(CAL, x + 6.6, zf - 1.0, x + 10.4, zf, 2.3); F.empena_sul(x + 6.5, x + 10.5, zf + .1, 2.5, 3.2)
     for a in (6.6, 7.35, 9.35, 10.1): F.parede(SILHAR, x + a, x + a + .3, zf + .06, 0, 2.3)
-    F.parede(SILHAR, x + 6.5, x + 10.5, zf + .1, 2.2, 2.5); F.vao(RELOGIO, x + 8.15, x + 8.85, zf + .1, 2.5, 3.05)
+    F.parede(SILHAR, x + 6.5, x + 10.5, zf + .1, 2.2, 2.5); F.vao(RELOGIO, x + 8.17, x + 8.83, zf + (.34 if getattr(F, "solto", False) else .1), 2.58, 3.1)
     F.soco(x, x + 17, zf)
+    if getattr(F, 'solto', False): nervuras(F, x, zf)
+def nervuras(F, x, zf):
+    """ferros brancos salientes, canteiros ao pe do vidro, colunas na entrada e sombra."""
+    for x0, x1, z0, z1, h, cum in ((x + .1, x + 5.4, zf - 4.3, zf - .25, 2.7, 4.1), (x + 11.6, x + 16.9, zf - 4.3, zf - .25, 2.7, 4.1), (x + 5.4, x + 11.6, zf - 5.0, zf - .12, 4.0, 5.7)):
+        zm = (z0 + z1) / 2; m = 4; n = int(round((x1 - x0) / 1.05)); r = .05; T_ = [math.pi / 2 * i / m for i in range(m + 1)]
+        for i in range(n + 1):
+            u = x0 + (x1 - x0) * i / n
+            if 6.7 < u - x < 10.3 and cum < 5: continue
+            V.pano1(F, CAL, u - r, u + r, z1 + .07, .3 if not 6.6 < u - x < 10.4 else 2.5, h); V.lado1(F, CAL, u + r, z1, z1 + .07, .3, h, True); V.lado1(F, CAL, u - r, z1, z1 + .07, .3, h, False)
+            for t, s in zip(T_, T_[1:]):
+                P = lambda k: (zm + (z1 - zm) * math.cos(k) + .05 * math.cos(k), h + (cum - h) * math.sin(k) + .07 * math.sin(k)); (za, ha), (zb, hb) = P(t), P(s); N = lambda k: (0, math.sin(k) + .4, math.cos(k))
+                V.f(F, V.PAR, [(u - r, hb, zb), (u + r, hb, zb), (u + r, ha, za), (u - r, ha, za)], [(20, 20), (46, 20), (46, 60), (20, 60)], [N(s), N(s), N(t), N(t)], (0, 1, 1))
+        for h_ in (1.3, h - .06): V.bloco3(F, CAL, x0, x1, z1, z1 + .09, h_ - .05, h_ + .05, lados=False)
+    for a, b in ((.2, 6.3), (10.7, 16.8)):                              # floreiras corridas ao pe do vidro
+        V.bloco3(F, SILHAR, x + a, x + b, zf - .12, zf + .3, 0, .26); V.filas(F, x + a + .05, x + b - .05, zf - .1, zf + .26, .22, .44, .36)
+    for a in (6.75, 7.5, 9.5, 10.25): V.coluna(F, x + a, zf + .16, .13, .07, 2.22)
+    V.moldura(F, x + 6.45, x + 10.55, zf + .2, 2.2, 2.5, .12); V.sombra(F, x, zf - 4.3, x + 17, zf + .28, .25, .9)
 def teatro(F, q):
     x, y = q['x'], q['y']; zf = y + 3.85
     F.bloco(SALMAO, x, y + 1.3, x + 7, zf, 2.9, acaba=True); F.telhado_ew(x + .2, y + 1.4, x + 6.8, zf - .65, 2.9, 3.5); F.parede(SILHAR, x, x + 7, zf + .05, 1.55, 1.72); F.parede(SILHAR, x - .08, x + 7.08, zf + .1, 2.72, 2.95)
@@ -272,6 +347,10 @@ def teatro(F, q):
     F.vao(PVERM, x + 2.9, x + 4.1, zf, 0, 1.42); 
     for a in (.15, 2.2, 4.8, 6.85): F.urna(x + a, zf - .15, 2.9)
     F.parede(SALMAO, x + 2.2, x + 4.8, zf - .02, 2.9, 3.4); F.empena_sul(x + 2.1, x + 4.9, zf, 3.4, 4.0); F.tampo(TOPO, x + 2.2, zf - .6, x + 4.8, zf, 3.4); F.soco(x, x + 7, zf)
+    if getattr(F, 'solto', False):                                       # cornija grossa, varanda corrida e alpendre de colunas
+        V.moldura(F, x - .1, x + 7.1, zf + .06, 2.72, 2.98, .16); V.varanda(F, x + 2.36, x + 4.64, zf + .02, 1.7, .42); [V.coluna(F, x + a, zf + .3, .09, 0, 1.6) for a in (2.55, 4.45)]
+        for a in (.75, 5.25): V.varanda(F, x + a + .06, x + a + .94, zf + .02, 1.76, .26)
+        V.sombra(F, x, y + 1.3, x + 7, zf + .3, .2, .7)
 def palacio(F, q):
     x, y = q['x'], q['y']; zf = y + 3.85
     F.telhado_ew(x + .2, y + 1.5, x + 6.8, zf - .35, 2.9, 3.45); F.sul(AZUL, x, x + 7, zf, 0, 2.9); [(F.lado(AZUL, X_, y + 1.4, zf, 0, 2.9, l_), F.acaba_lado(X_, y + 1.4, zf, 0, 2.9, l_)) for X_, l_ in ((x + 7, True), (x, False))]; F.tampo(TOPO, x, y + 1.4, x + 7, zf, 2.9)
@@ -282,6 +361,9 @@ def palacio(F, q):
     F.vao(PVERDE, x + 2.85, x + 4.15, zf, 0, 1.45); F.vao(JN, x + 2.95, x + 4.05, zf, 1.5, 2.65)
     for a in (.15, 1.6, 5.4, 6.85): F.urna(x + a, zf - .15, 2.9)
     F.empena_sul(x + 2.2, x + 4.8, zf + .02, 2.9, 3.7); F.soco(x, x + 7, zf)
+    if getattr(F, 'solto', False):
+        V.moldura(F, x - .1, x + 7.1, zf + .06, 2.7, 2.98, .16); V.varanda(F, x + 2.72, x + 4.28, zf + .02, 1.52, .4); [V.bloco3(F, 3, x + a - .07, x + a + .07, zf, zf + .26, 1.24, 1.44) for a in (2.85, 4.15)]
+        V.bloco3(F, 3, x + 2.7, x + 4.3, zf, zf + .4, 0, .08); V.sombra(F, x, y + 1.4, x + 7, zf + .1, .25, .7)
 def arco(F, q):
     """Arco da Porta Nova: passa-se por baixo; a peca de cima e baixa e estreita, para nunca esconder quem passa."""
     x, z1 = q['x'], q['y'] + 1.86; z0 = z1 - .3
@@ -294,19 +376,21 @@ def arco(F, q):
     F.caixa(x + 2.94, z1 - .12, x + 3.06, z1, .45, base=2.7); F.caixa(x + 2.82, z1 - .1, x + 3.18, z1 - .02, .1, base=2.93)
     for a in (.25, 1.7, 4.3, 5.75): F.urna(x + a, z1 - .15, 2.85)
 def bomjesus(F, q):
-    x, y = q['x'], q['y']; zf = y + 5.9; F.h0 = H3; F.leve = True
+    x, y = q['x'], q['y']; zf = y + 5.9; F.h0 = H3; F.leve = not getattr(F, 'solto', False); so_ = not F.leve
     F.bloco(CAL, x + 1.9, y + 1.6, x + 7.1, zf - .3, 3.0, topo=False); F.telhado_ns(x + 1.9, y + 1.6, x + 7.1, zf - .3, 3.0, 4.0, empena=False)
     F.empena_sul(x + 1.7, x + 7.3, zf - .28, 3.1, 4.2); F.parede(SILHAR, x + 1.9, x + 7.1, zf - .22, 2.9, 3.12)
     for a in (2.2, 3.35, 5.3, 6.45): F.parede(SILHAR, x + a, x + a + .3, zf - .23, 0, 2.9)
     F.vao(PMAD, x + 3.8, x + 5.2, zf - .3, 0, 1.6); F.vao(ROSA, x + 3.95, x + 5.05, zf - .3, 1.7, 2.8)
     for a in (2.52, 5.62): F.vao(JN, x + a, x + a + .84, zf - .3, .5, 1.5); F.vao(JN, x + a, x + a + .84, zf - .3, 1.8, 2.75)
-    for a in (0, 6.9):
+    for a in (0, 6.9) if not so_ else ():
         F.bloco(CAL, x + a, zf - 2.1, x + a + 2.1, zf, 4.3, acaba=True); 
         for u in (0, 1.8): F.parede(SILHAR, x + a + u, x + a + u + .3, zf + .06, 0, 4.3)
         F.vao(JN, x + a + .55, x + a + 1.55, zf, .6, 1.6); F.vao(RELOGIO, x + a + .6, x + a + 1.5, zf, 2.0, 2.85); F.parede(SILHAR, x + a - .06, x + a + 2.16, zf + .1, 2.92, 3.1); F.vao(SINO, x + a + .5, x + a + 1.6, zf, 3.14, 4.26)
         F.caixa(x + a - .1, zf - 2.2, x + a + 2.2, zf + .1, .2, base=4.3); F.caixa(x + a + .3, zf - 1.8, x + a + 1.8, zf - .3, .5, base=4.5); F.piramide(x + a + .3, zf - 1.8, x + a + 1.8, zf - .3, 5.0, 6.1)
         for u in (.15, 1.95): F.urna(x + a + u, zf - .15, 4.5)
     F.caixa(x + 4.42, zf - .5, x + 4.58, zf - .34, .9, base=4.1); F.caixa(x + 4.15, zf - .5, x + 4.85, zf - .34, .16, base=4.6)
+    if getattr(F, 'solto', False):
+        V.moldura(F, x + 1.9, x + 7.1, zf - .28, 2.86, 3.12, .14); V.moldura(F, x + 1.95, x + 7.05, zf - .28, 1.6, 1.74, .08); V.varanda(F, x + 3.72, x + 5.28, zf - .28, 1.74, .26)
     F.h0 = 0; F.leve = False
 def escadorio(F, y0):
     """tres lancos de escada com balaustradas de cal e granito, muros de suporte caiados e urnas."""
@@ -368,15 +452,26 @@ def formas_do_bloco(c, r):
     F = FB(c, r); x0, y0 = 32 * c, 32 * r; aqui = lambda x, y: x0 <= x < x0 + 32 and y0 <= y < y0 + 32
     for q in PB.PREDIOS:
         if not aqui(q['x'], q['y']): continue
-        if os.environ.get('SOLTA') and q['tipo'] == 'arcada': continue      # ensaio: vai como modelo solto (braga_solto.py)
-        if q['tipo'] in FEITIO: FEITIO[q['tipo']](F, q)
-        elif q['tipo'] in ('casa', 'azul'): casa(F, q, LCASAS.index(q))
+        k_ = LCASAS.index(q) if q in LCASAS else 0
+        with V.Solto(F, q['tipo'], q['x'] + q['w'] / 2, q['y'] + q['h'] / 2, 'casa %s %d' % (q['tipo'], k_ % 2) if q in LCASAS else None, V.BRAGA):
+            if q['tipo'] == 'arcada' and V.LIGA: escalado(lambda F, q: arcada_v(F, q['x'], q['y']), 11, 5)(F, q)
+            elif q['tipo'] in FEITIO: FEITIO[q['tipo']](F, q)
+            elif q['tipo'] in ('casa', 'azul'): casa(F, q, k_)
+        if V.LIGA and q['tipo'] in ('se', 'bomjesus'):
+            w0, l_, dz, fn, h_ = (11, 3, 0, torre_se, 0) if q['tipo'] == 'se' else (9, 2.1, .1, torre_bj, H3); s_ = q['w'] / w0; b_ = q['y'] + q['h']
+            for a in (0, w0 - l_):
+                with V.Solto(F, 'torre ' + q['tipo'], q['x'] + (a + l_ / 2) * s_, b_ - (dz + l_ / 2) * s_, 'torre ' + q['tipo'], V.BRAGA, h_): F.escala(s_, q['x'], b_); F.h0 = h_; fn(F, q['x'] + a, b_ - dz); F.h0 = 0; F.escala()
     for k, (x, y) in enumerate(CHAFARIZ):
-        if aqui(x, y): F.h0 = nivel(x, y); F.chafariz(x, y); F.h0 = 0
-    for j in PB.JARDINS:
-        if aqui(j[0], j[1]) and not (os.environ.get('SOLTA') and j in ((60, 55, 61, 59), (62, 63, 70, 64), (52, 59, 53, 64), (45, 59, 46, 64))): canteiro(F, *j)
-    for q in PB.PEDRA:
-        if aqui(q[0], q[1]): idolo(F, q[0], q[1])
+        if aqui(x, y):
+            with V.Solto(F, 'chafariz', x + 1, y + 1, 'chafariz', V.BRAGA, nivel(x, y)):
+                F.h0 = nivel(x, y); F.chafariz(x, y)
+                if getattr(F, 'solto', False): V.sombra(F, x + .06, y + .06, x + 1.94, y + 1.94, .1, .22)
+                F.h0 = 0
+    with V.Solto(F, 'canteiros', x0 + 16, y0 + 16, None, V.BRAGA):
+        for j in PB.JARDINS:
+            if aqui(j[0], j[1]): (V.canteiro if V.LIGA else canteiro)(F, *j)
+        for q in PB.PEDRA:
+            if aqui(q[0], q[1]): idolo(F, q[0], q[1])
     F.plano = True                                                       # escadorio, elevador e muros ficam como estavam (o bloco nao aguenta mais faces)
     if c == 2 and r < 2: escadorio(F, y0); elevador(F, y0)
     if (c, r) == (2, 1): F.caixa(95.62, 54.02, 96, 54.98, .12)                # remate do rebordo encostado a casa de passagem da Rota 3

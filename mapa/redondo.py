@@ -65,13 +65,16 @@ def telhado(F, x0, z0, x1, z1, h0, h1, eixo):
     pecas = max(1, int(round(L * e))); la = sorted(set([0, .3 * R, R, L - R, L - .3 * R, L] + [L * i / pecas for i in range(1, pecas)]))
     la = [a for k, a in enumerate(la) if k in (0, len(la) - 1) or a in (.3 * R, R, L - R, L - .3 * R) or (a - R > .2 / e and L - R - a > .2 / e)]; TA = L / pecas
     if getattr(F, 'leve', False): la = [a for a in la if a not in (.3 * R, L - .3 * R)]
+    so_ = getattr(F, 'solto', False)                                       # modelo solto: a telha repete, por isso o meio do telhado e uma face so
+    if so_: la = [0, .3 * R, R, L - R, L - .3 * R, L]
     corr = max(1, int(round(e * (S * S + (h1 - h0) ** 2) ** .5))); TS = S / corr
     for lado in (1, -1):
         ls = sorted(set([0, .3 * R, R, S] + [TS * j for j in range(1, corr)])) if (lado > 0 or eixo == 'z') and not getattr(F, 'leve', False) else sorted(set([0, R, S] + [TS * j for j in range(1, corr)])); ls = [s for s in ls if s in (0, .3 * R, R, S) or s - R > .2 / e]
+        if so_: ls = [0, .3 * R, R, S] if lado > 0 or eixo == 'z' else [0, R, S]
         for s0, s1 in zip(ls, ls[1:]):
-            j = int(s0 / TS + 1e-6); vb, vc = 256 - (s0 / TS - j) * 256, max(0, 256 - (s1 / TS - j) * 256)
+            j = 0 if so_ else int(s0 / TS + 1e-6); vb, vc = 256 - (s0 / TS - j) * 256, 256 - (s1 / TS - j) * 256; vc = vc if so_ else max(0, vc)
             for a0, a1 in zip(la, la[1:]):
-                i = int(a0 / TA + 1e-6); ua, ub = (a0 / TA - i) * 256, min(256, (a1 / TA - i) * 256)
+                i = 0 if so_ else int(a0 / TA + 1e-6); ua, ub = (a0 / TA - i) * 256, (a1 / TA - i) * 256; ub = ub if so_ else min(256, ub)
                 face(F, TELHA, [pt(a0, s0, lado), pt(a1, s0, lado), pt(a1, s1, lado), pt(a0, s1, lado)], [(ua, vb), (ub, vb), (ub, vc), (ua, vc)], [nor(a0, s0, lado), nor(a1, s0, lado), nor(a1, s1, lado), nor(a0, s1, lado)], (0, 1, 0))
 def beirado(F, a, b, z, ha, hb, hc=None):
     """beirado claro e boleado por baixo da telha: a direito (ha = hb) ou a acompanhar as duas aguas de uma empena (hc = altura ao meio)."""
