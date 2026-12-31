@@ -121,11 +121,11 @@ TREINAM = {52: ('Baltasar', 'SAGE', [('HOOTHOOT', 14), ('NATU', 15)], 'O souto �
            53: ('Zulmira', 'PICNICKER', [('SKIPLOOM', 15), ('MARILL', 15)], 'Do planalto vê-se tudo.|Vi-te logo a subir!', 'Isto não vi eu chegar.', 'As escadas para o vale são a leste.'),
            54: ('Adérito', 'HIKER', [('GEODUDE', 15), ('MACHOP', 16)], 'Fiz a Ponte Velha a pé, ida e volta, dez vezes.|Ainda tenho pernas para ti!', 'As pernas aguentaram. Os Pokémon é que não.', 'A ponte tem mais arcos do que eu tenho dentes.'),
            58: ('Celeste', 'SWIMMER_F', [('GOLDEEN', 16), ('MARILL', 16)], 'A água do Azibo é a mais limpa do norte.|Vens nadar ou vens combater?', 'Ai, que frio!', 'No verão isto enche-se de gente.'),
-           59: ('Gaspar', 'FISHERMAN', [('MAGIKARP', 12), ('MAGIKARP', 12), ('GOLDEEN', 17)], 'Estou aqui desde as seis da manhã.|E só apanhei Magikarp!', 'Nem Magikarp me valem.', 'Se vires um Gyarados, diz-lhe que é meu.'),
+           126: ('Gaspar', 'FISHERMAN', [('MAGIKARP', 12), ('MAGIKARP', 12), ('GOLDEEN', 17)], 'Estou aqui desde as seis da manhã.|E só apanhei Magikarp!', 'Nem Magikarp me valem.', 'Se vires um Gyarados, diz-lhe que é meu.'),
            43: ('Irene', 'RUIN_MANIAC', [('SANDSHREW', 15), ('ONIX', 15)], 'Chiu! Estou a ouvir as pedras.|Dizem que tens Pokémon fortes.', 'As pedras enganaram-se.', 'O lago fica já ali. Não caias.'),
            55: ('Matias', 'RUIN_MANIAC', [('ZUBAT', 14), ('GEODUDE', 15), ('CUBONE', 16)], 'Os romanos levaram o ouro todo.|A mim basta-me um combate!', 'Também me levaste tudo.', 'A saída é a seguir. Já se sente o vento.')}
 def dados():
-    g.gravar(); GU.treinadores(TREINAM)
+    g.gravar(); GU.treinadores(TREINAM); GU.nomes({'Route 36': 'Rota 4'})
     GU.selvagens('ENCDATA_R36_ROUTE_36', (13, 14, 13, 14, 14, 15, 14, 15, 16, 14, 16, 15), 'LEDYBA PIDGEOTTO NIDORAN_M NIDORAN_F SENTRET GROWLITHE HOPPIP LEDYBA PIDGEOTTO STANTLER GROWLITHE STANTLER'.split(), 'PIDGEOTTO NIDORAN_M NIDORAN_F SENTRET HOPPIP GROWLITHE SUNKERN PIDGEOTTO FURRET STANTLER GROWLITHE STANTLER'.split(), 'HOOTHOOT SPINARAK NIDORAN_M NIDORAN_F HOOTHOOT VULPIX SPINARAK MURKROW HOOTHOOT STANTLER MURKROW STANTLER'.split(),
         [(14, 18, 'GOLDEEN'), (14, 18, 'MARILL'), (15, 18, 'PSYDUCK'), (16, 19, 'GOLDEEN'), (17, 20, 'GOLDUCK')], [(10, 13, 'MAGIKARP'), (10, 13, 'MAGIKARP'), (11, 14, 'GOLDEEN'), (11, 14, 'MAGIKARP'), (12, 15, 'POLIWAG')], [(18, 20, 'GOLDEEN'), (18, 20, 'MAGIKARP'), (18, 20, 'POLIWAG'), (20, 20, 'POLIWAG'), (20, 20, 'CORPHISH')], [(35, 40, 'SEAKING'), (35, 40, 'GOLDEEN'), (35, 40, 'POLIWHIRL'), (38, 40, 'GYARADOS'), (40, 40, 'CRAWDAUNT')])
     m = 'ZUBAT GEODUDE SANDSHREW ZUBAT GEODUDE CUBONE SANDSHREW ZUBAT ONIX SABLEYE ONIX SABLEYE'.split()
@@ -135,7 +135,7 @@ def eventos():
     q = Z.g_; pessoa, porta, placa = R1.pessoa, R1.porta, R1.placa; tr = lambda i, fig, n, x, y, v, vi: pessoa(i, fig, 3000 + n - 1, *q((x, y)), v, treinador=1, vista=vi); it = lambda i, n, b, p: GU.item(i, n, b, *q(p), R1)
     pl = [placa(PL[k], *q(p)) for k, p in PLACAS.items()] + [placa(T_PORCA, *q((67, 46))), placa(T_CARETO, *q((102, 44)))] + [placa(T_CORTA, *q((x, 17))) for x in range(63, 70)]
     pe = [pessoa(0, 330, GN[0], *q((20, 57)), O), pessoa(1, 347, GN[1], *q((79, 50)), O), pessoa(2, 317, GN[2], *q((99, 44)), S, mov=3, rx=2, rz=0), pessoa(3, 328, GN[3], *q((64, 47)), L), pessoa(4, 326, GN[4], *q((116, 39)), S),
-          tr(5, 332, 52, 17, 47, S, 2), tr(6, 346, 53, 50, 21, S, 3), tr(7, 333, 54, 87, 36, L, 3), tr(8, 0x55 if False else 326, 58, 97, 25, S, 2), tr(9, 347, 59, 103, 25, N, 2)]
+          tr(5, 332, 52, 17, 47, S, 2), tr(6, 346, 53, 50, 21, S, 3), tr(7, 333, 54, 87, 36, L, 3), tr(8, 0x55 if False else 326, 58, 97, 25, S, 2), tr(9, 347, 126, 103, 25, N, 2)]
     LI = [(7050, 1079), (7052, 1090), (7051, 1094), (7059, 1200), (7060, 1089), (7062, 1275), (7053 + 1, 1092), (7069, 1074)]
     pe += [it(10 + i, n, b, P.ITENS[i]) for i, (n, b) in enumerate(LI)]
     po = [porta(*q((13, 63)), VR.CAB_NORTE, 1), porta(*q((14, 63)), VR.CAB_NORTE, 1), porta(*q((28, 28)), CAB_MINA, 0), porta(*q((29, 28)), CAB_MINA, 1), porta(*q((46, 13)), CAB_MINA, 2), porta(*q((47, 13)), CAB_MINA, 3), porta(*q((121, 40)), CAB_PASS, 0), porta(*q((121, 41)), CAB_PASS, 0)]
@@ -158,10 +158,3 @@ def cabecalhos(arm9, matrizes):
         arm9[h(c):h(c) + 24] = pas if c == CAB_PASS else gru if c == CAB_MINA else casa; pp(c, 6, GUI); pp(c, 8, 471); pp(c, 10, TXT); pp(c, 16, EV[c]); arm9[h(c) + 18] = sec
     for c in CASAS.values(): pp(c, 4, 96)
     arm9[h(CAB_MINA) + 1] = AREA_MINA; pp(CAB_MINA, 4, matrizes['mina']); arm9[h(CAB_MINA)] = 14
-NOMES = {'Route 36': 'Rota 4'}
-def _nomes():
-    f = GU.HG + 'text/custom/279.txt'; m = open(f, encoding='utf-8', newline='').read()
-    for a, b in NOMES.items(): m = m.replace(a + '\r', b + '\r')
-    open(f, 'w', encoding='utf-8', newline='').write(m)
-_d = dados
-def dados(): _d(); _nomes()

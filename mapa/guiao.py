@@ -32,7 +32,7 @@ def treinadores(T):
     """T: {id: (nome, classe, [(especie, nivel[, ataques])], intro, perde, depois)}. Falas: | separa paragrafos."""
     p = HG + 'Trainers.c'; s = open(p, encoding='utf-8').read(); esc = lambda t, f: (fala(t, '') + f).replace('\\', '\\\\')
     for k, (nome, classe, eq, a, b, c, *extra) in T.items():
-        if os.environ.get('FRACO'): eq = [(eq[0][0], 3)]
+        if os.environ.get('FRACO'): eq = [('RATTATA', 2)]
         i = s.index('\n    [%d] = {' % k); j = s.index('\n    },\n', i) + 8; golpes = any(len(q) > 2 for q in eq)
         mon = ''.join('            {\n                .ivs = %d,\n                .abilitySlot = TRAINER_POKEMON_ABILITY_1,\n                .level = %d,\n                .species = SPECIES_%s,\n%s                .ballSeal = 0,\n            },\n' % (100 if golpes else 20, q[1], q[0], '                .moves = { %s },\n' % ', '.join('MOVE_' + x for x in (list(q[2]) + ['NONE'] * 4)[:4]) if golpes else '') for q in eq)
         txt = ''.join('            {\n                .type = TRMSG_%s,\n                .text = "%s",\n            },\n' % q for q in (('INTRO', esc(a, '\\r')), ('LOSE', esc(b, '\\n')), ('AFTER', esc(c, '\\n'))))
@@ -50,4 +50,19 @@ def selvagens(chave, niveis, manha, dia, noite, surf=None, velha=None, boa=None,
         b[0], k = re.subn(r'(\.%s = \{\n)(?:\s+\{[^\n]*\},\n)+' % nome, lambda m: m.group(1) + ''.join('            { %d, %d, SPECIES_%s },\n' % x for x in l), b[0]); assert k, (chave, nome)
     if taxa is not None: b[0] = re.sub(r'\.rateGrass = \d+|\.walkRate = \d+', lambda m: m.group(0).split('=')[0] + '= %d' % taxa, b[0])
     open(p, 'w', encoding='utf-8').write(e[:i] + b[0] + e[j:])
+def traduz(n, d):
+    """troca mensagens (numeradas a partir de 1) de um arquivo original."""
+    m = open(f'/home/claude/hg/portugal/texto/orig_{n}.txt', encoding='utf-8', newline='').read().split('\r\n'); m.pop()
+    for k, t in d.items(): m[k - 1] = fala(t, m[k - 1])
+    open(HG + 'text/custom/%d.txt' % n, 'w', encoding='utf-8', newline='').write('\r\n'.join(m) + '\r\n')
+def nomes(d):
+    """nomes das terras (arquivo 279): letreiro ao entrar e mapa."""
+    f = HG + 'text/custom/279.txt'; m = open(f, encoding='utf-8', newline='').read()
+    for a, b in d.items(): m = m.replace(a + '\r', b + '\r')
+    open(f, 'w', encoding='utf-8', newline='').write(m)
+def sem_gente(e, ids):
+    """o mesmo ficheiro de eventos sem estas pessoas (pelo numero delas)."""
+    import struct
+    n = struct.unpack_from('<I', e, 0)[0]; p = 4 + 20 * n; m = struct.unpack_from('<I', e, p)[0]; g = [e[p + 4 + 32 * i:p + 36 + 32 * i] for i in range(m)]; f = [q for q in g if struct.unpack_from('<H', q, 0)[0] not in ids]
+    return e[:p] + struct.pack('<I', len(f)) + b''.join(f) + e[p + 4 + 32 * m:]
 def item(i, n, b, x, y, R1): return R1.pessoa(i, 87, n, x, y, 0, bandeira=b, mov=0)

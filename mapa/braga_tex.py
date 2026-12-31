@@ -165,7 +165,7 @@ def pacote(original, NOVAS=NOVAS, FORA=FORA):
     for i, p in enumerate(t.pal):
         if p['name'] in np_:
             while len(pals) % 32: pals += b'\0'
-            struct.pack_into('<H', b, pp[i], len(pals) >> 3)
+            struct.pack_into('<HH', b, pp[i], len(pals) >> 3, 0)         # o segundo numero marca as paletas de 4 cores: as nossas tem 16
             for c in np_[p['name']][1]: pals += struct.pack('<H', (c[0] >> 3) | ((c[1] >> 3) << 5) | ((c[2] >> 3) << 10))
     # montar: cabecalho + dicionarios + texturas + paletas. a zona comprimida (vazia) aponta para o fim das texturas
     cab = bytearray(b[:base + t.texdata_off]); novo = cab + dados; pal_off = t.texdata_off + len(dados); novo += pals

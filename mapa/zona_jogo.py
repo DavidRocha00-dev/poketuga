@@ -128,6 +128,7 @@ class Zona:
         for (x, y), (q, ew) in s.pontes.items():
             viz = [t(x, q[1] - 1), t(x, q[3] + 1)] if ew else [t(q[0] - 1, y), t(q[2] + 1, y)]; poe(x, y, 'agua' if 'agua' in viz else 'penhasco' if 'penhasco' in viz else 'erva')
         if s.mais: s.mais(s, t, poe, fecha, predio, res)
+        for (x, y) in [(x, y) for y in range(-M, H + M) for x in range(-M + 1, W + M - 1) if t(x, y) == 'calcada' and 'arvore' in (t(x + 1, y), t(x - 1, y))]: poe(x, y, 'erva')      # a rua acaba com rebordo antes da mata
         ARV = []; feito = set(); Lt = lambda x, y: t(x, y) if dentro(x, y) else None; dura = lambda x, y: Lt(x, y) in ('calcada', 'terra') or (x, y) in s.extra.get('jardim', ())
         for by in range(-M, H + M, 2):
             for bx in range(-M, W + M, 2):
