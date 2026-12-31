@@ -63,13 +63,13 @@ class S(Forma):
         C = redondo.arco(x, z, r, 180, 0, 4); v = 3 * 256 + 20
         for p, q in zip(C, C[1:]): self.f(PAR, [(p[0], h1, p[1]), (q[0], h1, q[1]), (q[0], h0, q[1]), (p[0], h0, p[1])], [(30, v), (60, v), (60, v + 80), (30, v + 80)], [(p[2], .5, p[3]), (q[2], .5, q[3]), (q[2], .3, q[3]), (p[2], .3, p[3])], (p[2] + q[2], 0, p[3] + q[3]))
         for a, b in ((h0, h0 + .1), (h1 - .1, h1)): self.bloco3(3, x - r * 1.35, x + r * 1.35, z - r * 1.35, z + r * 1.35, a, b)
-    def janela(self, a, b, z, h0, h1, folha=(4, 8, 20, 20), rec=.13, grade=False, frontao=True):
+    def janela(self, a, b, z, h0, h1, folha=(4, 8, 20, 20), rec=.1, grade=False, frontao=True):
         """janela encastrada: vidro recuado, ombreiras, verga e peitoril de pedra salientes."""
         e = self.esc; u0, v0, u1, v1 = [k * 16 for k in folha]; k = .075; o = .06
         self.f(VA, [(a, h1, z - rec), (b, h1, z - rec), (b, h0, z - rec), (a, h0, z - rec)], [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], [MEIA, MEIA, LUZ, LUZ], (0, 0, 1))
         self.faixa_lado(3, a, z - rec, z + o, h0, h1, True, (.9, .1, .1)); self.faixa_lado(3, b, z - rec, z + o, h0, h1, False, (-.9, .1, .1))
         for c, d, l in ((a - k, a, False), (b, b + k, True)): self.pano(3, c, d, z + o, h0, h1); self.faixa_lado(3, d if l else c, z, z + o, h0, h1, l)
-        self.bloco3(3, a - k - .03, b + k + .03, z, z + .13, h1, h1 + .1); self.tampa(3, a, b, z - rec, z, h0, (0, .7, .2)); self.bloco3(3, a - k - .03, b + k + .03, z, z + .15, h0 - .08, h0)
+        self.bloco3(3, a - k - .03, b + k + .03, z, z + (.13 if frontao else .08), h1, h1 + .08); self.tampa(3, a, b, z - rec, z, h0, (0, .7, .2)); self.bloco3(3, a - k - .03, b + k + .03, z, z + (.15 if frontao else .09), h0 - .07, h0)
         if frontao: m = (a + b) / 2; self.f(PAR, [(a - k, h1 + .1, z + .1), (b + k, h1 + .1, z + .1), (m + .07, h1 + .24, z + .1), (m - .07, h1 + .24, z + .1)], [(0, 800), (160, 800), (90, 770), (70, 770)], LUZ, (0, 0, 1))
 def sombra(F, x0, z0, x1, z1, s, l):
     """sombra no chao como a das casas do HeartGold: uma tira a frente e a mancha a leste."""
@@ -92,13 +92,14 @@ def arcada(F, x, y):
         F.bloco3(3, a - .02, b + .02, zf - .02, zf + .07, 0, .14); F.bloco3(3, a - .03, b + .03, zf - .02, zf + .07, SP - .07, SP + .03)
     for k in range(W):                                                 # arcos recortados, com arquivolta saliente
         m = x + k + .5; pt = lambda r, t: (m + r * math.cos(t), SP + r * math.sin(t))
+        for a, b in ((x + k, m - R), (m + R, x + k + 1)): F.pano(2, a, b, zf, SP, TOP)      # cantos por cima dos pilares
         for i in range(6):
-            (xa, ha), (xb, hb) = pt(R, A[i]), pt(R, A[i + 1]); a0 = x + k if i == 0 else xa; b0 = x + k + 1 if i == 5 else xb
+            (xa, ha), (xb, hb) = pt(R, A[i]), pt(R, A[i + 1]); a0, b0 = xa, xb
             F.f(PAR, [(a0, TOP, zf), (b0, TOP, zf), (xb, hb, zf), (xa, ha, zf)], [(a0 * e * 256 % 512, 520), (a0 * e * 256 % 512 + (b0 - a0) * e * 256, 520), (a0 * e * 256 % 512 + (xb - a0) * e * 256, 520 + (TOP - hb) * e * 244), (a0 * e * 256 % 512 + (xa - a0) * e * 256, 520 + (TOP - ha) * e * 244)], LUZ, (0, 0, 1))
             (xc, hc), (xd, hd) = pt(R + .1, A[i]), pt(R + .1, A[i + 1]); F.f(PAR, [(xc, hc, zf + .06), (xd, hd, zf + .06), (xb, hb, zf + .06), (xa, ha, zf + .06)], [(20, 790), (60, 790), (60, 830), (20, 830)], [(math.cos(A[i]) * .6, .6, .5), (math.cos(A[i + 1]) * .6, .6, .5), FRENTE, FRENTE], (0, 0, 1))
         F.bloco3(3, m - .06, m + .06, zf, zf + .11, SP + R - .03, SP + R + .15)
     # andar de cima, com janelas encastradas
-    F.moldura(x - .05, x + W + .05, zf, 1.42, 1.64, .13); H0, H1 = 1.78, 2.34
+    F.moldura(x - .05, x + W + .05, zf, 1.42, 1.64, .13); H0, H1 = 1.8, 2.44
     for a, b in ((x, x + 4), (x + 7, x + W)):
         F.pano(2, a, b, zf, 1.62, H0); F.pano(2, a, b, zf, H1, 2.66, LUZ, (0, -.4, .6)); n = int(b - a); us = [a] + [v for k in range(n) for v in (a + k + .23, a + k + .77)] + [b]
         for c, d in zip(us[::2], us[1::2]): F.pano(2, c, d, zf, H0, H1)
