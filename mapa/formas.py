@@ -4,6 +4,7 @@ Coordenadas em mosaicos da planta (podem ter casas decimais); alturas em mosaico
 egrass_u (porta), egrass_v (janela). As quatro texturas pequenas (16x16) NAO repetem: cada quad usa a textura inteira ou parte dela."""
 from genmapa import Y0, M_, orientar
 G, D, TELHA, TIJOLO, PORTA, JANELA = 'wall01_g', 'wall01_d', 'sea_rock', 'sea_line02', 'bridge_b', 'bridge_c'
+PERFIL = None
 class Forma:
     def __init__(self, zo=0): self.q = {}; self.zo = zo
     esc, ox, oz, xo = 1, 0, 0, 0
@@ -14,6 +15,7 @@ class Forma:
     def Z(self, z): return int(round((self.oz + (z - self.oz) * self.esc - self.zo - 16) * M_))
     def Y(self, h): return Y0 + int(round(h * self.esc * M_))
     def junta(self, mat, normal, vs, fora):
+        if PERFIL is not None: import traceback; q = [x.name for x in traceback.extract_stack(limit=9)[:-1]]; PERFIL[' '.join(q[-6:])] = PERFIL.get(' '.join(q[-6:]), 0) + 1
         if self.esc != 1 and mat in (G, D): vs = [tuple(v[:3]) + (int(v[3] * self.esc), int(v[4] * self.esc)) + tuple(v[5:]) for v in vs]
         self.q.setdefault(mat, []).append((normal, orientar(vs, fora)))
     # --- faces verticais ---

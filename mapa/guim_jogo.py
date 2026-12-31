@@ -361,7 +361,7 @@ def gerar_bloco(T, perm, ARV, CAIXAS, yo, pred, Wt=32, extra=None, alta=None, se
     for y in range(32):
         for x in range(Wt):
             t = T[y + yo][x]
-            if t != 'agua': forro.setdefault({'calcada': 'road01', 'terra': 'cliff01'}.get(t, 'grass01'), []).append((x, y))
+            if t != 'agua': forro.setdefault({'calcada': 'road01', 'terra': 'cliff01', 'penhasco': 'cliff01'}.get(t, 'grass01'), []).append((x, y))
     for c, cs in forro.items(): mat[c] = mat.get(c, []) + chao(cs, y=G.FUNDO)      # o mesmo material e o mesmo desenho do chao de cima, bem mais abaixo
     if forro_rua:                                      # a calcada estende-se um pouco por baixo do rebordo: nas juntas ve-se pedra e nao relva
         for (x0, y0, x1, y1) in G.retangulos(loc(cel('calcada'))):

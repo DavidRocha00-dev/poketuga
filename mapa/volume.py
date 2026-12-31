@@ -86,6 +86,25 @@ class Solto:
             m, info = solto.modelo('pt_' + s.nome[:12], MATS, solto.relativo(r, cx, cz, s.h), no_()); i = numero(len(MODELOS)); MODELOS.append(m); TEXS[i] = set(x[1] for x in MATS if r.get(x[0])); NOMES.append((s.nome, info['quads'], info['bytes']))
             if s.chave: CHAVES[s.chave] = i
         USO.setdefault(i, set()).add(ZONA[0]); F.q.setdefault('__regs__', []).append(solto.registo(i, cx, cz, s.h))
+CORES = [(246, 248, 250), (184, 192, 202), (204, 62, 54), (24, 22, 28), (112, 166, 148), (82, 102, 134), (232, 186, 80), (92, 98, 112)]      # branco, cinza, vermelho, preto, cobre, ferro, amarelo, ardosia
+_G = [None]
+def cores_lisas(): return [[8 + x // 8 + 4 * (y // 16) for x in range(32)] for y in range(32)]
+def cor_lisa(u, v):
+    """coordenada na textura de metal -> o mesmo tom em cores_lisas()."""
+    import rota3_tex as R3T
+    if _G[0] is None: _G[0] = R3T.metal()
+    g = _G[0]; c = R3T.PAL_METAL[g[int(v / 16) % len(g)][int(u / 16) % len(g[0])]]; k = min(range(8), key=lambda i: sum((a - b) ** 2 for a, b in zip(c, CORES[i]))); return (k % 4 * 128 + 64, k // 4 * 256 + 128)
+class NoChao(Solto):
+    """peca desenhada no modelo do chao, para nao gastar a memoria dos predios. So metal liso, granito e laje; a zona tem de ligar a textura cores_lisas() a pond_un, com as cores CORES do 9.o lugar da paleta em diante. Sem sombra."""
+    CHAO = {MET: 'bridge_c', PED: 'wall01_g', PAR: 'wall01_g', LAJE: 'wall01_d'}
+    def __enter__(s): s.liga, s.q, s.h0, s.plano = LIGA, s.F.q, getattr(s.F, "h0", 0), getattr(s.F, 'plano', False); s.F.q = {}; s.F.solto = True; s.F.h0 = s.h; s.F.plano = False; return s.F
+    def __exit__(s, *a):
+        F = s.F; q, F.q = F.q, s.q; F.solto = False; F.plano = s.plano; F.h0 = s.h0
+        if a[0]: return
+        for m, l in q.items():
+            if m == SOM: continue
+            if m == MET: l = [(n, [tuple(v[:3]) + cor_lisa(sum(w[3] for w in vs) / 4, sum(w[4] for w in vs) / 4) + tuple(v[5:]) for v in vs]) for n, vs in l]
+            F.q.setdefault(s.CHAO.get(m, m), []).extend(l)
 def tira_registos(extra): return b''.join(extra.pop('__regs__', [])) if extra else b''
 # ---------- pecas ----------
 LUZ, FRENTE, LESTE, OESTE, ESC, MEIA = (0, .8, .6), (0, .35, .94), (.8, .5, .3), (-.8, .5, .3), (0, -.9, .1), (0, -.1, .9)
@@ -198,14 +217,14 @@ def moita(F, cx, cz, rx, rz, h, base=0, mat=MOI, n=8, aneis=((1, .0), (.98, .45)
             if math.sin(m) < -.5 and a1 < .9: continue
             P = lambda k, r, a: (cx + rx * r * q(math.cos(k)), base + h * a, cz + rz * r * q(math.sin(k))); N = lambda k, r, a: (math.cos(k) * (1 - a * .8), .25 + a, math.sin(k) * (1 - a * .8)); L = int(2 * math.pi * max(rx, rz) / n * e * 256); u = i * L % 256; va, vb = int(h * e * 256 * (1 - a1)), int(h * e * 256 * (1 - a0)) + 60
             f(F, mat, [P(t, r1, a1), P(s, r1, a1), P(s, r0, a0), P(t, r0, a0)], [(u, va), (u + L, va), (u + L, vb), (u, vb)], [N(t, r1, a1), N(s, r1, a1), N(s, r0, a0), N(t, r0, a0)], (math.cos(m), .5, math.sin(m)))
-def torno(F, cx, cz, perfil, mat=PED, n=8, uv=None, topo=None):
+def torno(F, cx, cz, perfil, mat=PED, n=8, uv=None, topo=None, tras=False):
     """peca redonda torneada. perfil: [(raio, altura)] de baixo para cima."""
     e = F.esc
     for (r0, a0), (r1, a1) in zip(perfil, perfil[1:]):
         d = (r0 - r1) / max(.02, a1 - a0)
         for i in range(n):
             t, s = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n; m = (t + s) / 2
-            if math.sin(m) < -.6 and a1 > a0 + .02: continue
+            if math.sin(m) < -.6 and a1 > a0 + .02 and not tras: continue
             P = lambda k, r, a: (cx + r * math.cos(k), a, cz + r * math.sin(k)); N = lambda k: (math.cos(k), .35 + min(2, d), math.sin(k)); L = int(2 * math.pi * max(r0, r1) / n * e * 256); u = i * L % 512; V = max(16, int((a1 - a0) * e * 256))
             f(F, mat, [P(t, r1, a1), P(s, r1, a1), P(s, r0, a0), P(t, r0, a0)], uv or [(u, 20), (u + L, 20), (u + L, 20 + V), (u, 20 + V)], [N(t), N(s), N(s), N(t)], (math.cos(m), .4 + min(2, d), math.sin(m)))
     if topo: disco(F, cx, cz, perfil[-1][0], perfil[-1][1], topo, n + n % 2)

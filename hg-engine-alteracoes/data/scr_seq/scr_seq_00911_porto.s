@@ -79,6 +79,10 @@ scrdef scr_porto_54
 scrdef scr_porto_55
 scrdef scr_porto_56
 scrdef scr_porto_57
+scrdef scr_porto_58
+scrdef scr_porto_59
+scrdef scr_porto_60
+scrdef scr_porto_61
 scrdef_end
 
 .macro placa_porto msg
@@ -308,5 +312,17 @@ scr_porto_56:
 	end
 scr_porto_57:
 	simple_npc_msg 62
+	end
+scr_porto_58:
+	simple_npc_msg 63
+	end
+scr_porto_59:
+	simple_npc_msg 64
+	end
+scr_porto_60:
+	simple_npc_msg 65
+	end
+scr_porto_61:
+	simple_npc_msg 66
 	end
 	.balign 4

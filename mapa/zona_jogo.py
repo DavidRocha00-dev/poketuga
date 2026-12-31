@@ -161,7 +161,7 @@ class Zona:
         perm = [[{'alta': 2, 'agua': 0x15, 'penhasco': 0x8000}.get(v, 0) for v in l] for l in T]
         for (x, y), v in res.items():
             if dentro(x, y): perm[y + M][x + M] = v
-        for (x, y) in s.pontes: perm[y + M][x + M] = 0
+        for (x, y) in s.pontes: perm[y + M][x + M] = 0x8000 if (x, y) in getattr(PV, 'PONTE_FECHADA', ()) else 0
         for (x, y) in feito: perm[y + M][x + M] = 0x8000
         for (bx, by) in ARV:
             for x in (bx, bx + 1):
@@ -184,7 +184,7 @@ class Zona:
         (xa, ya), (xb, yb) = sorted(q['portas']); h = s.nivel(q['x'], q['y'] + q['h'] // 2)
         if xa == xb:
             ya, yb = min(ya, yb), max(ya, yb); predio(r2[0:48], xa - 18, yb - 5, xa, yb - 3, h)
-            for i in (0, 1): res[(xa + i, yb)] = VIRADA['N']; res[(xa + i, ya)] = VIRADA['S']; [poe(xa + i, y, 'terra') for y in range(q['y'], q['y'] + 3)]      # a estrada segue ate debaixo do telhado
+            for i in (0, 1): res[(xa + i, yb)] = VIRADA['N']; res[(xa + i, ya)] = VIRADA['S']; [poe(xa + i, y, getattr(s.PV, 'CHAO_PASSAGEM', 'terra')) for y in range(q['y'], q['y'] + 3)]      # a estrada segue ate debaixo do telhado
         else:
             predio(r9[:48], xb - 6, yb - 13, xb - 3, yb, h)
             for i in (0, 1): res[(xa, ya + i)] = VIRADA['L']; res[(xb, yb + i)] = VIRADA['O']
@@ -330,6 +330,7 @@ class Zona:
             out[(c, r)], inf = gerar([fx(q) for q in s.T], [fx(q) for q in s.perm], [(x - 32 * c, y + M) for x, y in s.ARV if 32 * c <= x < 32 * c + 32], [], j0, s.pred.get((c, r), b''), extra=s.formas(c, r),
                 relevo=lambda m: relevo.relevar(m, 32 * c, 32 * r, s.nivel, s.CORTES_X, s.CORTES_Z, s.nivel_agua), alturas=s.bdhc(c, r), molde=molde, sem_borda=canto, forro_rua=True, fora=lambda x, y: s.T[y][x + i0] if 0 <= x + i0 < s.EW else None,
                 alta=set((x - i0, y) for y in range(s.EH) for x in range(i0 - 1, i0 + 33) if 0 <= x < s.EW and s.T[y][x] == 'alta'))
+            if inf['bytes'] >= 61440: import formas as FM; FM.PERFIL = {}; print('POR MATERIAL', c, r, {k: len(v) for k, v in s.formas(c, r).items()}); [print('  PF', n, k) for k, n in sorted(FM.PERFIL.items(), key=lambda t: -t[1])[:25]]
             print(s.nome, (c, r), inf); assert inf['bytes'] < 61440, ('modelo grande demais para o jogo', s.nome, c, r)
         G.SEM_MARGEM.clear(); return out
     def g_(s, q): return (s.GX + q[0], s.GY + q[1])

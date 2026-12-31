@@ -19,17 +19,18 @@ def corpo(F, faixa, a, b, z0, zf, h, cume=.8, plano=None):
     else:
         F.bloco(faixa, a, z0, b, zf, h, topo=False, acaba=True)
         for u in (a, b - .28): F.parede(SILHAR, u, u + .28, zf + .05, 0, h)
-    if plano:                                                                # telhado de ardosia (ou zinco) de quatro aguas, baixo, com cumeeira clara
-        F.caixa_de(V.MET, plano, a - .06, z0 - .06, b + .06, zf + .06, .14, base=h - .02); g, t = h + .12, h + 1.0; m = (z0 + zf) / 2 - .2; c = (zf - z0) / 2; p = pts(plano)
-        V.f(F, V.MET, [(a + c, t, m), (b - c, t, m), (b, g, zf), (a, g, zf)], p, (0, .75, .65), (0, .7, .7)); V.f(F, V.MET, [(a, g, z0), (b, g, z0), (b - c, t, m), (a + c, t, m)], p, (0, .95, -.3), (0, 1, -.3))
-        V.f(F, V.MET, [(a, g, z0), (a + c, t, m), (a + c, t, m), (a, g, zf)], p, (-.75, .65, .1), (-.7, .7, 0)); V.f(F, V.MET, [(b - c, t, m), (b, g, z0), (b, g, zf), (b, g, zf)], p, (.75, .65, .1), (.7, .7, 0))
-        F.caixa_de(V.MET, CIN, a + c, m - .06, b - c, m + .06, .08, base=t - .03)
-        for k in range(1, 6):                                                # fiadas da ardosia
-            q = k / 6; z, y, d = zf + (m - zf) * q, g + (t - g) * q, c * q; V.f(F, V.MET, [(a + d, y + .05, z), (b - d, y + .05, z), (b - d, y + .01, z + .07), (a + d, y + .01, z + .07)], pts(NEGRO if plano == ARDO else ARDO), (0, .7, .7), (0, .7, .7))
+    if plano: telhado_liso(F, a - .1, z0 - .1, b + .1, zf + .12, h - .04, h + 1.0, plano)
     else: F.telhado_ew(a - .08, z0 - .08, b + .08, zf + .1, h, h + cume)
     V.moldura(F, a, b, zf + .02, h - .22, h, .12)
+def telhado_liso(F, a, z0, b, z1, h0, h1, cor, n=5):
+    """telhado de ardosia ou zinco: duas aguas, fiadas escuras de ponta a ponta, cumeeira e beira grossa, empenas de granito."""
+    m = (z0 + z1) / 2; c2 = pts(NEGRO if cor == ARDO else ARDO); p = pts(cor); H = lambda q: h0 + (h1 - h0) * q
+    for k in range(n):
+        q, w = k / n, (k + 1) / n; za, zb = z1 + (m - z1) * q, z1 + (m - z1) * w; V.f(F, V.MET, [(a, H(w), zb), (b, H(w), zb), (b, H(q) + .07, za), (a, H(q) + .07, za)], p, (0, .8, .6), (0, .7, .7)); V.f(F, V.MET, [(a, H(q) + .07, za), (b, H(q) + .07, za), (b, H(q) - .05, za + .01), (a, H(q) - .05, za + .01)], c2, (0, .2, 1), (0, 0, 1))
+    V.f(F, V.MET, [(a, h0, z0), (b, h0, z0), (b, h1, m), (a, h1, m)], p, (0, .95, -.2), (0, 1, -.3)); F.caixa_de(V.MET, CIN if cor == ARDO else ARDO, a, m - .09, b, m + .09, .12, base=h1 - .04)
+    F.empena_lado(a + .1, z0, z1, h0, h1 - .04, False); F.empena_lado(b - .1, z0, z1, h0, h1 - .04, True)
 def cupula(F, cx, cz, r, h, alt=1.0, cor=COBRE, n=9, lant=True):
-    V.torno(F, cx, cz, [(r * 1.08, h), (r, h + .12), (r * .9, h + alt * .5), (r * .5, h + alt * .9), (.08, h + alt * 1.05)], V.MET, n, pts(cor))
+    V.torno(F, cx, cz, [(r * 1.08, h), (r * .9, h + alt * .5), (r * .5, h + alt * .9), (.05, h + alt * 1.05)], V.MET, n, pts(cor), tras=True)
     if lant: V.torno(F, cx, cz, [(.14, h + alt), (.12, h + alt + .35), (.02, h + alt + .7)], V.MET, 6, pts(BRAN))
 def porta_jogo(F, m, zf): V.porta_casa(F, m, zf)
 def camara_porto(F, q):
@@ -75,7 +76,7 @@ def igreja_azul(F, q):
         m = (a + b) / 2; F.caixa(a, zf - 5, b, zf, h, topo=False); F.telhado_ns(a - .06, zf - 5.1, b + .06, zf - .1, h, h + .95, empena=False); F.empena_sul(a - .02, b + .02, zf + .03, h, h + 1.1); V.moldura(F, a, b, zf, h - .22, h, .13); F.vao(PMAD, m - .55, m + .55, zf, 0, 1.5); V.moldura(F, m - .8, m + .8, zf, 1.54, 1.7, .16); jan(F, m - .48, m + .48, zf, 1.95, 3.1)
         for u in (a + .1, b - .1): V.bloco3(F, SILHAR, u - .14, u + .14, zf, zf + .14, 0, h - .2); F.urna(u, zf - .1, h)
     F.bloco(CREME, x + 3.78, zf - 3, x + 4.62, zf - .1, 2.9, acaba=True); F.vao(PVERDE, x + 3.88, x + 4.52, zf - .1, 0, 1.2); jan(F, x + 3.9, x + 4.5, zf - .1, 1.7, 2.4)
-    a, b = x + 7.0, x + 8.85; F.caixa(a, zf - 4.2, b, zf - .15, 2.9); F.sul(AZUL, a + .15, b - .12, zf - .1, .35, 2.6); V.moldura(F, a, b, zf - .12, 2.68, 2.86, .1); V.sombra(F, x + .15, zf - 5, b, zf + .1, .25, .8)
+    a, b = x + 7.0, x + 8.85; F.caixa(a, zf - 4.2, b, zf - .15, 2.9, topo=False); F.telhado_ew(a - .05, zf - 4.25, b + .05, zf - .05, 2.85, 3.5); F.sul(AZUL, a + .15, b - .12, zf - .1, .35, 2.6); V.moldura(F, a, b, zf - .12, 2.68, 2.86, .1); V.sombra(F, x + .15, zf - 5, b, zf + .1, .25, .8)
 def almas(F, q):
     """Capela das Almas: azulejo azul de alto a baixo e duas sineiras pequenas."""
     x, zf, w = frente(q); a, b = x + .3, x + w - .3; m = x + w / 2; F.bloco(CAL, a, zf - 5, b, zf, 2.9, topo=False); F.telhado_ns(a - .06, zf - 5.1, b + .06, zf - .1, 2.9, 4.0, empena=False); F.sul(AZUL, a + .3, b - .3, zf + .04, .3, 2.75); F.empena_sul(a + 1.2, b - 1.2, zf + .05, 2.95, 3.9)
@@ -86,8 +87,8 @@ def almas(F, q):
     V.sombra(F, a, zf - 5, b, zf + .1, .22, .75)
 def cristal(F, q):
     """Palacio de Cristal: pavilhao redondo com uma cupula enorme de cobre, aos gomos, e claraboias."""
-    x, zf, w = frente(q); cx, cz, r = x + w / 2, zf - 3.9, 3.95; V.torno(F, cx, cz, [(r + .5, 0), (r + .5, 1.5)], V.MET, 18, pts(BRAN)); V.torno(F, cx, cz, [(r + .72, 1.45), (r + .72, 1.68), (r + .1, 1.9)], V.PED, 18)
-    V.torno(F, cx, cz, [(r + .1, 1.85), (r * .93, 2.9), (r * .72, 3.8), (r * .4, 4.45), (.5, 4.7)], V.MET, 18, pts(COBRE)); V.torno(F, cx, cz, [(.62, 4.65), (.6, 5.1), (.7, 5.15), (.1, 5.6)], V.MET, 8, pts(BRAN))
+    x, zf, w = frente(q); cx, cz, r = x + w / 2, zf - 4.35, 3.55; V.torno(F, cx, cz, [(r + .5, 0), (r + .5, 1.5)], V.MET, 18, pts(BRAN)); V.torno(F, cx, cz, [(r + .72, 1.45), (r + .72, 1.68), (r + .1, 1.9)], V.PED, 18)
+    V.torno(F, cx, cz, [(r + .1, 1.85), (r * .93, 2.9), (r * .72, 3.8), (r * .4, 4.45), (.5, 4.7)], V.MET, 18, pts(COBRE), tras=True); V.torno(F, cx, cz, [(.62, 4.65), (.6, 5.1), (.7, 5.15), (.1, 5.6)], V.MET, 8, pts(BRAN))
     for i in range(7):
         t = math.pi * (i + .5) / 7; c, s = math.cos(t), math.sin(t)
         if s < .3: continue
@@ -97,7 +98,7 @@ def cristal(F, q):
         if math.sin(t) < -.45: continue
         P = [(cx + R_ * math.cos(t), h, cz + R_ * math.sin(t)) for R_, h in ((r + .12, 1.92), (r * .95, 2.95), (r * .74, 3.86), (r * .41, 4.5))]
         for p, o in zip(P, P[1:]): dx, dz = -math.sin(t) * .05, math.cos(t) * .05; V.f(F, V.MET, [(o[0] - dx, o[1], o[2] - dz), (o[0] + dx, o[1], o[2] + dz), (p[0] + dx, p[1], p[2] + dz), (p[0] - dx, p[1], p[2] - dz)], pts(BRAN), (0, .8, .5), (math.cos(t), .8, math.sin(t)))
-    F.caixa(cx - 1.4, cz + r - .6, cx + 1.4, zf + .1, 1.9); F.vao(PMAD, cx - .8, cx + .8, zf + .1, 0, 1.5); F.empena_sul(cx - 1.5, cx + 1.5, zf + .12, 1.9, 2.6); V.sombra(F, cx - r, cz - r + 1, cx + r, zf, .2, 1.2)
+    F.caixa(cx - 1.35, cz + r - .4, cx + 1.35, zf + .12, 2.0, topo=False); F.telhado_ns(cx - 1.45, cz + r - .8, cx + 1.45, zf + .1, 1.95, 2.75, empena=False); F.empena_sul(cx - 1.4, cx + 1.4, zf + .16, 1.95, 2.8); F.vao(PMAD, cx - .75, cx + .75, zf + .12, 0, 1.5); V.anel(F, cx, .95, .85, .6, .13, zf + .12, .12); V.sombra(F, cx - r, cz - r + 1, cx + r, zf, .2, 1.2)
 def musica(F, q):
     """Casa da Musica: um bloco branco facetado, de esquinas cortadas, com um janelao em cima e outro ao lado."""
     x, zf, w = frente(q); m = x + w / 2; Z = zf - 1.0; P = {'a': (m - 2.6, 0, Z), 'b': (m + 2.9, 0, Z), 'c': (m - 4.7, 2.3, Z - .4), 'd': (m + 4.6, 1.9, Z - .3), 'e': (m - 3.6, 4.7, Z - 1.1), 'f': (m + 3.4, 4.4, Z - 1.2), 'g': (m - 3.2, 4.8, Z - 4.4), 'h': (m + 3.0, 4.5, Z - 4.4), 'i': (m - 4.6, 2.2, Z - 4.2), 'j': (m + 4.6, 2.0, Z - 4.2), 'k': (m + .4, 1.2, Z + .45)}
@@ -118,7 +119,7 @@ def bolhao(F, q):
     F.caixa(m - 1.6, zf - 1.2, m + 1.6, zf + .12, 3.4); zc = zf + .12; V.porta_casa(F, m, zc); jan(F, m - 1.35, m - .45, zc, 1.85, 2.9); jan(F, m + .45, m + 1.35, zc, 1.85, 2.9); F.vao(RELOGIO, m - .32, m + .32, zc, 2.1, 2.75); F.empena_sul(m - 1.7, m + 1.7, zc + .03, 3.4, 4.3); V.sombra(F, a, zf - 4.6, b, zf + .1, .25, .9)
 def majestic(F, q):
     """Cafe Majestic: fachada estreita arte nova, de marmore creme, com um arco e grinaldas. Entra-se."""
-    x, z0, w = frente(q); zf = z0 - .97; m = x + w / 2; a, b = x + .08, x + w - .08; F.bloco(CREME, a, zf - 3.2, b, zf, 3.0, acaba=True); V.porta_casa(F, m, zf)
+    x, z0, w = frente(q); zf = z0 - .97; m = x + w / 2; a, b = x + .08, x + w - .08; F.bloco(CREME, a, zf - 3.2, b, zf, 3.0, topo=False, acaba=True); F.telhado_ew(a - .04, zf - 3.25, b + .04, zf - .2, 2.95, 3.7); V.porta_casa(F, m, zf)
     V.anel(F, m, 1.75, 1.02, .72, .13, zf, .16, 0, 180, 9)
     for u in (a + .14, b - .14): V.bloco3(F, SILHAR, u - .14, u + .14, zf, zf + .14, 0, 2.9); V.torno(F, u, zf + .05, [(.16, 2.9), (.2, 3.1), (.05, 3.4)], V.PED, 6)
     jan(F, m - .45, m + .45, zf, 1.95, 2.85); V.anel(F, m, 3.05, .75, .5, .16, zf - .06, .12, 0, 180, 7); F.caixa_de(V.MET, VERM, a + .1, zf + .1, b - .1, zf + .5, .06, base=1.66); V.sombra(F, a, zf - 3.2, b, zf + .1, .18, .6)
@@ -139,7 +140,7 @@ def dragao(F, q):
     F.caixa_de(V.MET, FERRO, cx - 1.5, cz + B_ - .5, cx + 1.5, cz + B_ + .35, 1.7); F.vao(PMAD, cx - .75, cx + .75, cz + B_ + .36, 0, 1.4); V.sombra(F, cx - A * .7, cz - 1, cx + A * .8, cz + B_ + .2, .25, 1.4)
 def se_porto(F, q):
     """Se do Porto: igreja-fortaleza, com ameias, duas torres macicas de cupula e a rosacea."""
-    x, zf, w = frente(q); lt = 2.7; a, b = x + .2, x + w - .2; m = x + w / 2; h, ht = 3.4, 5.0; F.caixa(a + lt - .1, zf - 5.4, b - lt + .1, zf - .3, h); z = zf - .3
+    x, zf, w = frente(q); lt = 2.7; a, b = x + .2, x + w - .2; m = x + w / 2; h, ht = 3.4, 5.0; F.caixa(a + lt - .1, zf - 5.4, b - lt + .1, zf - .3, h, topo=False); F.telhado_ns(a + lt - .15, zf - 5.5, b - lt + .15, zf - .75, h - .1, h + .95, empena=False); z = zf - .3
     F.vao(PMAD, m - .8, m + .8, z, 0, 1.6); V.moldura(F, m - 1.15, m + 1.15, z, 1.62, 1.8, .2); F.empena_sul(m - 1.05, m + 1.05, z + .16, 1.8, 2.3)
     for u in (m - 1.0, m + 1.0): V.bloco3(F, SILHAR, u - .12, u + .12, z, z + .2, 0, 1.62)
     V.anel(F, m, 2.85, .62, .62, .13, z, .12, 0, 360, 8); F.vao(ROSA, m - .5, m + .5, z, 2.35, 3.35); u = a + lt
@@ -165,21 +166,26 @@ def sao_francisco(F, q):
     for u, d in ((a - .7, 1), (b - .1, 1)): F.caixa(u, zf - 4.6, u + .8, zf - .5, 1.9)
     F.vao(PMAD, m - .65, m + .65, zf, 0, 1.5); V.anel(F, m, 1.0, .72, .74, .13, zf, .16); V.anel(F, m, 2.72, .95, .95, .16, zf, .14, 0, 360, 12); F.vao(ROSA, m - .8, m + .8, zf, 1.92, 3.52); V.sombra(F, a - .7, zf - 4.6, b + .7, zf + .2, .25, .9)
 def ferro(F, q):
-    """Ginasio do Porto: um arco de ponte de ferro que ainda nao fecha, com andaimes e grua, por cima da oficina da Engenheira. Entra-se."""
-    x, z0, w = frente(q); zf = z0 - .97; m = x + w / 2; a, b = x + .4, x + w - .4; F.caixa(m - 3.1, zf - 3.4, m + 3.1, zf, 2.1); V.moldura(F, m - 3.1, m + 3.1, zf, 1.9, 2.1, .12); V.porta_casa(F, m, zf); F.caixa_de(V.MET, VERM, m - 1.4, zf + .05, m + 1.4, zf + .32, .3, base=1.95)
+    """Ginasio do Porto: a oficina de ferro da Engenheira, com cobertura de chapa e claraboias, entre os dois pes do arco. O arco e a grua sao desenhados no chao (arco_ginasio). Entra-se."""
+    x, z0, w = frente(q); zf = z0 - .97; m = x + w / 2; a, b = m - 3.1, m + 3.1; F.caixa(a, zf - 3.6, b, zf, 2.1, topo=False); telhado_liso(F, a - .12, zf - 3.7, b + .12, zf + .15, 2.08, 3.1, CIN, 4); V.moldura(F, a, b, zf, 1.86, 2.04, .12); V.porta_casa(F, m, zf); F.caixa_de(V.MET, VERM, m - 1.4, zf + .05, m + 1.4, zf + .32, .3, base=1.7)
     for u in (m - 2.6, m + 1.4): jan(F, u, u + 1.2, zf, .5, 1.6)
+    for u in (m - 1.9, m + 1.0): F.caixa_de(V.MET, FERRO, u, zf - 1.3, u + .9, zf - .55, .22, base=2.55)
+    V.sombra(F, a, zf - 3.6, b, zf + .1, .25, .8)
+def arco_ginasio(F, q):
+    """o arco de ponte que ainda nao fecha: duas costelas de ferro com trelica, pes de granito e a grua com a peca que falta."""
+    x, z0, w = frente(q); zf = z0 - .97; m = x + w / 2; a, b = x + .4, x + w - .4; Z = zf - .75; D = .55; n = 12
     for u in (a, b - 1.5): F.caixa(u, zf - 2.6, u + 1.5, zf + .1, 2.9); V.moldura(F, u, u + 1.5, zf + .1, 2.72, 2.92, .1)
-    n = 12; Z = zf - .75; arco = lambda t, e: (m + (w / 2 - 1.3) * math.cos(math.pi * (1 - t)), 2.3 + (3.6 + e) * math.sin(math.pi * t) + e, Z)
+    P = lambda k, e: (m - (w / 2 - 1.25 + e * .5) * math.cos(math.pi * k / n), 2.5 + (3.4 + e) * math.sin(math.pi * k / n))
+    def viga(p, r_, g, z, cor=FERRO):                                         # viga cheia: frente e cima, com os cantos partilhados
+        V.f(F, V.MET, [(p[0], p[1] + g, z), (r_[0], r_[1] + g, z), (r_[0], r_[1], z), (p[0], p[1], z)], pts(cor), V.LUZ, (0, 0, 1)); V.f(F, V.MET, [(p[0], p[1] + g, z - D), (r_[0], r_[1] + g, z - D), (r_[0], r_[1] + g, z), (p[0], p[1] + g, z)], pts(ARDO), (0, 1, .1), (0, 1, .1))
     for k in range(n):
-        if k in (6, 7): continue                                              # falta a peca do fecho
-        t, s = k / n, (k + 1) / n
-        for e in (0, .62):
-            p, r = arco(t, e), arco(s, e); V.f(F, V.MET, [(p[0], p[1] + .13, Z), (r[0], r[1] + .13, Z), (r[0], r[1] - .06, Z), (p[0], p[1] - .06, Z)], pts(FERRO), V.LUZ, (0, 0, 1)); V.f(F, V.MET, [(p[0], p[1] + .13, Z - .5), (r[0], r[1] + .13, Z - .5), (r[0], r[1] + .13, Z), (p[0], p[1] + .13, Z)], pts(FERRO), (0, 1, 0), (0, 1, .1))
-        p, r = arco(t, .05), arco(s, .66); V.f(F, V.MET, [(p[0] - .05, p[1], Z + .02), (p[0] + .05, p[1], Z + .02), (r[0] + .05, r[1], Z + .02), (r[0] - .05, r[1], Z + .02)], pts(FERRO), V.LUZ, (0, 0, 1))
-        if k % 2 == 0: p = arco(t, 0); (p[1] > 2.6 and F.caixa_de(V.MET, FERRO, p[0] - .06, Z - .3, p[0] + .06, Z - .2, p[1] - 2.1, base=2.1))
-    p, r = arco(6 / n, .5), arco(8 / n, .5); F.caixa_de(V.MET, AMAR, m + .1, Z - .3, m + 1.5, Z - .15, .5, base=4.9)      # a peca suspensa
-    F.caixa_de(V.MET, AMAR, b - 1.0, zf - 2.0, b - .7, zf - 1.7, 5.2, base=2.9); F.caixa_de(V.MET, AMAR, m - .4, zf - 2.0, b + .5, zf - 1.75, .24, base=7.9); F.caixa_de(V.MET, NEGRO, m + .75, zf - 1.9, m + .8, zf - 1.86, 2.5, base=5.4); F.caixa_de(V.MET, CIN, b - .3, zf - 2.05, b + .5, zf - 1.7, .5, base=7.45)
-    V.sombra(F, m - 3.1, zf - 3.4, m + 3.1, zf + .1, .25, .8)
+        if k in (6, 7): continue                                              # o vao do fecho: e aqui que falta a peca
+        viga(P(k, 0), P(k + 1, 0), .2, Z); viga(P(k, .95), P(k + 1, .95), .2, Z)
+        p, r_ = (P(k, .1), P(k + 1, 1.0)) if k % 2 else (P(k, 1.0), P(k + 1, .1)); V.f(F, V.MET, [(p[0] - .07, p[1], Z - .02), (p[0] + .07, p[1], Z - .02), (r_[0] + .07, r_[1], Z - .02), (r_[0] - .07, r_[1], Z - .02)], pts(FERRO), V.LUZ, (0, 0, 1))
+    for k in (6, 8): p, r_ = P(k, 0), P(k, 1.1); F.caixa_de(V.MET, FERRO, p[0] - .1, Z - D, p[0] + .1, Z + .02, r_[1] - p[1], base=p[1])
+    for k in (2, 3, 4, 5, 9, 10): p = P(k, 0); F.caixa_de(V.MET, FERRO, p[0] - .06, Z - .3, p[0] + .06, Z - .2, max(.1, p[1] - 2.6), base=2.6)
+    p = P(7, .9); F.caixa_de(V.MET, AMAR, p[0] - .75, Z - .35, p[0] + .75, Z - .1, .5, base=p[1] - .3); F.caixa_de(V.MET, NEGRO, p[0] - .03, Z - .25, p[0] + .03, Z - .2, 7.9 - p[1] - .2, base=p[1] + .2)
+    F.caixa_de(V.MET, AMAR, b - 1.0, zf - 2.0, b - .7, zf - 1.7, 5.4, base=2.9); F.caixa_de(V.MET, AMAR, m - .6, Z - .35, b + .4, Z - .1, .24, base=7.9); F.caixa_de(V.MET, CIN, b - .4, Z - .5, b + .4, Z, .5, base=7.45)
 def narrow(F, q):
     """casa estreita do Porto: tres pisos, azulejo, varandas de ferro e mansarda. Entra-se."""
     x, z0, w = frente(q); zf = z0 - .97; m = x + w / 2; a, b = x + .1, x + w - .1; F.bloco(CAL, a, zf - 3.0, b, zf, 3.9, topo=False, acaba=True); F.sul(AZUL, a + .25, b - .25, zf + .03, 1.7, 3.75); F.telhado_ew(a - .08, zf - 3.1, b + .08, zf + .1, 3.9, 4.7)
@@ -187,27 +193,26 @@ def narrow(F, q):
     F.parede(SILHAR, a + .25, b - .25, zf + .04, 0, 1.68); V.porta_casa(F, m, zf + .04); V.varanda(F, m - .95, m + .95, zf + .04, 1.95, .3)
     for u in (m - .98, m + .06): jan(F, u, u + .92, zf + .05, 1.98, 2.85); jan(F, u, u + .92, zf + .05, 3.0, 3.65)
     V.moldura(F, a, b, zf + .02, 3.7, 3.92, .12); V.sombra(F, a, zf - 3.0, b, zf + .1, .18, .6)
-def ribeira(F, q):
-    """quarteirao da Ribeira: casas altas e estreitas, cada uma da sua cor e altura, com arcos em baixo e varandas. Uma delas abre."""
-    x, zf, w = frente(q); k0 = 0; abre = True; Z = zf - .97; L = [(SALMAO, 4.3), (AZUL, 3.7), (CREME, 4.7), (CAL, 4.0)]; L = L[k0 % 2:] + L[:k0 % 2]; e = 3.62
-    if abre: L = [(CREME, 4.2), (SALMAO, 4.8), (AZUL, 4.0)]
-    for i, (c, h) in enumerate(L):
-        a = x + .06 + e * i; b = a + e - .02; m = (a + b) / 2; F.bloco(CAL if c == AZUL else c, a, Z - 2.6, b, Z, h, topo=False, acaba=(i in (0, 2))); F.telhado_ew(a - .03, Z - 2.7, b + .03, Z + .12, h, h + .7)
-        if c == AZUL: F.sul(AZUL, a + .1, b - .1, Z + .02, 1.5, h - .1)
-        F.parede(SILHAR, a, b, Z + .02, 0, 1.45)
-        if i != 1: F.vao(ARCO, m - .5, m + .5, Z + .03, 0, 1.3)
-        for hh in ([1.75, 2.85] if h < 4.3 else [1.7, 2.7, 3.55]):
-            for u in (m - 1.25, m + .33): jan(F, u, u + .92, Z + .03, hh, hh + .72)
-        (i == 1 and V.varanda(F, a + .25, b - .25, Z + .02, 1.62, .26))
-    V.porta_casa(F, x + 5.5, Z + .04)
-    V.sombra(F, x + .1, Z - 2.6, x + w - .1, Z + .1, .22, .9)
+RIBEIRA = {'creme': (CREME, 4.2, None), 'rosa': (SALMAO, 4.8, None), 'azulejo': (AZUL, 4.0, None), 'cal': (CAL, 4.5, None), 'vermelha': (CAL, 4.4, VERM), 'verde': (CAL, 3.9, COBRE)}
+def casa_ribeira(F, a, zf, cor, abre):
+    """uma casa da Ribeira: alta e estreita, arco ou porta em baixo, janelas em filas e uma varanda. zf: linha da frente."""
+    c, h, tinta = RIBEIRA[cor]; b = a + 3.6; m = (a + b) / 2; F.bloco(CAL if c == AZUL else c, a, zf - 2.6, b, zf, h, topo=False, acaba=True); F.telhado_ew(a - .02, zf - 2.7, b + .02, zf + .12, h, h + .7)
+    if c == AZUL: F.sul(AZUL, a + .1, b - .1, zf + .02, 1.5, h - .1)
+    if tinta: F.sul(V.MET, a + .08, b - .08, zf + .02, 1.5, h - .1, uv=tinta)
+    F.parede(SILHAR, a, b, zf + .02, 0, 1.45)
+    if abre: V.porta_casa(F, m, zf + .04)
+    else: F.vao(ARCO, m - .5, m + .5, zf + .03, 0, 1.3)
+    for hh in ([1.75, 2.85] if h < 4.3 else [1.7, 2.7, 3.55]):
+        for u in (m - 1.3, m + .38): jan(F, u, u + .92, zf + .03, hh, hh + .72)
+    if cor in ('rosa', 'verde'): V.varanda(F, a + .25, b - .25, zf + .02, 1.62, .26)
+    V.sombra(F, a, zf - 2.6, b, zf + .1, .15, .8)
 def caves(F, q):
     """caves do vinho do Porto: armazem comprido e branco, tres empenas seguidas e portoes vermelhos."""
     x, zf, w = frente(q); abre = True; Z = zf - .97; W = 11.0; a = x + (w - W) / 2 + .1; e = (W - .2) / 3
     for i in range(3):
         u = a + e * i; m = u + e / 2; F.bloco(CAL, u, Z - 4.0, u + e, Z, 2.0, topo=False, acaba=(i != 1)); F.telhado_ns(u - .02, Z - 4.1, u + e + .02, Z - .05, 2.0, 3.2, empena=False); V.f(F, V.MET, [(u, 2.0, Z + .01), (u + e, 2.0, Z + .01), (m, 3.2, Z + .01), (m, 3.2, Z + .01)], pts(BRAN), V.LUZ, (0, 0, 1)); F.sul(V.MET, m - .28, m + .28, Z + .03, 2.2, 2.75, uv=FERRO)
-        if i == 1: V.porta_casa(F, m, Z)
-        else: F.vao(PVERM, m - .75, m + .75, Z, 0, 1.55); V.moldura(F, m - .9, m + .9, Z, 1.56, 1.7, .12)
+        if i != 1: F.vao(PVERM, m - .75, m + .75, Z, 0, 1.55)
+        V.moldura(F, m - .9, m + .9, Z, 1.58, 1.72, .12)
         F.parede(SILHAR, u, u + .24, Z + .04, 0, 2.0)
     F.parede(SILHAR, a + e * 3 - .24, a + e * 3, Z + .04, 0, 2.0); V.sombra(F, a, Z - 4, a + W - .2, Z + .1, .22, .8)
 def pilar(F, q):
@@ -220,12 +225,12 @@ def pilar(F, q):
 # ---------- pecas ----------
 def eletrico(F, x, y):
     """eletrico antigo, parado no fim da linha. 5 mosaicos."""
-    a, b, z0, z1 = x + .1, x + 4.9, y + .1, y + 1.35; F.caixa_de(V.MET, NEGRO, a + .5, z0 + .1, b - .5, z1 - .05, .3); F.caixa_de(V.MET, VERM, a, z0, b, z1, .75, base=.28); F.caixa_de(V.MET, BRAN, a + .06, z0 + .05, b - .06, z1 - .04, .95, base=1.0); F.caixa_de(V.MET, CIN, a - .1, z0 - .05, b + .1, z1 + .06, .14, base=1.95); F.caixa_de(V.MET, VERM, a + .8, z0 + .25, b - .8, z1 - .25, .2, base=2.09)
+    a, b, z0, z1 = x + .1, x + 4.9, y + .1, y + 1.35; F.caixa_de(V.MET, NEGRO, a + .5, z0 + .1, b - .5, z1 - .05, .3); F.caixa_de(V.MET, VERM, a, z0, b, z1, .75, base=.28); F.caixa_de(V.MET, BRAN, a + .06, z0 + .05, b - .06, z1 - .04, .95, base=1.0); F.caixa_de(V.MET, CIN, a - .1, z0 - .05, b + .1, z1 + .06, .14, base=1.95); F.caixa_de(V.MET, VERM, a + .7, z0 + .22, b - .7, z1 - .22, .26, base=2.09); F.caixa_de(V.MET, BRAN, a + .9, z0 + .4, b - .9, z1 - .4, .12, base=2.35); [F.sul(V.MET, a + 1.0 + .8 * k, a + 1.5 + .8 * k, z1 - .2, 2.14, 2.3, uv=NEGRO) for k in range(4)]
     for k in range(5): F.sul(V.MET, a + .35 + .86 * k, a + 1.0 + .86 * k, z1 + .0, 1.12, 1.8, uv=FERRO)
     F.caixa_de(V.MET, AMAR, a, z1 - .02, b, z1 + .03, .09, base=.95); V.torno(F, a + 1.2, y + .7, [(.04, 2.2), (.03, 3.1)], V.MET, 4, pts(NEGRO)); V.sombra(F, a, z0, b, z1, .15, .4)
 def farol(F, x, y):
     """farolim da Foz, na ponta do molhe: hexagonal, de granito, com lanterna vermelha."""
-    cx, cz = x + .5, y + 1.0; V.torno(F, cx, cz, [(.8, 0), (.72, .3), (.55, 2.9)], V.PED, 6); V.torno(F, cx, cz, [(.75, 2.85), (.75, 3.05), (.42, 3.1), (.42, 3.55)], V.MET, 8, pts(BRAN)); V.torno(F, cx, cz, [(.5, 3.55), (.4, 3.85), (.06, 4.2)], V.MET, 8, pts(VERM)); F.sul(V.MET, cx - .25, cx + .25, cz + .72, 0, 1.0, uv=NEGRO); V.sombra(F, cx - .7, cz - .5, cx + .7, cz + .7, .2, .6)
+    cx, cz = x + .5, y + 1.0; V.torno(F, cx, cz, [(.8, 0), (.72, .3), (.55, 2.9)], V.PED, 6); V.torno(F, cx, cz, [(.75, 2.85), (.75, 3.05), (.42, 3.1), (.42, 3.55)], V.MET, 8, pts(BRAN), tras=True); V.torno(F, cx, cz, [(.52, 3.55), (.4, 3.85), (.04, 4.2)], V.MET, 8, pts(VERM), tras=True); F.sul(V.MET, cx - .25, cx + .25, cz + .72, 0, 1.0, uv=NEGRO); V.sombra(F, cx - .7, cz - .5, cx + .7, cz + .7, .2, .6)
 def cavaleiro(F, x, y):
     """estatua equestre da Praca da Liberdade: pedestal alto, cavalo e cavaleiro de bronze esverdeado."""
     cx, cz = x + .5, y + .6; F.caixa(cx - 1.0, cz - .7, cx + 1.0, cz + .7, .2); F.caixa(cx - .7, cz - .45, cx + .7, cz + .45, 1.5, base=.2); V.moldura(F, cx - .7, cx + .7, cz + .45, 1.55, 1.72, .08); M = pts(COBRE)
@@ -239,17 +244,47 @@ def guindaste(F, x, y):
     for k in range(5): s = 1 if k % 2 else -1; h = .5 + .85 * k; V.f(F, V.MET, [(cx - .3 * s, h, cz + .07), (cx - .2 * s, h, cz + .07), (cx + .3 * s, h + .85, cz + .07), (cx + .2 * s, h + .85, cz + .07)], pts(AMAR), V.LUZ, (0, 0, 1))
     F.caixa_de(V.MET, AMAR, cx - 3.2, cz - .08, cx + 1.4, cz + .08, .2, base=4.7); F.caixa_de(V.MET, CIN, cx + .9, cz - .2, cx + 1.45, cz + .2, .5, base=4.3); F.caixa_de(V.MET, NEGRO, cx - 2.7, cz - .02, cx - 2.66, cz + .02, 2.0, base=2.7); F.caixa_de(V.MET, FERRO, cx - 3.1, cz - .15, cx - 2.25, cz + .15, .3, base=2.4); V.sombra(F, cx - .7, cz - .6, cx + .7, cz + .6, .12, .5)
 def cubo(F, x, y):
-    """fonte do cubo, na Praca da Ribeira: um cubo de bronze em equilibrio num canto, sobre uma base de granito com agua a escorrer."""
-    cx, cz = x + 1, y + 1.1; F.caixa(cx - .98, cz - .8, cx + .98, cz + .8, .3); F.tampo(V.MET, cx - .8, cz - .62, cx + .8, cz + .62, .33, uv=FERRO); F.caixa(cx - .3, cz - .25, cx + .3, cz + .25, .45, base=.3)
-    c, s, h = .82, .5, .8; E = [(cx + c, h + .75, cz), (cx + c * .1, h + .55, cz + s), (cx - c, h + .75, cz), (cx - c * .1, h + .95, cz - s)]; T, D_ = (cx - .05, h + 1.6, cz - .05), (cx, h - .2, cz + .1)
-    V.f(F, V.MET, [T, E[0], E[1], E[2]], pts(COBRE), (0, .8, .6), (0, .6, 1)); V.f(F, V.MET, [T, E[2], E[3], E[0]], pts(COBRE), (0, 1, -.1), (0, 1, 0))
-    V.f(F, V.MET, [E[2], E[1], D_, D_], pts(ARDO), (-.6, -.1, .8), (-.5, -.3, 1)); V.f(F, V.MET, [E[1], E[0], D_, D_], pts(NEGRO), (.6, -.1, .8), (.5, -.3, 1)); V.sombra(F, cx - .98, cz - .8, cx + .98, cz + .8, .15, .4)
-def ponte_luis(F, x0, x1, z0, z1, h):
-    """tabuleiro de cima da ponte Luis I: vigas de ferro em trelica, os dois torreoes de granito e os pilares ate a agua."""
+    """fonte do cubo, na Praca da Ribeira: tanque de granito com agua e um cubo de bronze em equilibrio num canto, com as tres faces a vista de tons diferentes."""
+    cx, cz = x + 1, y + 1.1
+    for a, b, c, d in ((-.98, -.8, .98, -.6), (-.98, .6, .98, .8), (-.98, -.6, -.78, .6), (.78, -.6, .98, .6)): F.caixa(cx + a, cz + b, cx + c, cz + d, .34)
+    F.tampo('sea_on', cx - .8, cz - .62, cx + .8, cz + .62, .2); F.caixa(cx - .2, cz - .2, cx + .2, cz + .2, .5)
+    c, h = .78, .62; T, L_, R_, C, D_ = (cx, h + 1.55, cz - .25), (cx - c, h + 1.08, cz + .05), (cx + c, h + 1.08, cz + .05), (cx, h + .72, cz + .42), (cx, h - .12, cz + .22); BL, BR_ = (cx - c, h + .3, cz + .02), (cx + c, h + .3, cz + .02)
+    V.f(F, V.MET, [T, R_, C, L_], pts(COBRE), (0, .9, .4), (0, 1, .3)); V.f(F, V.MET, [L_, C, D_, BL], pts(FERRO), (-.6, 0, .8), (-.5, 0, 1)); V.f(F, V.MET, [C, R_, BR_, D_], pts(ARDO), (.6, 0, .8), (.5, 0, 1))
+def ponte_luis(F, x0, x1, z0, z1, h, m0, m1, parte):
+    """Ponte Luis I. Tabuleiro de cima com vigas em trelica; o grande arco de ferro abre para os dois lados (como na verdadeira, mais largo nos pes) e nasce nas margens m0 e m1; em baixo, um troco do tabuleiro inferior a sair de cada margem, com barreira."""
     n = int((z1 - z0) // 2)
+    if parte: return arco_luis(F, x0, x1, h, m0, m1)
     for x, d in ((x0 + .03, -1), (x1 - .03, 1)):
-        for b0, e in ((.62, .1), (.07, .1), (-1.0, .14)): F.caixa_de(V.MET, FERRO, x - .07, z0, x + .07, z1, e, base=b0)
-        for k in range(0, n + 1, 2): F.caixa_de(V.MET, FERRO, x - .07, z0 + 2 * k - .05, x + .07, z0 + 2 * k + .05, 1.7, base=-1.0)
-        X = x + d * .08
-        for k in range(n): a, b = (-.9, -.05) if k % 2 else (-.05, -.9); z = z0 + 2 * k; V.f(F, V.MET, [(X, a + .08, z), (X, b + .08, z + 2), (X, b - .06, z + 2), (X, a - .06, z)], pts(FERRO), (d * .8, .6, 0), (d, .1, 0))
-    for z in (z0 + 9.5, z1 - 11.5): [F.caixa(x - .55, z - .8, x + .55, z + .8, h + .1, base=-h - .1) for x in (x0 - .4, x1 + .4)]
+        for b0, e in ((.62, .1), (.07, .1), (-.75, .14)): F.caixa_de(V.MET, FERRO, x - .07, z0, x + .07, z1, e, base=b0)
+        for k in range(0, n + 1): F.caixa_de(V.MET, FERRO, x - .07, z0 + 2 * k - .05, x + .07, z0 + 2 * k + .05, 1.45, base=-.75)
+    for z in (m0 - .2, m1 - 1.2): [F.caixa(x - .55, z - .8, x + .55, z + .8, h + .1, base=-h - .1) for x in (x0 - .4, x1 + .4)]
+def arco_luis(F, x0, x1, h, m0, m1):
+    S = 12; za, zb = m0 + .5, m1 - .3
+    def P(k, e, s): t = k / S; u = abs(2 * t - 1); X = (x1 if s > 0 else x0) + s * (.28 + e + 2.5 * u ** 1.7); return (X, -h * .92 + (h * .92 - .3 + e * .35) * (1 - u ** 2.2) + e * .25, za + (zb - za) * t)
+    for s in (-1, 1):
+        for k in range(S):
+            for e, g in ((0, .2), (.85, .2)):
+                p, r_ = P(k, e, s), P(k + 1, e, s); V.f(F, V.MET, [(p[0] - g / 2, p[1], p[2]), (p[0] + g / 2, p[1], p[2]), (r_[0] + g / 2, r_[1], r_[2]), (r_[0] - g / 2, r_[1], r_[2])], pts(FERRO if e else ARDO), (0, 1, .1), (0, 1, .1))
+                if not e: V.f(F, V.MET, [(p[0] + s * g / 2, p[1], p[2]), (r_[0] + s * g / 2, r_[1], r_[2]), (r_[0] + s * g / 2, r_[1] - .24, r_[2]), (p[0] + s * g / 2, p[1] - .24, p[2])], pts(ARDO), (s * .8, .3, .4), (s, .2, .2))
+            p, r_ = (P(k, 0, s), P(k + 1, .85, s)) if k % 2 else (P(k, .85, s), P(k + 1, 0, s)); V.f(F, V.MET, [(p[0], p[1] - .02, p[2] - .07), (p[0], p[1] - .02, p[2] + .07), (r_[0], r_[1] - .02, r_[2] + .07), (r_[0], r_[1] - .02, r_[2] - .07)], pts(FERRO), (0, 1, .1), (0, 1, .1))
+        for k in (0, S): p = P(k, .4, s); F.caixa(p[0] - .8, p[2] - .45, p[0] + .8, p[2] + .45, .5, base=-h - .15)
+    y = -h + .12                                                              # tabuleiro de baixo: so o arranque de cada lado
+    for a, b in ((m0 - .1, m0 + 2.3), (m1 - 2.3, m1 + .2)):
+        F.tampo(V.LAJE, x0 - 1.5, a, x1 + 1.5, b, y + .12); F.caixa_de(V.MET, FERRO, x0 - 1.55, a, x0 - 1.45, b, .4, base=y); F.caixa_de(V.MET, FERRO, x1 + 1.45, a, x1 + 1.55, b, .4, base=y); c = b - .12 if a < m0 + 1 else a + .02
+        F.caixa_de(V.MET, FERRO, x0 - 1.5, b - .1, x1 + 1.5, b, .22, base=y - .1)
+        for i in range(6): u = x0 - 1.45 + 4.9 * i / 6; F.caixa_de(V.MET, VERM if i % 2 else BRAN, u, c, u + .82, c + .1, .2, base=y + .45)
+        for u in (x0 - 1.45, x1 + 1.35): F.caixa_de(V.MET, CIN, u, c, u + .1, c + .1, .65, base=y + .1)
+def quiosque(F, x, y):
+    """quiosque verde de seis lados, com toldo e cupula. 2 x 2 mosaicos."""
+    cx, cz = x + 1, y + 1; V.torno(F, cx, cz, [(.95, 0), (.95, .15)], V.LAJE, 8); V.torno(F, cx, cz, [(.72, .12), (.72, 1.6)], V.MET, 6, pts(COBRE)); V.torno(F, cx, cz, [(1.1, 1.5), (.78, 1.85)], V.MET, 6, pts(VERM), tras=True); V.torno(F, cx, cz, [(.8, 1.8), (.62, 2.25), (.12, 2.6), (.03, 3.0)], V.MET, 6, pts(COBRE), tras=True)
+    F.sul(V.MET, cx - .42, cx + .42, cz + .73, .85, 1.42, uv=NEGRO); F.sul(V.MET, cx - .5, cx + .5, cz + .78, .7, .85, uv=BRAN)
+def esplanada(F, x, y):
+    """mesa com guarda-sol as riscas e quatro bancos. 2 x 2 mosaicos."""
+    cx, cz = x + 1, y + 1; V.torno(F, cx, cz, [(.05, 0), (.05, 1.75)], V.MET, 4, pts(CIN)); V.torno(F, cx, cz, [(.42, .55), (.42, .62), (.02, .63)], V.MET, 7, pts(BRAN), tras=True)
+    for i in range(8):
+        t, u = 2 * math.pi * i / 8, 2 * math.pi * (i + 1) / 8; m = (t + u) / 2; V.f(F, V.MET, [(cx, 1.95, cz), (cx + .95 * math.cos(t), 1.5, cz + .95 * math.sin(t)), (cx + .95 * math.cos(u), 1.5, cz + .95 * math.sin(u)), (cx + .95 * math.cos(u), 1.5, cz + .95 * math.sin(u))], pts(VERM if i % 2 else BRAN), (math.cos(m) * .4, .9, math.sin(m) * .4), (math.cos(m) * .4, 1, math.sin(m) * .4))
+    for a, b in ((-.75, .1), (.55, .15), (-.1, .62)): F.caixa_de(V.MET, ARDO, cx + a, cz + b, cx + a + .24, cz + b + .22, .32)
+def carris(F, x0, x1, z):
+    """dois carris de eletrico metidos na calcada."""
+    for d in (0, .72):
+        for x in range(int(x0), int(x1), 8): e = min(x + 8, x1); F.tampo(V.MET, x, z + d, e, z + d + .1, .035, uv=CIN); F.tampo(V.MET, x, z + d + .1, e, z + d + .17, .034, uv=NEGRO)
