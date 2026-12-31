@@ -12,8 +12,8 @@ def preparar(P):
             for x in range(p['x'], p['x'] + p['w']):
                 assert (x, y) not in oc, ('sobrepostos', p['nome'], oc[(x, y)])
                 if x in p.get('passa', []): continue
-                assert g[y][x] in ('erva', 'arvore') or p['tipo'] in ('passagem', 'arco'), (p['nome'], 'em cima de', g[y][x], x, y)
-                oc[(x, y)] = p['nome']; g[y][x] = 'erva'
+                assert g[y][x] in ('erva', 'arvore', p.get('sobre')) or p['tipo'] in ('passagem', 'arco'), (p['nome'], 'em cima de', g[y][x], x, y)
+                oc[(x, y)] = p['nome']; g[y][x] = p.get('sobre', 'erva')
         for (x, y) in p['portas']: assert not 0 <= y < H or not 0 <= x < W or g[y][x] in RUA, ('porta sem rua', p['nome'], x, y, g[y][x])
         if p['tipo'] not in ('passagem', 'centro', 'loja', 'casa', 'azul', 'arco', 'torre', 'xisto'): assert p['w'] % 2 and p['portas'][0][0] == p['x'] + p['w'] // 2, ('porta fora do centro', p['nome'])
     arv = []
@@ -54,6 +54,7 @@ def preparar(P):
     for (n, t, x, y) in P.PONTOS: assert 'a nadar' in t or 'mais tarde' in t or any((x + i, y + j) in vis for i in range(-3, 4) for j in range(-3, 4)), ('sitio onde nao se chega', t)
     return g, arv, vis, oc
 S = 24
+EXTRA_P, EXTRA_F, EXTRA_CHAO = {}, {}, None                                # pecas do Ato 2 (pecas7.py)
 C = {'erva': (126, 204, 150), 'terra': (216, 188, 128), 'calcada': (228, 222, 208), 'alta': (62, 146, 92), 'agua': (62, 118, 226), 'ponte': (170, 166, 160), 'escada': (206, 200, 190), 'jardim': (112, 184, 104), 'carril': (150, 140, 120), 'arvore': (44, 92, 48), 'penhasco': (158, 128, 96), 'queda': (120, 176, 248), 'asfalto': (112, 114, 122), 'passadico': (186, 142, 92), 'sebe': (40, 104, 62), 'vinha': (168, 134, 92), 'areia': (240, 220, 160), 'chao': (150, 128, 104), 'parede': (70, 58, 52)}
 FIG2 = ('pombal', 'burro', 'gravura', 'rabelo', 'pipas', 'anta', 'lousa', 'farol', 'eletrico', 'guindaste')
 def tijolo(d, x0, y0, x1, y1, base=(150, 146, 142)):
@@ -62,6 +63,7 @@ def tijolo(d, x0, y0, x1, y1, base=(150, 146, 142)):
         d.line([x0, y, x1, y], fill=e)
         for x in range(int(x0) + (0 if k % 2 else 9), int(x1), 18): d.line([x, y, x, min(y + 8, y1)], fill=e)
 def predio(d, p):
+    if p['tipo'] in EXTRA_P: return EXTRA_P[p['tipo']](d, p)
     X, Y, w, h, t = p['x'] * S, p['y'] * S, p['w'] * S, p['h'] * S, p['tipo']; X1, Y1 = X + w, Y + h; cx = X + w // 2; T1, T2 = (206, 92, 62), (176, 70, 48)
     def telha(y0, y1, c1=T1, c2=T2, ns=False):
         if ns: d.polygon([(X, y0 + 26), (cx, y0), (cx, y1), (X, y1)], fill=c1); d.polygon([(X1, y0 + 26), (cx, y0), (cx, y1), (X1, y1)], fill=c2)
@@ -170,9 +172,19 @@ def predio(d, p):
         d.polygon([(X + 46, Y + 52), (cx, Y + 20), (X1 - 46, Y + 52)], fill=(214, 208, 198), outline=(130, 126, 118)); jan([cx], Y + 62); porta(cx, 28, 38)
 def desenhar(P):
     g, arv, vis, oc = preparar(P); W, H = P.W, P.H; im = Image.new('RGB', (W * S, H * S)); d = ImageDraw.Draw(im); R = random.Random(7)
+    neve = set((x, y) for r in getattr(P, 'NEVE', []) for x in range(r[0], r[2] + 1) for y in range(r[1], r[3] + 1))
     for y in range(H):
         for x in range(W):
             t = g[y][x]; a, b = x * S, y * S; d.rectangle([a, b, a + S - 1, b + S - 1], fill=C[t])
+            if (x, y) in neve and t in ('erva', 'arvore', 'alta', 'terra', 'penhasco'):
+                if t == 'terra': d.rectangle([a, b, a + S - 1, b + S - 1], fill=(206, 200, 190)); continue
+                if t == 'penhasco': d.rectangle([a, b, a + S - 1, b + S - 1], fill=(140, 136, 142)); d.line([a, b + 7, a + 10, b + 4, a + S, b + 9], fill=(240, 246, 252), width=4); d.line([a + 4, b + 19, a + 15, b + 15, a + S, b + 20], fill=(100, 96, 104), width=2); continue
+                d.rectangle([a, b, a + S - 1, b + S - 1], fill=C.get('neve')); d.rectangle([a + (x * 7 + y * 5) % 19, b + (x * 3 + y * 11) % 19, a + (x * 7 + y * 5) % 19 + 3, b + (x * 3 + y * 11) % 19 + 1], fill=(206, 220, 236))
+                if t == 'alta': [d.polygon([(a + i, b + j + 11), (a + i + 4, b + j), (a + i + 8, b + j + 11)], fill=(110, 164, 170)) for i in (1, 13) for j in (0, 12)]
+                continue
+            if t == 'calcada' and getattr(P, 'CHAO', None): EXTRA_CHAO(d, a, b, x, y, P.CHAO); continue
+            if t == 'salina': d.rectangle([a, b, a + S - 1, b + S - 1], outline=(150, 130, 108) if x % 6 == 0 or y % 5 == 0 else (206, 226, 234)); d.line([a + 4, b + 8, a + 14, b + 8], fill=(240, 250, 255), width=2)
+            if t == 'gelo': d.line([a + 3, b + 14, a + 12, b + 5], fill=(232, 248, 255), width=2); d.line([a + 11, b + 19, a + 19, b + 11], fill=(232, 248, 255), width=2); d.rectangle([a, b, a + S - 1, b + S - 1], outline=(158, 208, 236))
             if t in ('erva', 'terra'):
                 for _ in range(3): u, v = a + R.randrange(S - 2), b + R.randrange(S - 2); d.rectangle([u, v, u + 1, v + 1], fill=tuple(int(k * .9) for k in C[t]))
             elif t == 'calcada': d.line([a, b + 12, a + 12, b, a + 23, b + 12, a + 12, b + 23, a, b + 12], fill=(120, 118, 128))
@@ -214,6 +226,7 @@ def desenhar(P):
     for i, (x, y) in enumerate(getattr(P, 'PEDREGULHO', [])): a, b = x * S, y * S; d.ellipse([a + 1, b + 1, a + S - 1, b + S - 1], fill=(168, 162, 152), outline=(60, 56, 52), width=2)
     for (t, x, y) in getattr(P, 'FIGURAS', []):
         a, b = x * S, y * S; P1, P2 = (186, 182, 174), (92, 88, 84)
+        if t in EXTRA_F: EXTRA_F[t](d, a, b); continue
         if t == 'pilar': d.rectangle([a + 1, b - 20, a + S - 1, b + S], fill=(176, 164, 140), outline=P2, width=2); [d.line([a + 2, b + k, a + S - 2, b + k], fill=P2) for k in (-10, 2, 13)]
         elif t == 'pedra': d.polygon([(a + 1, b + 21), (a + 6, b + 4), (a + 17, b + 2), (a + 23, b + 21)], fill=(128, 116, 104), outline=(64, 56, 50))
         else:
@@ -252,7 +265,7 @@ def desenhar(P):
         elif k == 3: a, b = o[0] * S, o[1] * S; d.rectangle([a + 19, b + 16, a + 29, b + 46], fill=(96, 70, 56), outline=(60, 42, 34)); d.ellipse([a - 4, b - 24, a + 52, b + 28], fill=(244, 196, 214), outline=(196, 132, 158), width=2); d.ellipse([a + 6, b - 18, a + 32, b + 4], fill=(254, 230, 238))
         elif k == 2: a, b = o[0] * S, o[1] * S; d.rectangle([a + 18, b + 20, a + 30, b + 46], fill=(112, 78, 50), outline=(70, 46, 30)); d.ellipse([a - 6, b - 26, a + 54, b + 30], fill=(150, 160, 60), outline=(84, 96, 34), width=2); d.ellipse([a + 6, b - 20, a + 34, b + 4], fill=(190, 192, 88)); [d.ellipse([a + i, b + j, a + i + 6, b + j + 6], fill=(124, 78, 40)) for i, j in ((6, 8), (34, -6), (38, 12), (20, 16))]
         else:
-            a, b = o[0] * S, o[1] * S; d.ellipse([a + 1, b + 26, a + 47, b + 48], fill=(38, 84, 44)); d.ellipse([a, b - 6, a + 48, b + 42], fill=(66, 132, 58), outline=(40, 90, 44)); d.ellipse([a + 8, b - 4, a + 34, b + 20], fill=(104, 170, 72))
+            a, b = o[0] * S, o[1] * S; d.ellipse([a + 1, b + 26, a + 47, b + 48], fill=(38, 84, 44)); d.ellipse([a, b - 6, a + 48, b + 42], fill=(66, 132, 58), outline=(40, 90, 44)); d.ellipse([a + 8, b - 4, a + 34, b + 20], fill=(104, 170, 72)); o in neve and (d.pieslice([a + 2, b - 6, a + 46, b + 26], 180, 360, fill=(242, 247, 253), outline=(180, 198, 216)), d.ellipse([a + 5, b + 3, a + 25, b + 17], fill=(242, 247, 253)), d.ellipse([a + 22, b + 3, a + 43, b + 18], fill=(242, 247, 253)))
     return im, vis, g, arv
 if __name__ == '__main__':
     from folha2 import pdf
