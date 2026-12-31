@@ -12,7 +12,7 @@ def grelha():
             if x >= 88 and g[y][x] == 'agua' and y < 30 and x >= 92: pass
     return g
 P7.PENHASCO[:] = []
-P = ZJ.planta(P7, grelha=grelha, FIGURAS=[('anta', 33, 30), ('rabelo', 58, 44), ('rabelo', 30, 55), ('pipas', 53, 24), ('candeeiro', 11, 43 - 1), ('banco', 20, 45), ('meda', 20, 36), ('cruzeiro', 41, 23)], CASTANHEIROS=[(22, 28), (45, 38), (9, 26), (60, 6), (72, 10)], MUROS=[(46, 7, 60, 7), (68, 10, 90, 10), (40, 14, 40, 20)], ITENS=P7.ITENS)
+P = ZJ.planta(P7, grelha=grelha, FIGURAS=[('anta', 33, 30), ('rabelo', 58, 44), ('rabelo', 30, 55), ('pipas', 53, 24), ('candeeiro', 19, 42), ('banco', 20, 45), ('meda', 20, 36), ('cruzeiro', 41, 23)], CASTANHEIROS=[(22, 28), (45, 38), (9, 26), (60, 6), (72, 10)], MUROS=[(46, 7, 60, 7), (68, 10, 90, 10), (40, 14, 40, 20)], ITENS=P7.ITENS)
 PLACAS = {1: (93, 11), 2: (75, 11), 3: (48, 3), 4: (46, 21), 5: (36, 26), 6: (11, 41), 7: (8, 42)}
 def tormes(F, q): ED.solar(F, q, None, brasao=True, arco=True)
 def barqueiro(F, q): BR.casa(F, q, 1)

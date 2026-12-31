@@ -5,16 +5,19 @@ import rota8 as P8, genmapa as G, volume as V, rota1_jogo as R1, zona_jogo as ZJ
 from zona_jogo import N, S, O, L, B
 CAB, CX, CY, AREA, GUI, TXT, CAB_PASS, CAB_LESTE = 46, 18, 12, 116, 257, 404, 376, 378; CASAS = {'Ourives da filigrana, em Gondomar': 374, 'Casa de lousa, em Valongo: cura a equipa': 375}; EV = {CAB: 43, 374: 331, 375: 332, CAB_PASS: 333, CAB_LESTE: 335}
 P8.PREDIOS.append(dict(n=0, tipo='passagem', nome='Casa de passagem de Entre-os-Rios', x=90, y=8, w=6, h=7, portas=[(89, 11), (96, 11)]))
+import importlib.util
+PORTO = importlib.util.find_spec('porto_jogo') is not None              # enquanto o Porto nao existir, a casa de passagem do lado de la fica deste lado e fechada
+if not PORTO: P8.PREDIOS.append(dict(n=0, tipo='passagem', nome='Casa de passagem do Porto', x=0, y=1, w=6, h=7, portas=[(-1, 4), (6, 4)]))
 P = ZJ.planta(P8, FIGURAS=[('rabelo', 80, 23), ('lousa', 30, 3), ('lousa', 31, 9), ('lousa', 31, 3), ('lousa', 30, 4), ('lousa', 11, 3), ('lousa', 12, 3), ('lousa', 28, 10), ('banco', 60 + 2, 43), ('candeeiro', 61, 43), ('poco', 21, 19 + 1), ('meda', 78, 51), ('meda', 60, 59), ('cruzeiro', 49, 43 - 7)],
               CASTANHEIROS=[(82, 7), (26, 45), (76, 54), (40, 59), (86, 34)], MUROS=[(32, 37, 50, 37), (74, 30, 88, 30)][:1])
-PLACAS = {1: (87, 10), 2: (71, 20), 3: (55, 43), 4: (27, 37), 5: (20, 17), 6: (27, 4), 7: (2, 3)}
+PLACAS = {1: (87, 10), 2: (71, 20), 3: (55, 43), 4: (27, 37), 5: (20, 17), 6: (27, 4), 7: (8, 3)}
 def ourives(F, q): BR.casa(F, dict(q, tipo='azul'), 0)
 ourives.chave = lambda q: 'casa z azul 0'
 def extra(s, F, c, r, aqui):
     if aqui(28, 24):
         with s.solto('crestuma', 28, 29): ED.crestuma(F, 27.75, 24.2, 33.8)
 def mais(s, t, poe, fecha, predio, res): ZJ.fecha_figuras(P, fecha)
-Z = ZJ.Zona('rota8', P, CX, CY, CAB, AREA, None, entram=CASAS, placas=PLACAS, passagens=[(0, 4, 'O'), (0, 5, 'O')], mais=mais, desenhos={'solar': ourives, 'xisto': ED.casa_lousa, 'extra': extra})
+Z = ZJ.Zona('rota8', P, CX, CY, CAB, AREA, None, entram=CASAS, placas=PLACAS, passagens=[(0, 4, 'O'), (0, 5, 'O')] if PORTO else [], mais=mais, desenhos={'solar': ourives, 'xisto': ED.casa_lousa, 'extra': extra})
 ZONAS = [Z]
 def novas(pk): return {**ZT.tons(pk, .2, (.9, .84, .76)), ('slope', 'slope_pl'): (rota3_tex.rocha, ZT.molha(rota3_tex.PAL_ROCHA, (.74, .76, .84)), 0)}
 TEXTURAS = [novas]
@@ -39,10 +42,10 @@ def eventos():
     pl = [placa(PL[k], *q(p)) for k, p in PLACAS.items()] + [placa(T_LOUSA, *q((x, y))) for n, x, y in P.FIGURAS if n == 'lousa']
     pe = [pessoa(0, 331, GN[0], *q((80, 10)), S), pessoa(1, 319, GN[1], *q((29, 6)), O), pessoa(2, 328, GN[2], *q((14, 3)), S), tr(3, 323, 300, 82, 13, N, 2), tr(4, 346, 152, 74, 40, O, 2), tr(5, 328, 350, 45, 58, N, 2), tr(6, 229, 573, 40, 55, S, 2), tr(7, 333, 357, 17, 10, L, 2)]
     pe += [it(8 + i, n, b, P8.ITENS[i]) for i, (n, b) in enumerate([(7141, 1196), (7142, 1198), (7095, 1164), (7148, 1203), (7146, 1201), (7113, 1175), (7125, 1185)])]
-    po = [porta(*q((0, 4)), CAB_PASS, 1), porta(*q((0, 5)), CAB_PASS, 1)] + [porta(*q(p_[n]), c, 0) for n, c in CASAS.items()] + [porta(*q((89, 11)), CAB_LESTE, 0), porta(*q((89, 12)), CAB_LESTE, 0)]
+    xo = 0 if PORTO else 6; po = [porta(*q((xo, 4)), CAB_PASS, 1), porta(*q((xo, 5)), CAB_PASS, 1)] + [porta(*q(p_[n]), c, 0) for n, c in CASAS.items()] + [porta(*q((89, 11)), CAB_LESTE, 0), porta(*q((89, 12)), CAB_LESTE, 0)]
     ev = {EV[CAB]: R1.ficheiro(pl, pe, po, [])}; F_ = {374: 341, 375: 331}
     for k, c in enumerate(CASAS.values()): ev[EV[c]] = R1.ficheiro([], [pessoa(0, F_[c], CASA[c], 5, 5, S)], [porta(4, 8, CAB, 2 + k)], [])
-    ev[EV[CAB_PASS]] = R1.ficheiro([], [pessoa(0, 0x149, PASS[0], 6, 4, S), pessoa(1, 34, PASS[1], 3, 8, L)], [porta(1, 7, CAB, 0), porta(10, 7, CAB, 0)], [])
+    ev[EV[CAB_PASS]] = R1.ficheiro([], [pessoa(0, 0x149, PASS[0], 6, 4, S), pessoa(1, 34, PASS[1], 3, 8, L)], [porta(1, 7, 77 if PORTO else CAB, 0), porta(10, 7, CAB, 0)], [])
     ev[EV[CAB_LESTE]] = R1.ficheiro([], [pessoa(0, 0x149, PASS[0], 6, 4, S), pessoa(1, 330, PASS[2], 8, 8, O)], [porta(1, 7, CAB, 4), porta(10, 7, 60, PORTA_ENTRE)], [])
     return ev
 PORTA_ENTRE = 7                                                           # ancora em Entre-os-Rios
