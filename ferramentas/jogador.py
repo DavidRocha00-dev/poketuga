@@ -10,10 +10,10 @@ sys.path[:0] = ['/home/claude/hg/portugal/mapa', '/home/claude/plantas', '/home/
 _a = sys.argv; sys.argv = ['x', '--so-ver']
 with contextlib.redirect_stdout(io.StringIO()): import guim_jogo as GJ
 sys.argv = _a
-ORIGEM = {'entre': (672, 384), 'rota': (672, 256), 'guim': (672, 192), 'rota2': (GJ.R2.GX, GJ.R2.GY), 'braga': (GJ.BR.GX, GJ.BR.GY), 'rota3': (GJ.R3.GX, GJ.R3.GY)}
-TAM = {'entre': (64, 32), 'rota': (64, 128), 'guim': (32, 64), 'rota2': (64, 64), 'braga': (96, 96), 'rota3': (96, 64)}
+ORIGEM = {'entre': (672, 384), 'rota': (672, 256), 'guim': (672, 192), 'rota2': (GJ.R2.GX, GJ.R2.GY), 'braga': (GJ.BR.GX, GJ.BR.GY), 'rota3': (GJ.R3.GX, GJ.R3.GY), 'vreal': (GJ.VR.GX, GJ.VR.GY)}
+TAM = {'entre': (64, 32), 'rota': (64, 128), 'guim': (32, 64), 'rota2': (64, 64), 'braga': (96, 96), 'rota3': (96, 64), 'vreal': (64, 64)}
 MUNDO = {}
-for nome, P in (('entre', GJ.E.perm), ('rota', GJ.rtperm), ('guim', GJ.perm), ('rota2', GJ.r2perm), ('braga', GJ.brperm), ('rota3', [l[:96] for l in GJ.r3perm[GJ.R3.OY:]])):
+for nome, P in (('entre', GJ.E.perm), ('rota', GJ.rtperm), ('guim', GJ.perm), ('rota2', GJ.r2perm), ('braga', GJ.brperm), ('rota3', [l[:96] for l in GJ.r3perm[GJ.R3.OY:]]), ('vreal', [l[:64] for l in GJ.vrperm[GJ.VR.OY:GJ.VR.OY + 64]])):
     ox, oy = ORIGEM[nome]
     for y, l in enumerate(P):
         for x, v in enumerate(l): MUNDO[(ox + x, oy + y)] = v
@@ -22,7 +22,7 @@ def _gente():
     for k in (57,):
         ev = bytes(GJ.E.out); n = struct.unpack_from('<I', ev, 0)[0]; q = 4 + 20 * n; m = struct.unpack_from('<I', ev, q)[0]
         for i in range(m): GENTE.add(struct.unpack_from('<HH', ev, q + 4 + 32 * i + 24))
-    for ev in (GJ.R1.eventos(GJ.ROTA_PLACAS)[30], bytes(GJ.out), GJ.R2.eventos()[31], GJ.BR.eventos()[70], GJ.R3.eventos()[32]):
+    for ev in (GJ.R1.eventos(GJ.ROTA_PLACAS)[30], bytes(GJ.out), GJ.R2.eventos()[31], GJ.BR.eventos()[70], GJ.R3.eventos()[32], GJ.VR.eventos()[71]):
         n = struct.unpack_from('<I', ev, 0)[0]; q = 4 + 20 * n; m = struct.unpack_from('<I', ev, q)[0]
         for i in range(m): GENTE.add(struct.unpack_from('<HH', ev, q + 4 + 32 * i + 24))
 _gente()

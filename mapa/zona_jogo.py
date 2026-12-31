@@ -1,0 +1,300 @@
+"""Motor comum das zonas do Ato 1 a seguir a Vila Real: le a planta (plantas/*.py) e faz chao, alturas, escarpas, escadas, pontes, mata, colisoes e casas de passagem.
+Cada zona tem um ficheiro proprio (rota4_jogo.py, braganca_jogo.py...) com os edificios, a gente e os numeros do jogo."""
+import struct, sys, os, math
+sys.path.insert(0, '/home/claude/plantas')
+import genmapa as G, formas, rota1_jogo as R1, rota3_jogo as R3, braga_jogo as BR, relevo, volume as V, vreal_jogo as VR
+from rota2_jogo import ler
+from formas import G as GRANITO, D as TOPO
+from braga_jogo import FB, SILHAR
+ROCHA, SLOT1, SLOT2, SLOT3 = 'slope', 'sea_rock', 'bridge_b', 'bridge_c'      # rocha e tres texturas a escolha de cada zona
+B = 2.5; M = 32                                                          # altura de cada patamar; margem (um bloco a volta)
+N, S, O, L = 0, 1, 2, 3
+VIRADA = {'N': 0x066e, 'S': 0x006f, 'O': 0x066d, 'L': 0x066c}           # portas das casas de passagem: de que lado do mosaico fica a casa
+CHAO_IGUAL = {'areia': 'terra', 'carril': 'terra', 'escada': 'terra', 'passadico': 'erva', 'jardim': 'erva', 'vinha': 'erva', 'sebe': 'erva', 'ruina': 'erva'}
+class Zona:
+    def __init__(s, nome, PV, cx, cy, cab, area, texturas, desenhos=None, entram=(), placas=None, passagens=(), fechados=(), chao=None, mais=None, texto_mapa=None):
+        s.nome, s.PV, s.CX, s.CY, s.CAB, s.AREA, s.texturas = nome, PV, cx, cy, cab, area, texturas; s.W, s.H = PV.W, PV.H; s.GX, s.GY = 32 * cx, 32 * cy
+        s.EW, s.EH = s.W + 2 * M, s.H + 2 * M; s.BLOCOS = [(c, r) for r in range(s.H // 32) for c in range(s.W // 32)]
+        s.VIZ = [(c, r) for r in range(-1, s.H // 32 + 1) for c in range(-1, s.W // 32 + 1) if (c, r) not in s.BLOCOS]
+        s.desenhos, s.ENTRAM, s.PLACAS, s.passagens, s.fechados, s.chao, s.mais = desenhos or {}, list(entram), placas or {}, list(passagens), list(fechados), chao or {}, mais
+        s.g = PV.grelha(); s._niveis()
+    # ---------- alturas ----------
+    def tipo(s, x, y):
+        """mosaico da planta; fora dela continuam os rios e as escarpas, o resto e mata."""
+        if 0 <= x < s.W and 0 <= y < s.H: return s.g[y][x]
+        k = s.g[min(max(y, 0), s.H - 1)][min(max(x, 0), s.W - 1)]; return 'penhasco' if k == 'queda' else k if k in ('agua', 'penhasco') else 'arvore'
+    def _niveis(s):
+        alt = getattr(s.PV, 'altura', None); lev = {}
+        for y in range(-M, s.H + M):
+            for x in range(-M, s.W + M):
+                if s.tipo(x, y) in ('penhasco', 'escada'): continue
+                v = alt(min(max(x, 0), s.W - 1), min(max(y, 0), s.H - 1)) if alt else 0
+                if v is not None: lev[(x, y)] = v
+        fila = list(lev)                                                 # mosaicos sem altura na planta (mata): a do vizinho mais proximo do mesmo lado das escarpas
+        while fila:
+            nova = []
+            for (x, y) in fila:
+                for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if -M <= q[0] < s.W + M and -M <= q[1] < s.H + M and q not in lev and s.tipo(*q) not in ('penhasco', 'escada'): lev[q] = lev[(x, y)]; nova.append(q)
+            fila = nova
+        falta = [(x, y) for y in range(-M, s.H + M) for x in range(-M, s.W + M) if (x, y) not in lev and s.tipo(x, y) not in ('penhasco', 'escada')]
+        for q in falta: lev[q] = 0
+        s.lev = lev; s.perto = {}; s.baixo = {}
+        for y in range(-M, s.H + M):
+            for x in range(-M, s.W + M):
+                if (x, y) in lev: continue
+                l = {}
+                for dy in range(-5, 6):
+                    for dx in range(-5, 6):
+                        v = lev.get((x + dx, y + dy))
+                        if v is not None: l.setdefault(v, []).append((x + dx, y + dy))
+                s.perto[(x, y)] = l; m = {v: min(abs(a - x) + abs(b - y) for a, b in q) for v, q in l.items()}; p = sorted(m, key=lambda v: m[v])[:2]; s.baixo[(x, y)] = min(p) if p else 0
+        ys = range(-M, s.H + M); xs = range(-M, s.W + M); nv = s.nivel
+        s.CORTES_X = [x for x in xs if any(nv(x, y) != nv(x - 1, y) for y in ys)]; s.CORTES_Z = [y for y in ys if any(nv(x, y) != nv(x, y - 1) for x in xs)]
+    def nivel(s, x, y):
+        x, y = min(max(x, -M), s.W + M - 1), min(max(y, -M), s.H + M - 1); v = s.lev.get((x, y)); return B * (s.baixo[(x, y)] if v is None else v)
+    def alt(s, x, z, cel):
+        """altura da rocha num ponto, a partir da distancia ao patamar de cima e ao de baixo."""
+        d = {}
+        for v, qs in s.perto[cel].items(): d[v] = min((max(a - x, 0, x - a - 1) ** 2 + max(b - z, 0, z - b - 1) ** 2) for a, b in qs) ** .5
+        p = sorted(d, key=lambda v: d[v])[:2]
+        if len(p) < 2: return B * p[0] if p else 0
+        a, b = max(p), min(p); t = d[a] / (d[a] + d[b]) if d[a] + d[b] else 0; return B * (b + (a - b) * R3._perf(t * 2.95))
+    def bdhc(s, c, r):
+        """chapas planas por patamar (retangulos) e uma rampa por escada."""
+        xo, yo = 32 * c, 32 * r; pl = []
+        cel = {}
+        for y in range(yo, yo + 32):
+            for x in range(xo, xo + 32):
+                if s.tipo(x, y) != 'escada': cel.setdefault(s.nivel(x, y), []).append((x - xo, y - yo))
+        for h, cs in cel.items(): pl += [(a + xo, b + yo, a1 + xo, b1 + yo, h) for a, b, a1, b1 in G.retangulos(cs)]
+        ra = []
+        for q in getattr(s.PV, 'ESCADA', []):
+            if xo <= q[0] < xo + 32 and yo <= q[1] < yo + 32: hc, hb = s.nivel(q[0], q[1] - 1), s.nivel(q[0], q[3] + 1); ra.append((q[0], q[1], q[2] + 1, q[3] + 1, hb, hc))
+        if len(pl) == 1 and not ra and pl[0][4] == 0: return G.alturas_planas(16.0)
+        return relevo.bdhc(pl, ra, xo, yo)
+    # ---------- chao e colisoes ----------
+    def preparar(s, mapas):
+        PV = s.PV; W, H = s.W, s.H; T = [[s.tipo(x, y) for x in range(-M, W + M)] for y in range(-M, H + M)]; res = {}; s.pred = {}; s.extra = {}
+        t = lambda x, y: T[y + M][x + M]; dentro = lambda x, y: -M <= x < W + M and -M <= y < H + M
+        def poe(x, y, v):
+            if dentro(x, y): T[y + M][x + M] = v
+        def fecha(x0, y0, x1, y1, v=0x8000):
+            for y in range(y0, y1 + 1):
+                for x in range(x0, x1 + 1): res[(x, y)] = v
+        def predio(reg, dx, dy, x, y, h=0):
+            b = (x // 32, y // 32); q = bytearray(G.predio_bytes(reg, dx - 32 * b[0], dy - 32 * b[1])); struct.pack_into('<i', q, 8, struct.unpack_from('<i', q, 8)[0] + int(h * 16 * 4096)); s.pred[b] = s.pred.get(b, b'') + bytes(q)
+        _, r2 = ler(mapas[2]); _, r9 = ler(mapas[9]); p5, r5 = ler(mapas[5]); po5 = lambda x, y: struct.unpack_from('<H', p5, 2 * (y * 32 + x))[0]; reg = lambda k: r5[48 * k:48 * k + 48]
+        for y in range(-M, H + M):
+            for x in range(-M, W + M):
+                k = t(x, y)
+                if k in CHAO_IGUAL or k in s.chao:
+                    s.extra.setdefault(k, set()).add((x, y)); poe(x, y, s.chao.get(k) or CHAO_IGUAL[k])
+                    if k in ('jardim', 'vinha', 'sebe', 'ruina'): res[(x, y)] = 0x8000
+                elif k == 'queda': s.extra.setdefault(k, set()).add((x, y)); poe(x, y, 'agua'); res[(x, y)] = 0x8000
+                elif k == 'penhasco': res[(x, y)] = 0x8000
+                elif k == 'calcada' and s.chao.get('calcada'): pass
+        for q in PV.PREDIOS:
+            if q['tipo'] == 'passagem': s._passagem(q, predio, r2, r9, fecha, poe, res); continue
+            for y in range(q['y'], q['y'] + q['h']):
+                for x in range(q['x'], q['x'] + q['w']):
+                    if q.get('passa') and x in q['passa']: continue
+                    poe(x, y, 'erva' if s.lev.get((x, y)) is not None else t(x, y)); res[(x, y)] = 0x8000
+            px, py = VR.porta_tile(q); h = s.nivel(px, py)
+            if q['tipo'] in ('centro', 'loja'):
+                ox, oy, ks = (20, 7, (4, 5)) if q['tipo'] == 'centro' else (11, 7, (2, 3)); res[(px, py)] = po5(ox, oy)
+                for k in ks: predio(reg(k), px - ox, py - oy, px, py, h)
+            elif q['nome'] in s.ENTRAM: res[(px, py)] = po5(3, 15); predio(reg(7), px - 3, py - 15, px, py, h)
+        for (x, y, lado) in s.passagens: res[(x, y)] = VIRADA[lado]
+        for q in getattr(PV, 'ESCADA', []):
+            for y in range(q[1], q[3] + 1):
+                for x in range(q[0], q[2] + 1): res[(x, y)] = 0
+        for q in getattr(PV, 'MUROS', []): fecha(*q)
+        for q in s.fechados: fecha(*q)
+        for q in getattr(PV, 'RESSALTO_OESTE', []): fecha(*q, v=0x8039)
+        for q in getattr(PV, 'RESSALTOS', []): fecha(*q[:4], v=0x803b)
+        for k, (x, y) in s.PLACAS.items(): fecha(x, y, x, y); predio(reg(0), x - 10, y - 12, x, y, s.nivel(x, y))
+        s.pontes = {}
+        for q in getattr(PV, 'PONTE', []):
+            ew = q[2] - q[0] >= q[3] - q[1]
+            for y in range(q[1], q[3] + 1):
+                for x in range(q[0], q[2] + 1): s.pontes[(x, y)] = (q, ew)
+        for (x, y), (q, ew) in s.pontes.items():
+            viz = [t(x, q[1] - 1), t(x, q[3] + 1)] if ew else [t(q[0] - 1, y), t(q[2] + 1, y)]; poe(x, y, 'agua' if 'agua' in viz else 'penhasco' if 'penhasco' in viz else 'erva')
+        if s.mais: s.mais(s, t, poe, fecha, predio, res)
+        ARV = []; feito = set(); Lt = lambda x, y: t(x, y) if dentro(x, y) else None; dura = lambda x, y: Lt(x, y) in ('calcada', 'terra') or (x, y) in s.extra.get('jardim', ())
+        for by in range(-M, H + M, 2):
+            for bx in range(-M, W + M, 2):
+                c = [(bx + i, by + j) for i in (0, 1) for j in (0, 1)]
+                if any(t(*q) != 'arvore' or q in res for q in c) or any(dura(x, by - k) for k in (1, 2) for x in (bx, bx + 1)): continue
+                if len(set(s.nivel(*q) for q in c)) > 1 or any((x, by - k) in s.perto for k in (1,) for x in (bx, bx + 1)): continue
+                ARV.append((bx, by)); feito.update(c)
+        for y in range(-M, H + M):
+            for x in range(-M, W + M):
+                if t(x, y) == 'arvore' and (x, y) not in feito: poe(x, y, 'erva')
+        perm = [[{'alta': 2, 'agua': 0x15, 'penhasco': 0x8000}.get(v, 0) for v in l] for l in T]
+        for (x, y), v in res.items():
+            if dentro(x, y): perm[y + M][x + M] = v
+        for (x, y) in s.pontes: perm[y + M][x + M] = 0
+        for (x, y) in feito: perm[y + M][x + M] = 0x8000
+        for (bx, by) in ARV:
+            for x in (bx, bx + 1):
+                for k in (1, 2):
+                    if by - k >= -M and t(x, by - k) in ('erva', 'alta') and perm[by - k + M][x + M] in (0, 2): perm[by - k + M][x + M] = 0x8000
+        for y in range(-M, H + M):
+            for x in range(-M, W + M):
+                if not (0 <= x < W and 0 <= y < H) and perm[y + M][x + M] != 0x15: perm[y + M][x + M] = 0x8000
+        for (bx, by) in ARV:
+            for i in (0, 1):
+                for j in (0, 1): poe(bx + i, by + j, 'arvore')
+        s.T, s.perm, s.ARV = T, perm, ARV
+        s.sem_margem = set((x, y) for y in range(-M, H + M) for x in range(-M, W + M) if (x, y) in s.perto or (x, y) in s.pontes) | set((x, y) for (x, y) in s.lev if any(s.lev.get(q, s.lev[(x, y)]) != s.lev[(x, y)] for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))))
+    def _passagem(s, q, predio, r2, r9, fecha, poe, res):
+        for y in range(q['y'], q['y'] + q['h']):
+            for x in range(q['x'], q['x'] + q['w']): poe(x, y, 'erva'); res[(x, y)] = 0x8000
+        (xa, ya), (xb, yb) = sorted(q['portas']); h = s.nivel(q['x'], q['y'] + q['h'] // 2)
+        if xa == xb:
+            ya, yb = min(ya, yb), max(ya, yb); predio(r2[0:48], xa - 18, yb - 5, xa, yb - 3, h)
+            for i in (0, 1): res[(xa + i, yb)] = VIRADA['N']; res[(xa + i, ya)] = VIRADA['S']
+        else:
+            predio(r9[:48], xb - 6, yb - 13, xb - 3, yb, h)
+            for i in (0, 1): res[(xa, ya + i)] = VIRADA['L']; res[(xb, yb + i)] = VIRADA['O']
+    # ---------- formas ----------
+    def escarpas(s, F, c, r):
+        x0, y0 = 32 * c, 32 * r; J = R3._h; cel = [q for q in s.perto if x0 <= q[0] < x0 + 32 and y0 <= q[1] < y0 + 32 and s.tipo(*q) == 'penhasco' and q not in s.pontes]
+        def ponto(x, z, q):
+            if x != int(x) and z == int(z) and s.classe.get(q) != 'x' and s.classe.get(q) != 'xz': a, b = ponto(int(x), z, q), ponto(int(x) + 1, z, q); return tuple((u + v) / 2 for u, v in zip(a, b))
+            h = s.alt(x, z, q); lo = B * s.baixo[q]; hi = B * max(s.perto[q], default=0); e = .06; gx, gz = s.alt(x + e, z, q) - s.alt(x - e, z, q), s.alt(x, z + e, q) - s.alt(x, z - e, q)
+            if min(abs(h - B * v) for v in s.perto[q]) > .12 and x % 32 and z % 32:
+                k = J(x * 8, z * 8, 5) - .5; x += k * .16 if abs(gx) > abs(gz) else 0; z += k * .2 if abs(gz) >= abs(gx) else 0; h += (J(x * 7, z * 9, 6) - .5) * .18
+            return (x, h, z)
+        s.classe = {}
+        for q in cel:
+            x, y = q; hs = {(i, j): s.alt(x + i / 2, y + j / 2, q) for i in (0, 1, 2) for j in (0, 1, 2)}; dx = max(abs(hs[(i, j)] - hs[(0, j)]) for i in (1, 2) for j in (0, 1, 2)); dz = max(abs(hs[(i, j)] - hs[(i, 0)]) for i in (0, 1, 2) for j in (1, 2))
+            s.classe[q] = 'xz' if dx > .03 and dz > .03 else 'x' if dx > .03 else 'z' if dz > .03 else ''
+        for q in cel:
+            x, y = q; k = s.classe[q]; xs = (x, x + .5, x + 1) if 'x' in k else (x, x + 1); zs = (y, y + .5, y + 1) if 'z' in k else (y, y + 1)
+            for i in range(len(xs) - 1):
+                for j in range(len(zs) - 1):
+                    P = [ponto(a, b, q) for a, b in ((xs[i], zs[j]), (xs[i + 1], zs[j]), (xs[i + 1], zs[j + 1]), (xs[i], zs[j + 1]))]; ex = abs(P[1][1] - P[0][1]) + abs(P[2][1] - P[3][1]); sx = 1 if P[0][1] >= P[1][1] else -1; ez = abs(P[3][1] - P[0][1]) + abs(P[2][1] - P[1][1])
+                    uv = [((p[2] * 256, (10 - p[1]) * 220 + sx * p[0] * 90) if ex > ez else (p[0] * 256, (10 - p[1]) * 220 + p[2] * 90)) for p in P]; mu, mv = min(u for u, _ in uv) // 512 * 512, min(v for _, v in uv) // 512 * 512
+                    if len(set(P)) > 2: R3.face(F, ROCHA, P, [(u - mu, v - mv) for u, v in uv])
+        # rocha ate ao fundo da agua, onde a escarpa cai no rio
+        agua = lambda x, y: s.T[y + M][x + M] == 'agua' if -M <= x < s.W + M and -M <= y < s.H + M else False
+        for (x, y) in list(cel) + [q for q in s.pontes if x0 <= q[0] < x0 + 32 and y0 <= q[1] < y0 + 32 and not agua(*q)]:
+            for dx, dy in ((0, 1), (1, 0), (-1, 0)):
+                if not agua(x + dx, y + dy): continue
+                hn = s.nivel(x + dx, y + dy); a = -.8 + hn; b = hn + .04
+                if dy: F.sul(ROCHA, x, x + 1, y + 1.06, a, b, uv=(x % 2 * 256, x % 2 * 256 + 256, 0, 190))
+                else:
+                    X = x + 1.06 if dx > 0 else x - .06; v = [(X, b, y), (X, b, y + 1), (X, a, y + 1), (X, a, y)]; v = v if dx > 0 else v[::-1]
+                    F.junta(ROCHA, (300 * dx, 400, 0), [(F.X(p), F.Y(h), F.Z(w), int((w - y) * 256) + y % 2 * 256, int((b - h) * 230)) for p, h, w in v], (dx, 0, 0))
+    def ponte(s, F, q, c, r):
+        """ponte de granito a medida, com guardas e pilares; so a parte deste bloco."""
+        x0, y0 = 32 * c, 32 * r; a, b, a1, b1 = q[0], q[1], q[2] + 1, q[3] + 1; ew = q[2] - q[0] >= q[3] - q[1]; d = s.nivel(a, b)
+        f = B * min([s.lev[k] for k in ((a, b - 1), (a1 - 1, b1), (a - 1, b), ((a + a1) // 2, b - 1), ((a + a1) // 2, b1), (a - 1, (b + b1) // 2)) if k in s.lev] or [0]) - .6
+        u0, u1, w0, w1 = max(a, x0), min(a1, x0 + 32), max(b, y0), min(b1, y0 + 32)
+        if u0 >= u1 or w0 >= w1: return
+        for x in range(u0, u1, 2):
+            for z in range(w0, w1, 2): F.tampo(TOPO, x, z, min(x + 2, u1), min(z + 2, w1), d + .07, uv=(0, (min(x + 2, u1) - x) * 256, 0, (min(z + 2, w1) - z) * 256))
+        if ew:
+            if y0 < b1 <= y0 + 32: F.sul(GRANITO, u0, u1, b1, d - .55, d + .07, uv=(0, (u1 - u0) * 256, 0, 158))
+            for z, e in ((b, -.02), (b1, .02)):
+                if not y0 <= z <= y0 + 32: continue
+                for x in range(u0, u1, 4): F.caixa(x + .1, z - .11 + e, min(x + 4, u1) - .1, z + .11 + e, .42, base=d + .07)
+                for x in sorted(set((u0, u1)) if u1 - u0 < 6 else set((u0, (u0 + u1) // 2, u1))): F.caixa(x - .2, z - .2 + e, x + .2, z + .2 + e, .72, base=d + .07)
+            n = max(1, (a1 - a) // 4)
+            for k in range(1, n + 1):
+                x = a + (a1 - a) * k / (n + 1)
+                if u0 <= x < u1 and y0 < b1 <= y0 + 32: F.caixa(x - .45, b + .1, x + .45, b1 + .16, d - .5 - f, base=f, topo=False); F.piramide(x - .45, b1 - .1, x + .45, b1 + .45, d - 1.0, d - .5)
+        else:
+            for x, e in ((a, -.02), (a1, .02)):
+                for z in range(w0, w1, 4): F.caixa(x - .11 + e, z + .1, x + .11 + e, min(z + 4, w1) - .1, .42, base=d + .07)
+                for z in sorted(set((w0, w1)) if w1 - w0 < 6 else set((w0, (w0 + w1) // 2, w1))): F.caixa(x - .2 + e, z - .2, x + .2 + e, z + .2, .72, base=d + .07)
+            for x, l in ((a, False), (a1, True)): F.lado(GRANITO, x, w0, w1, d - .55, d + .07, leste=l, uv=(0, (w1 - w0) * 256, 0, 158))
+            if w1 == b1: F.sul(GRANITO, a, a1, b1, d - .55, d + .07, uv=(0, (a1 - a) * 256, 0, 158))
+    def formas(s, c, r):
+        F = FB(c, r); x0, y0 = 32 * c, 32 * r; aqui = lambda x, y: x0 <= x < x0 + 32 and y0 <= y < y0 + 32; PV = s.PV; s.escarpas(F, c, r); F.h0 = 0
+        if (c, r) not in s.BLOCOS: return F.q
+        for q in getattr(PV, 'PONTE', []):
+            if s.desenhos.get('ponte'): s.desenhos['ponte'](s, F, q, c, r)
+            else: s.ponte(F, q, c, r)
+        for q in getattr(PV, 'ESCADA', []):
+            if aqui(q[0], q[1]): R3.escada(F, q[0], q[2] + 1, q[1], q[3] + 1, s.nivel(q[0], q[3] + 1), s.nivel(q[0], q[1] - 1))
+        def solto(nome, cx, cz, chave=None): return V.Solto(F, nome, cx, cz, chave, V.BRAGA, h=s.nivel(int(cx), int(cz)))
+        s.solto = solto
+        for q in PV.PREDIOS:
+            if not aqui(q['x'], q['y']) or q['tipo'] in ('centro', 'loja', 'passagem'): continue
+            f = s.desenhos.get(q['nome']) or s.desenhos.get(q['tipo']); cx, cz = q['x'] + q['w'] / 2, q['y'] + q['h'] - 1.5; F.h0 = 0
+            if f:
+                with V.Solto(F, f.__name__[:12], cx, cz, getattr(f, 'chave', None) and f.chave(q), V.BRAGA, h=s.nivel(int(cx), q['y'] + q['h'] - 1)): f(F, q)
+            elif q['tipo'] in ('casa', 'azul'):
+                k = q.get('k', sum(map(ord, q['nome'])) % 2)
+                with V.Solto(F, 'casa', cx, cz, 'casa z %s %d' % (q['tipo'], k), V.BRAGA, h=s.nivel(int(cx), q['y'] + q['h'] - 1)): BR.casa(F, q, k)
+            else: raise KeyError((s.nome, q['tipo'], q['nome']))
+        for (a, b, a1, b1) in getattr(PV, 'JARDINS', []):
+            if aqui(a, b):
+                for x in range(a, a1 + 1, 10):
+                    for z in range(b, b1 + 1, 6):
+                        x1, z1 = min(x + 9, a1), min(z + 5, b1)
+                        with solto('canteiro', (x + x1 + 1) / 2, (z + z1 + 1) / 2, 'canteiro %d %d' % (x1 - x, z1 - z)): V.canteiro(F, x, z, x1, z1)
+        for (a, b, a1, b1) in getattr(PV, 'VINHA', []):
+            for z in range(b, b1 + 1, 2):
+                for x in range(a, a1 + 1, 8):
+                    if aqui(x, z):
+                        n = min(8, a1 + 1 - x)
+                        with solto('vinha', x + n / 2, z + .5, 'vinha z %d' % n): vinha(F, x, z, n)
+        for (nome, x, y) in getattr(PV, 'FIGURAS', []):
+            if aqui(x, y) and nome in FIGURAS:
+                with solto(nome, x + .5, y + .5, 'fig ' + nome): FIGURAS[nome](F, x, y)
+        for (x, y) in getattr(PV, 'CASTANHEIROS', []):
+            if aqui(x, y):
+                with solto('castanheiro', x + 1.0, y + 1.0, 'castanheiro'): castanheiro(F, x, y)
+        for (a, b, a1, b1) in getattr(PV, 'MUROS', []):
+            if aqui(a, b):
+                with solto('muro', (a + a1 + 1) / 2, (b + b1 + 1) / 2, 'muro %d %d' % (a1 - a, b1 - b)): (s.desenhos.get('muro') or muro)(F, a, b, a1, b1)
+        for q in getattr(PV, 'RESSALTO_OESTE', []):
+            for z in range(max(q[1], y0), min(q[3] + 1, y0 + 32)):
+                if x0 <= q[0] < x0 + 32: F.caixa(q[0] + .25, z, q[0] + .75, z + 1, .3, base=s.nivel(q[0], z))
+        if s.desenhos.get('extra'): s.desenhos['extra'](s, F, c, r, aqui)
+        return F.q
+    # ---------- blocos ----------
+    def blocos(s, gerar, molde, so=None):
+        out = {}
+        for (c, r) in s.BLOCOS + s.VIZ:
+            if so and not so(s.CX + c, s.CY + r, (c, r) in s.BLOCOS): continue
+            i0, j0 = 32 * c + M, 32 * r + M; fx = lambda l: l[i0:i0 + 32]; G.SEM_MARGEM.clear(); G.SEM_MARGEM.update((x - 32 * c, y - 32 * r) for x, y in s.sem_margem)
+            out[(c, r)], inf = gerar([fx(q) for q in s.T], [fx(q) for q in s.perm], [(x - 32 * c, y + M) for x, y in s.ARV if 32 * c <= x < 32 * c + 32], [], j0, s.pred.get((c, r), b''), extra=s.formas(c, r),
+                relevo=lambda m: relevo.relevar(m, 32 * c, 32 * r, s.nivel, s.CORTES_X, s.CORTES_Z), alturas=s.bdhc(c, r), molde=molde, forro_rua=True, fora=lambda x, y: s.T[y][x + i0] if 0 <= x + i0 < s.EW else None,
+                alta=set((x - i0, y) for y in range(s.EH) for x in range(i0 - 1, i0 + 33) if 0 <= x < s.EW and s.T[y][x] == 'alta'))
+            print(s.nome, (c, r), inf); assert inf['bytes'] < 61440, ('modelo grande demais para o jogo', s.nome, c, r)
+        G.SEM_MARGEM.clear(); return out
+    def g_(s, q): return (s.GX + q[0], s.GY + q[1])
+# ---------- pecas comuns ----------
+def vinha(F, x, z, n):
+    """fila de vinha com esteios de granito."""
+    for k in range(0, n + 1, 4): a = x + min(k, n - .14); V.bloco3(F, SILHAR, a, a + .12, z + .5, z + .62, 0, 1.0)
+    for k in range(0, n, 4): m = min(4, n - k); V.moita(F, x + k + m / 2, z + .55, m / 2 + .03, .3, .55, .35, p=.4, n=10)
+    V.sombra(F, x, z + .2, x + n, z + .8, .08, .1)
+def muro(F, a, b, a1, b1):
+    """muro baixo de pedra solta."""
+    if a1 - a >= b1 - b: V.bloco3(F, SILHAR, a, a1 + 1, b + .3, b + .75, 0, .55); V.sombra(F, a, b + .3, a1 + 1, b + .75, .1, .2)
+    else: V.bloco3(F, SILHAR, a + .3, a + .75, b, b1 + 1, 0, .55); V.sombra(F, a + .3, b, a + .75, b1 + 1, .1, .2)
+def castanheiro(F, x, y):
+    """castanheiro velho: tronco grosso e copa larga em almofadas."""
+    F.oliveira(x - .5, y - .5, 3)
+def cruzeiro(F, x, y):
+    cx, cz = x + .5, y + .5
+    for r, h in ((.5, .14), (.36, .28)): F.caixa(cx - r, cz - r, cx + r, cz + r, .14, base=h - .14)
+    V.torno(F, cx, cz, [(.13, .28), (.1, .5), (.1, 1.7), (.18, 1.78), (.18, 1.9)], V.PED, 8); F.caixa(cx - .06, cz - .06, cx + .06, cz + .06, .8, base=1.9); F.caixa(cx - .28, cz - .06, cx + .28, cz + .06, .13, base=2.28); V.sombra(F, x + .1, y + .1, x + .9, y + .9, .1, .3)
+def animal(F, x, y, k=1.0, chifre=False):
+    """porca/berrao de granito: corpo roliço num pedestal."""
+    cx, cz = x + .5, y + .6; F.caixa(cx - .62, cz - .3, cx + .62, cz + .3, .5)
+    V.moita(F, cx, cz, .56, .27, .62, .62, mat=V.PED, n=10, aneis=((.8, 0), (1, .35), (.9, .75), (.4, 1)))
+    V.moita(F, cx - .52, cz + .02, .22, .2, .42, .78, mat=V.PED, n=8, aneis=((.7, 0), (1, .4), (.5, 1)))
+    for a in (-.34, .34): F.caixa(cx + a - .09, cz - .18, cx + a + .09, cz + .2, .2, base=.48)
+    V.sombra(F, cx - .62, cz - .3, cx + .62, cz + .3, .12, .3)
+def pombal(F, x, y):
+    """pombal redondo de cal, com telhado de uma agua."""
+    cx, cz = x + 1, y + 1; V.torno(F, cx, cz, [(1.0, 0), (1.0, 1.7)], V.PED, 10); V.torno(F, cx, cz, [(1.12, 1.7), (1.12, 1.85), (.5, 2.3), (.08, 2.45)], V.PED, 10); V.sombra(F, x, y, x + 2, y + 2, .2, .5)
+FIGURAS = {'cruzeiro': cruzeiro, 'berrao': animal, 'porca': animal, 'pombal': pombal}

@@ -291,7 +291,7 @@ def aplica_braga(FB):
             velho(F, d, x0, x1, z, h0, h1, .045 * F.esc); r = w / 2; anel(F, (x0 + x1) / 2, (h0 + h1) / 2, r * .9, h / 2 * .9, .1 / F.esc ** .5, z, .1 / F.esc ** .5, 0, 360, 10)
     FB.vao = vao
 # ---------- ficheiros do jogo ----------
-CONJ = {'sul': 0, 'braga': 104, 'rota3': 105}; VIZINHOS = {36: ('braga',)}      # predios de blocos vizinhos que se veem da outra zona (a casa de passagem da Rota 3 ve-se de Braga); se faltarem, o jogo desenha lixo
+CONJ = {'sul': 0, 'braga': 104, 'rota3': 105, 'vreal': 106}; VIZINHOS = {36: ('braga', 'vreal'), 40: ('rota3',), 15: ('rota3',)}; PERTO = {}      # predios de blocos vizinhos que se veem da outra zona (a casa de passagem da Rota 3 ve-se de Braga); se faltarem, o jogo desenha lixo
 def escreve(RAIZ, ORIG, usados, tl, p2):
     """acrescenta os modelos ao arquivo de predios e as tabelas que dependem do numero: conjunto da zona (so com os predios que as nossas terras usam), animacoes, materiais e texturas."""
     import nsbtx_junta; L = lambda n: G.narc_ler(open(ORIG + n, 'rb').read()); g = lambda n, o, l: open(RAIZ + n, 'wb').write(G.narc_escrever(open(ORIG + o, 'rb').read(), l)); n = len(MODELOS) if LIGA else 0
@@ -300,12 +300,12 @@ def escreve(RAIZ, ORIG, usados, tl, p2):
     todas = sorted(set().union(*usados.values())); ids = [i for i in ids if i in todas] if LIGA else ids
     pk = lambda l: struct.pack('<%dH' % (len(l) + 1), len(l), *l); cj[0] = pk(ids)
     if LIGA:
-        assert len(cj) == CONJ['braga']; da = {z: sorted((set(usados[z]) | set(i for i, zs in VIZINHOS.items() if i < PRIMEIRO and z in zs)) & set(ids)) + sorted(i for i, zs in USO.items() if z in zs) for z in CONJ}; cj[0] = pk(da['sul']); cj += [pk(da['braga']), pk(da['rota3'])]
+        assert len(cj) == CONJ['braga']; da = {z: sorted((set(usados[z]) | set(i for i, zs in VIZINHOS.items() if i < PRIMEIRO and z in zs)) & set(ids)) + sorted(i for i, zs in USO.items() if z in zs) for z in CONJ}; da = {z: sorted(set(da[z]) | set(i for i in PERTO.get(z, ()) if i in ids or i >= PRIMEIRO)) for z in CONJ}; cj[0] = pk(da['sul']); cj += [pk(da[z]) for z in list(CONJ)[1:]]
     g('0/4/3', '043', cj)
     tx = L('070'); tx[0] = nsbtx_junta.juntar(tx[0], pr[319])
     if LIGA:
-        assert len(tx) == CONJ['braga']; tudo = texturas(p2, tl[106]); import nsbmd; M = {i: nsbmd.Modelo(pr[i]) for i in ids if i < PRIMEIRO}; so = lambda z: nsbtx_junta.filtrar(tx[0], set(t for i in da[z] if i in M for t in M[i].tex.values()) | {'h_kage'}, set(t for i in da[z] if i in M for t in M[i].pal.values()) | {'h_kage_pl'}); junto = {z: nsbtx_junta.juntar(so(z), solto.btx([t for t in tudo if any(t[0] in TEXS[i] for i in da[z] if i >= PRIMEIRO)])) for z in CONJ}; tx[0] = junto['sul']; tx += [junto['braga'], junto['rota3']]
+        assert len(tx) == CONJ['braga']; tudo = texturas(p2, tl[106]); ESP = lambda z, s: set(f'wfall_{l}.{k}{s}' for l in 'cd' for k in range(1, 9)) if 319 in da[z] else set(); import nsbmd; M = {i: nsbmd.Modelo(pr[i]) for i in ids if i < PRIMEIRO}; so = lambda z: nsbtx_junta.filtrar(tx[0], set(t for i in da[z] if i in M for t in M[i].tex.values()) | {'h_kage'} | ESP(z, ''), set(t for i in da[z] if i in M for t in M[i].pal.values()) | {'h_kage_pl'} | ESP(z, '_pl')); junto = {z: nsbtx_junta.juntar(so(z), solto.btx([t for t in tudo if any(t[0] in TEXS[i] for i in da[z] if i >= PRIMEIRO)])) for z in CONJ}; tx[0] = junto['sul']; tx += [junto[z] for z in list(CONJ)[1:]]
     g('0/7/0', '070', tx); an = L('107'); g('1/0/7', '107', an + [an[0]] * n); open(RAIZ + '../fielddata/build_model/bm_field_matshp.dat', 'wb').write(solto.matshp(open(ORIG + 'bm_field_matshp.dat', 'rb').read(), n))
-    todos = pr + MODELOS; print('conjunto de predios:', [(len(c) // 2 - 1, sum(len(todos[i]) for i in struct.unpack('<%dH' % (len(c) // 2), c)[1:])) for c in [cj[0]] + cj[104:]], 'bytes; texturas', [len(tx[k]) for k in (0, 104, 105)] if LIGA else len(tx[0]), '+ mapa', [len(tl[k]) for k in (2, 3, 106)])
+    todos = pr + MODELOS; print('conjunto de predios:', [(len(c) // 2 - 1, sum(len(todos[i]) for i in struct.unpack('<%dH' % (len(c) // 2), c)[1:])) for c in [cj[0]] + cj[104:]], 'bytes; texturas', [len(tx[k]) for k in CONJ.values()] if LIGA else len(tx[0]), '+ mapa', [len(tl[k]) for k in (2, 3, 106, 107)])
     for x in NOMES: print('  solto', *x)
 if LIGA: aplica()

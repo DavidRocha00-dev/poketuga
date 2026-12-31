@@ -297,7 +297,8 @@ def eventos():
     pe = [tr(0, 346, 71, (14, 51), S, 2), tr(1, 317, 48, (20, 33), O, 2), tr(2, 347, 28, (50, 46), N, 2), tr(3, 345, 74, (66, 28), N, 2), tr(4, 333, 62, (81, 23), L, 2),
           pessoa(5, 87, 7041, *g(P3.ITENS[0]), N, bandeira=1075, mov=0), pessoa(6, 87, 7034, *g(P3.ITENS[1]), N, bandeira=1068, mov=0), pessoa(7, 87, 7029, *g(P3.ITENS[2]), N, bandeira=1065, mov=0), pessoa(8, 87, 7020, *g(P3.ITENS[3]), N, bandeira=1135, mov=0),
           pessoa(9, 41, 11, *g((51, 25)), O), pessoa(10, 331, 12, *g((64, 9)), S)]
-    po = [porta(*g(q), CAB_OESTE, 1) for q in PORTAS_O] + [porta(*g(q), CAB_LESTE, 0) for q in PORTAS_L] + [porta(*g(porta_tile(PENEDO)), CAB_PENEDO, 0), porta(*g(porta_tile(ABRIGO)), CAB_ABRIGO, 0), porta(*g((P3.GRUTA[0], P3.GRUTA[1] - 1)), CAB_GRUTA, 0)]
+    tele = [int(v) for v in os.environ.get('TELE', f'{CAB_OESTE}:1').split(':')]        # so nas copias de teste: a porta oeste leva a qualquer sitio
+    po = [porta(*g(q), *tele) for q in PORTAS_O] + [porta(*g(q), CAB_LESTE, 0) for q in PORTAS_L] + [porta(*g(porta_tile(PENEDO)), CAB_PENEDO, 0), porta(*g(porta_tile(ABRIGO)), CAB_ABRIGO, 0), porta(*g((P3.GRUTA[0], P3.GRUTA[1] - 1)), CAB_GRUTA, 0)]
     fig = lambda i, f, sc, x, y, v, **k: pessoa(i, f, sc, x, y, v, **k)
     return {32: R1.ficheiro(pl, pe, po, []),
             95: R1.ficheiro([], [fig(0, 0x149, 13, 6, 4, S), fig(1, 319, 14, 3, 8, L)], [porta(1, 7, 73, 11), porta(10, 7, CAB, 0)], []),

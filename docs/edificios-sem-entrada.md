@@ -16,5 +16,12 @@ Edifícios que já existem no jogo mas onde ainda não se entra: carregar em A n
 | 10 | Braga | Palácio do Raio | "Palácio do Raio. A casa mais azul da cidade." | (84, 80) |
 | 11 | Braga | Arcada | "O café por baixo dos arcos ainda está em obras." | (69, 51) |
 | 12 | Braga | Torre de Menagem | "Torre de Menagem. A porta está trancada." | (53, 50) |
+| 13 | Vila Real | Câmara Municipal | "Câmara Municipal de Vila Real. Hoje já está tudo fechado." | (13, 43) |
+| 14 | Vila Real | Sé | "Sé de Vila Real. A porta não abre." | (24, 30) |
+| 15 | Vila Real | Capela Nova | "Capela Nova. A porta está fechada." | (28, 17) |
+| 16 | Vila Real | Igreja de São Pedro | "Os sinos ouvem-se até lá abaixo, ao rio." | (21, 8) |
+| 17 | Vila Real | Casa dos Marqueses | "Não está ninguém." | (4, 31) |
+| 18 | Vila Real | Igreja de São Dinis | "É do tempo em que a vila cabia toda aqui." | (24, 53) |
+| 19 | Vila Real | Museu da Vila Velha | "Está fechado para arrumações." | (13, 53) |
 
-Na Rota 3 não há nenhum: abrem as duas casas de passagem, a Casa do Penedo, o abrigo do pastor e a gruta. Na Rota 1 e na Rota 2 não há nenhum: abrem as quatro casas de passagem, a quinta e as termas. Em Braga abrem o Centro, a loja, o ginásio e as seis casas.
+Na Rota 3 não há nenhum: abrem as duas casas de passagem, a Casa do Penedo, o abrigo do pastor e a gruta. Na Rota 1 e na Rota 2 não há nenhum: abrem as quatro casas de passagem, a quinta e as termas. Em Braga abrem o Centro, a loja, o ginásio e as seis casas. Em Vila Real abrem o Centro, a loja, o Palácio de Mateus, a casa de passagem da Rota 4 e sete casas.

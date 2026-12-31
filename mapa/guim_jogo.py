@@ -303,12 +303,13 @@ for x, y in [(x, 18) for x in range(19, 30)] + [(21, 32), (22, 32), (26, 32), (2
 # topo da Rota 1: as colunas 0 e 31 ficavam sem arvore (a mata tem largura impar) e viam-se de Guimaraes. Arvores a meio passo, um pouco a frente das vizinhas para nao lutarem com elas.
 REMATE = [(bx, by) for bx in (0, 30) for by in range(0, 12, 2)]
 CIDADE = T
-def gerar_bloco(T, perm, ARV, CAIXAS, yo, pred, Wt=32, extra=None, alta=None, sem=(), relevo=None, alturas=None, molde=None, sem_borda=(), claro=(), forro_rua=False):
+def gerar_bloco(T, perm, ARV, CAIXAS, yo, pred, Wt=32, extra=None, alta=None, sem=(), relevo=None, alturas=None, molde=None, sem_borda=(), claro=(), forro_rua=False, fora=None):
     """gera o ficheiro de mapa do bloco cujas linhas da planta sao yo..yo+31."""
     Hh = len(T); cidade = T is CIDADE; cel = lambda t: [(x, y) for y in range(Hh) for x in range(Wt) if T[y][x] == t]
     loc = lambda cs: [(x, y - yo) for x, y in cs if yo <= y < yo + 32]
     rua = set((x, y - yo) for x, y in cel('calcada'))
-    borda, usados, sem = G.rebordos(rua, [q for q in loc(cel('erva')) if q not in sem_borda])
+    viz_rua = set((x, y - yo) for x in (-1, Wt) for y in range(Hh) if fora(x, y) == 'calcada') if fora else set()      # a rua do bloco do lado: rebordo tambem na costura
+    borda, usados, sem = G.rebordos(rua | viz_rua, [q for q in loc(cel('erva')) if q not in sem_borda])
     assert not sem, ('rebordos sem peca', sem)
     copas, chao_arv = arvores(loc(ARV)); agua = loc(cel('agua'))
     if Hh == 128 and yo == 0 and min(a[0] for a in ARV if a[1] == 0) == 1:
@@ -329,7 +330,7 @@ def gerar_bloco(T, perm, ARV, CAIXAS, yo, pred, Wt=32, extra=None, alta=None, se
             k = 0
             for (dx, dy), ordem in UVF.items():
                 nx, ny = x + dx, y + dy
-                if not (0 <= nx < Wt and 0 <= ny < Hh) or T[ny][nx] != 'terra': continue
+                if not (0 <= ny < Hh) or (T[ny][nx] if 0 <= nx < Wt else fora(nx, ny) if fora else None) != 'terra': continue
                 ax, ay = x + dx * D16, y - yo + dy * D16      # a franja entra 1 texel pela terra dentro: como esta levantada, a direito deixava ver um fio de erva
                 cant = {'NW': (ax, ay), 'NE': (ax + 1, ay), 'SE': (ax + 1, ay + 1), 'SW': (ax, ay + 1)}; uvs = [(0, 0), (256, 0), (256, 244), (0, 244)]
                 vs = [(int(G.mx(cant[c][0])), 1024 + 56 + 16 * k, int(G.mx(cant[c][1])), u, w) for c, (u, w) in zip(ordem.split(), uvs)]
@@ -472,7 +473,7 @@ VIZ_BRAGA = [bloco_viz(M_, col, cols, y0) for M_, col, cols in ((OESTE, 0, (30, 
 # ---------- Rota 3: 6 blocos (3 x 2) e 5 vizinhos, ver rota3_jogo.py ----------
 import rota3_jogo as R3, rota3_tex, relevo
 volume.ZONA[0] = 'rota3'
-R3_NOVAS = {('slope', 'slope_pl'): (rota3_tex.rocha, rota3_tex.PAL_ROCHA, 0), ('road01_r', 'road01_r'): (rota3_tex.metal, rota3_tex.PAL_METAL, 0)}
+R3_NOVAS = {('slope', 'slope_pl'): (rota3_tex.rocha, rota3_tex.PAL_ROCHA, 0)}      # o metal das eolicas vai com os predios (volume.py)
 def molde_r3():
     from nsbmd import Modelo
     m_ = Modelo(E.molde_mdl); d = bytearray(E.molde_mdl); o0, o = m_.mat_off[m_.mat_nomes.index('cliff01')], m_.mat_off[m_.mat_nomes.index('slope')]; d[o + 4:o + 44] = E.molde_mdl[o0 + 4:o0 + 44]; return bytes(d)
@@ -487,6 +488,18 @@ for (c, r) in R3.BLOCOS + R3.VIZ:
     G.SEM_MARGEM.update((x - xo, y - yo) for x in (46, 51) for y in (16, 18, 32, 34))
     ROTA3[(c, r)], i_3 = gerar_bloco(Tc, pc, ac, [], yo + R3.OY, R3PRED.get((c, r), b''), sem_borda=set((x, y) for x in range(5, 12) for y in (19, 20, 21, 22)) if (c, r) == (0, 1) else (), extra=R3.formas_do_bloco(c, r), relevo=lambda m: relevo.relevar(m, xo, yo, R3.nivel, R3.CORTES_X, R3.CORTES_Z), alturas=R3.alturas(c, r), molde=R3_MOLDE,
                                      alta=set((x - xo, y) for y in range(R3.EH) for x in range(xo - 1, xo + 33) if 0 <= x < R3.EW and R3T[y][x] == 'alta')); print('rota 3', (c, r), i_3); assert i_3['bytes'] < 61440, 'modelo grande demais para o jogo'
+G.SEM_MARGEM.clear()
+# ---------- Vila Real: 4 blocos (2 x 2) e 8 vizinhos, ver vreal_jogo.py ----------
+import vreal_jogo as VR, vreal_tex
+volume.ZONA[0] = 'vreal'; MOLDE_VR = braga_tex.molde(E.molde_mdl, ('sea_rock', 'bridge_b', 'bridge_c')); VRT, vrperm, VRARV, VRPRED, VREXT = VR.preparar(mapas); VREAL = {}
+for bx, by in VRARV:
+    for i in (0, 1):
+        for j in (0, 1): VRT[by + j + VR.OY][bx + i] = 'arvore'
+for (c, r) in VR.BLOCOS + VR.VIZ:
+    Tc = [q[32 * c:32 * c + 32] for q in VRT]; pc = [q[32 * c:32 * c + 32] for q in vrperm]; ac = [(bx - 32 * c, by + VR.OY) for (bx, by) in VRARV if 32 * c <= bx < 32 * c + 32]; xo, yo = 32 * c, 32 * r
+    G.SEM_MARGEM.clear(); G.SEM_MARGEM.update((x - xo, y - yo) for x in range(42, 48) for y in (13,)); G.SEM_MARGEM.update((x - xo, y - yo) for x in (41, 48) for y in (12, 14)); G.SEM_MARGEM.update((x - xo, y - yo) for x in (41, 48) for y in range(12, 64) if x == 48 or y < 36)      # a agua encosta as escarpas
+    VREAL[(c, r)], i_v = gerar_bloco(Tc, pc, ac, [], yo + VR.OY, VRPRED.get((c, r), b''), extra=VR.formas_do_bloco(VRT, VREXT, c, r), relevo=lambda m: relevo.relevar(m, xo, yo, VR.nivel, VR.CORTES_X, VR.CORTES_Z), alturas=VR.alturas(c, r), molde=MOLDE_VR, forro_rua=True, fora=lambda x, y: VRT[y][x + xo] if 0 <= x + xo < VR.EW else None,
+                                     alta=set((x - xo, y) for y in range(VR.EH) for x in range(xo - 1, xo + 33) if 0 <= x < VR.EW and VRT[y][x] == 'alta')); print('vila real', (c, r), i_v); assert i_v['bytes'] < 61440, 'modelo grande demais para o jogo'
 G.SEM_MARGEM.clear()
 # mata nossa para os blocos vizinhos (a mata de enchimento do jogo deixava ver pintas de erva entre as copas)
 MATA_SEM = set()
@@ -504,8 +517,10 @@ MATAS = [bloco_de_mata(set()), bloco_de_mata(encostados(0, (30, 31), 0)), bloco_
 
 # ---------- matriz ----------
 m0 = E.m0; mw, nl = E.mw, E.nl; p_cab = 5 + nl
+ZONAS_PERTO = {'rota3': R3.CAB, 'vreal': VR.CAB}      # zonas com o conjunto feito a medida do que se ve
 N_R1 = len(mapas) + len(E.sul); N_GS, N_GN = N_R1 + 1, N_R1 + 2
-def cel_m(cx, cy, mapa, alt, cab): struct.pack_into('<H', m0, p_cab + 2 * (cy * mw + cx), cab); E.celula(cx, cy, mapa, alt)
+CELS = {}
+def cel_m(cx, cy, mapa, alt, cab): CELS[(cx, cy)] = (mapa, cab); struct.pack_into('<H', m0, p_cab + 2 * (cy * mw + cx), cab); E.celula(cx, cy, mapa, alt)
 cel_m(21, 7, N_GS, 0, 67); cel_m(21, 6, N_GN, 0, 67)
 R3_CEL = N_GN + 33
 for (cx, cy), k in {(20, 5): 0, (21, 5): 0, (22, 5): 0, (20, 6): 1, (20, 7): 2, (22, 6): 3, (22, 7): 4}.items(): cel_m(cx, cy, N_GN + 1 + k, 0, 0)       # a volta de Guimaraes: mata nossa
@@ -521,6 +536,8 @@ for k, (c, r) in enumerate(ORDEM_BRAGA): cel_m(BR.CX + c, BR.CY + r, N_BR + k, 0
 for k, (cx, cy) in enumerate([(17, 3), (17, 4), (17, 5), (21, 3), (21, 4), (21, 5)]): cel_m(cx, cy, N_BR + 9 + k, 0, 0)
 for k, (c, r) in enumerate(R3.BLOCOS + R3.VIZ): cel_m(R3.CX + c, R3.CY + r, R3_CEL + k, 0, R3.CAB if (c, r) in R3.BLOCOS else 0)
 for (cx, cy) in [(23, 5), (24, 5), (23, 6), (25, 2), (25, 3), (25, 4)]: cel_m(cx, cy, N_GN + 1, 0, 0)
+VR_CEL = R3_CEL + len(R3.BLOCOS) + len(R3.VIZ)
+for k, (c, r) in enumerate(VR.BLOCOS + VR.VIZ): cel_m(VR.CX + c, VR.CY + r, VR_CEL + k, 0, VR.CAB if (c, r) in VR.BLOCOS else 0)
 for k, (c, r) in enumerate(ORDEM_ROTA2): cel_m(R2.CX + c, R2.CY + r, N_GN + 14 + k, 0, R2.CAB_ROTA)
 for cy in (12, 13):
     for cx in (20, 23): cel_m(cx, cy, N_GN + 1, 0, 0)      # mata dos dois lados de Entre-os-Rios (eram a Rota 29 e a Rota 27 antigas)
@@ -565,10 +582,12 @@ def regressos():
     for k, (cab_in, cab_out, pos) in enumerate(((63, 60, casa), (69, 67, centro))):
         r = struct.unpack_from('<HBBHHHHHHH', d, o + 18 * k); assert r[0] == cab_in and r[3] == cab_out and r[6] == cab_out, r
         struct.pack_into('<HBBHHHHHHH', d, o + 18 * k, r[0], r[1], r[2], cab_out, pos[0], pos[1], cab_out, pos[0], pos[1], r[9])
-    for (k, cab_in, cab_out, pos) in ((2, 158, 73, (BR.GX + 81, BR.GY + 70)),):
+    for (k, cab_in, cab_out, pos) in ((2, 158, 73, (BR.GX + 81, BR.GY + 70)), (3, 166, 74, (VR.GX + 2, VR.GY + 44))):
         r = struct.unpack_from('<HBBHHHHHHH', d, o + 18 * k); assert r[0] == cab_in and r[3] == cab_out, r
         struct.pack_into('<HBBHHHHHHH', d, o + 18 * k, r[0], r[1], r[2], cab_out, *pos, cab_out, *pos, r[9])
-    R1.cabecalhos(d); R2.cabecalhos(d); BR.cabecalhos(d); R3.cabecalhos(d)
+    R1.cabecalhos(d); R2.cabecalhos(d); BR.cabecalhos(d); R3.cabecalhos(d); VR.cabecalhos(d)
+    if os.environ.get('SEM_VISTA'):
+        for k_ in (30, 31, 32, 33, 35, 37, 74): d[0xF6BE0 + 24 * k_] = 255        # copia de teste: sem Pokemon selvagens
     assert d[0x2acb6:0x2acbe] in (bytes.fromhex('0f20814301200843'), bytes.fromhex('0f20814302200843')); d[0x2acba] = 2      # opcoes de origem: velocidade do texto 1 (media) -> 2 (rapida)
     open(p, 'wb').write(d); return casa, centro
 
@@ -581,11 +600,11 @@ if __name__ == '__main__':
     print('blocos:', i_n, i_s, i_r, '| ficheiros', len(guim_norte), len(guim_sul), len(rota1), '| caixas', len(CAIXAS))
     if '--so-ver' not in sys.argv:
         mapas2 = list(mapas); mapas2[E.FICHEIRO[0]], mapas2[E.FICHEIRO[1]] = E.novos
-        mapas2 += E.sul + [rota1, guim_sul, guim_norte] + MATAS + [ROTA[k] for k in ORDEM_ROTA] + [ROTA2[k] for k in ORDEM_ROTA2] + [BRAGA[k] for k in ORDEM_BRAGA] + VIZ_BRAGA + [ROTA3[k] for k in R3.BLOCOS + R3.VIZ]; assert len(mapas2) == N_GN + 33 + 11
+        mapas2 += E.sul + [rota1, guim_sul, guim_norte] + MATAS + [ROTA[k] for k in ORDEM_ROTA] + [ROTA2[k] for k in ORDEM_ROTA2] + [BRAGA[k] for k in ORDEM_BRAGA] + VIZ_BRAGA + [ROTA3[k] for k in R3.BLOCOS + R3.VIZ]; assert len(mapas2) == N_GN + 33 + 11; mapas2 += [VREAL[k] for k in VR.BLOCOS + VR.VIZ]
         m_ = mapas2[621]; q_ = list(struct.unpack_from('<4I', m_, 0)); i_ = 16 + (4 + struct.unpack_from('<H', m_, 18)[0] if struct.unpack_from('<H', m_, 16)[0] == 0x1234 else 0)      # gruta das Fisgas: a sala original tinha um radio a meio
         pm_ = bytearray(m_[i_:i_ + q_[0]]); struct.pack_into('<H', pm_, 2 * (3 * 32 + 7), 0); mapas2[621] = struct.pack('<4I', q_[0], 0, q_[2], q_[3]) + m_[16:i_] + bytes(pm_) + m_[i_ + q_[0] + q_[1]:]
         eventos2 = list(eventos); eventos2[57] = bytes(E.out); eventos2[64] = bytes(out)
-        for k, v_ in {**R1.eventos(ROTA_PLACAS), **R2.eventos(), **R3.eventos(), **BR.eventos(), **BR.interiores(eventos)}.items(): eventos2[k] = v_
+        for k, v_ in {**R1.eventos(ROTA_PLACAS), **R2.eventos(), **R3.eventos(), **BR.eventos(), **BR.interiores(eventos), **VR.eventos(), **VR.interiores(eventos)}.items(): eventos2[k] = v_
         matrizes2 = list(E.matrizes); matrizes2[0] = bytes(m0)
         open(RAIZ + '0/6/5', 'wb').write(G.narc_escrever(E.MAPAS, mapas2)); open(RAIZ + '0/3/2', 'wb').write(G.narc_escrever(E.EVENTOS, eventos2)); open(RAIZ + '0/4/1', 'wb').write(G.narc_escrever(E.MATRIZES, matrizes2))
         # pacote de texturas de Braga (area 3): o mesmo que o das outras terras, ja com as cores de Portugal, mais as texturas proprias
@@ -593,13 +612,19 @@ if __name__ == '__main__':
         for q_ in ('0/4/2', '0/4/4'):
             if not os.path.exists(ORIG + q_.replace('/', '')): shutil.copy(RAIZ + q_, ORIG + q_.replace('/', ''))
         tx = open(ORIG + '044', 'rb').read(); tl = G.narc_ler(tx); pk = bytearray(tl[2]); aplicar.calcada_completa(pk, 0); EO.granito_e_terra(pk, 0); EO.telhas_e_pormenores(pk, 0); EO.remate_da_terra(pk, 0)
-        tl[3] = braga_tex.pacote(pk); assert len(tl) == R3.AREA; tl.append(braga_tex.pacote(pk, R3_NOVAS, ())); open(RAIZ + '0/4/4', 'wb').write(G.narc_escrever(tx, tl))
-        ax = open(ORIG + '042', 'rb').read(); al = G.narc_ler(ax); al[3] = struct.pack('<4H', volume.CONJ['braga'] if volume.LIGA else 0, 3, 0, 257); assert len(al) == R3.AREA; al.append(struct.pack('<4H', volume.CONJ['rota3'] if volume.LIGA else 0, R3.AREA, 0, 257)); open(RAIZ + '0/4/2', 'wb').write(G.narc_escrever(ax, al))
+        tl[3] = braga_tex.pacote(pk); assert len(tl) == R3.AREA; tl.append(braga_tex.pacote(pk, R3_NOVAS, ())); assert len(tl) == VR.AREA; tl.append(braga_tex.pacote(pk, vreal_tex.novas(pk), ())); open(RAIZ + '0/4/4', 'wb').write(G.narc_escrever(tx, tl))
+        ax = open(ORIG + '042', 'rb').read(); al = G.narc_ler(ax); al[3] = struct.pack('<4H', volume.CONJ['braga'] if volume.LIGA else 0, 3, 0, 257); assert len(al) == R3.AREA; al.append(struct.pack('<4H', volume.CONJ['rota3'] if volume.LIGA else 0, R3.AREA, 0, 257)); al.append(struct.pack('<4H', volume.CONJ['vreal'] if volume.LIGA else 0, VR.AREA, 0, 257)); open(RAIZ + '0/4/2', 'wb').write(G.narc_escrever(ax, al))
         # predios: a queda de agua do HeartGold (319) e os nossos edificios soltos (volume.py)
-        usados = {z: set() for z in volume.CONJ}; n_ = N_R1 - len(E.sul); ondeb = set(range(n_ + 3 + len(E.sul) + len(MATAS) + len(ROTA) + len(ROTA2), n_ + 3 + len(E.sul) + len(MATAS) + len(ROTA) + len(ROTA2) + len(BRAGA))); ini3 = len(mapas2) - len(R3.BLOCOS) - len(R3.VIZ)
+        usados = {z: set() for z in volume.CONJ}; n_ = N_R1 - len(E.sul); ondeb = set(range(n_ + 3 + len(E.sul) + len(MATAS) + len(ROTA) + len(ROTA2), n_ + 3 + len(E.sul) + len(MATAS) + len(ROTA) + len(ROTA2) + len(BRAGA))); iniv = len(mapas2) - len(VR.BLOCOS) - len(VR.VIZ); ini3 = iniv - len(R3.BLOCOS) - len(R3.VIZ)
         for k0_ in list(range(n_, len(mapas2))) + list(E.FICHEIRO):
-            m_ = mapas2[k0_]; z_ = 'rota3' if k0_ >= ini3 else 'braga' if k0_ in ondeb else 'sul'
+            m_ = mapas2[k0_]; z_ = 'vreal' if k0_ >= iniv else 'rota3' if k0_ >= ini3 else 'braga' if k0_ in ondeb else 'sul'
             q_ = struct.unpack_from('<4I', m_, 0); i_ = 16 + (4 + struct.unpack_from('<H', m_, 18)[0] if struct.unpack_from('<H', m_, 16)[0] == 0x1234 else 0) + q_[0]; usados[z_] |= set(struct.unpack_from('<I', m_, i_ + 48 * k_)[0] for k_ in range(q_[1] // 48))
+        # predios das terras vizinhas que se veem de cada zona: sem eles no conjunto o jogo desenha lixo no lugar
+        def partes(m_): q_ = struct.unpack_from('<4I', m_, 0); i_ = 16 + (4 + struct.unpack_from('<H', m_, 18)[0] if struct.unpack_from('<H', m_, 16)[0] == 0x1234 else 0); return m_[i_:i_ + q_[0]], m_[i_ + q_[0]:i_ + q_[0] + q_[1]]
+        todos_ = [((cx * 32 + 16 + struct.unpack_from('<i', r_, k_ + 4)[0] / 65536, cy * 32 + 16 + struct.unpack_from('<i', r_, k_ + 12)[0] / 65536), struct.unpack_from('<I', r_, k_)[0]) for (cx, cy), (mp_, _) in CELS.items() if mp_ < len(mapas2) for r_ in [partes(mapas2[mp_])[1]] for k_ in range(0, len(r_), 48)]
+        for z_, cab_ in ZONAS_PERTO.items():
+            pisa = set((cx * 32 + x, cy * 32 + y) for (cx, cy), (mp_, cb_) in CELS.items() if cb_ == cab_ for p_ in [partes(mapas2[mp_])[0]] for y in range(32) for x in range(32) if not struct.unpack_from('<H', p_, 2 * (y * 32 + x))[0] & 0x8000)
+            ve = set(i for (x, y), i in todos_ if any((int(x) + dx, int(y) + dy) in pisa for dx in range(-14, 15) for dy in range(-10, 14))); volume.PERTO[z_] = ve; print('veem-se de', z_, sorted(ve - usados[z_]))
         print('predios usados', usados); volume.escreve(RAIZ, ORIG, usados, tl, pk)
         # objetos do chao e bagas: o nome sai sem o artigo ingles ("a Potion" -> "Potion"): comando 843 -> 194 nos guioes 141, 145 e 146
         gd = open(RAIZ + '0/1/2', 'rb').read(); gs = G.narc_ler(gd)

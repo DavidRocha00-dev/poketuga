@@ -174,11 +174,11 @@ def pacote(original, NOVAS=NOVAS, FORA=FORA):
     struct.pack_into('<I', novo, base + 4, len(novo) - base); struct.pack_into('<I', novo, 8, len(novo))
     return bytes(novo)
 def t_pal_tam(t, d): return struct.unpack_from('<H', d, t.b + 0x30)[0] << 3
-def molde(m):
+def molde(m, mais=()):
     """no molde do mapa, os materiais das texturas novas ficam com as marcas de uma textura de 32x32 que se repete."""
     from nsbmd import Modelo
     M_ = Modelo(m); d = bytearray(m); o0 = M_.mat_off[M_.mat_nomes.index('cliff01')]
-    for n in ('egrass', 'egrass_u', 'egrass_v', 'egrass_ri', 'egrass_ro', 'slope'): o = M_.mat_off[M_.mat_nomes.index(n)]; d[o + 4:o + 44] = m[o0 + 4:o0 + 44]
+    for n in ('egrass', 'egrass_u', 'egrass_v', 'egrass_ri', 'egrass_ro', 'slope') + tuple(mais): o = M_.mat_off[M_.mat_nomes.index(n)]; d[o + 4:o + 44] = m[o0 + 4:o0 + 44]
     return bytes(d)
 if __name__ == '__main__':
     from PIL import Image
