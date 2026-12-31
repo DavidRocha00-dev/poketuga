@@ -7,9 +7,10 @@ CAB, CX, CY, AREA, GUI, TXT, CAB_PASS, CAB_LESTE = 46, 18, 12, 116, 257, 404, 37
 P8.PREDIOS.append(dict(n=0, tipo='passagem', nome='Casa de passagem de Entre-os-Rios', x=90, y=8, w=6, h=7, portas=[(89, 11), (96, 11)]))
 import importlib.util
 PORTO = importlib.util.find_spec('porto_jogo') is not None              # enquanto o Porto nao existir, a casa de passagem do lado de la fica deste lado e fechada
+P8.AGUA[:] = [(66, 22, 95, 25) if q == (64, 22, 95, 25) else q for q in P8.AGUA]; P8.MATA.append((64, 22, 65, 23))
 if not PORTO: P8.PREDIOS.append(dict(n=0, tipo='passagem', nome='Casa de passagem do Porto', x=0, y=1, w=6, h=7, portas=[(-1, 4), (6, 4)]))
-P = ZJ.planta(P8, FIGURAS=[('rabelo', 80, 23), ('lousa', 30, 3), ('lousa', 31, 9), ('lousa', 31, 3), ('lousa', 30, 4), ('lousa', 11, 3), ('lousa', 12, 3), ('lousa', 28, 10), ('banco', 60 + 2, 43), ('candeeiro', 61, 43), ('poco', 21, 19 + 1), ('meda', 78, 51), ('meda', 60, 59), ('cruzeiro', 49, 43 - 7)],
-              CASTANHEIROS=[(82, 7), (26, 45), (76, 54), (40, 59), (86, 34)], MUROS=[(32, 37, 50, 37), (74, 30, 88, 30)][:1])
+P = ZJ.planta(P8, FIGURAS=[('rabelo', 66, 29), ('lousa', 30, 3), ('lousa', 31, 9), ('lousa', 31, 3), ('lousa', 30, 4), ('lousa', 11, 3), ('lousa', 12, 3), ('lousa', 28, 10), ('banco', 60 + 2, 43), ('candeeiro', 61, 43), ('poco', 21, 19 + 1), ('meda', 78, 51), ('meda', 60, 59), ('cruzeiro', 49, 43 - 7)] + [('moita_mata', 38, y) for y in range(0, 14, 2)],
+              CASTANHEIROS=[(82, 7), (22, 40), (76, 54), (42, 60), (86, 34)], MUROS=[(32, 37, 50, 37), (74, 30, 88, 30)][:1])
 PLACAS = {1: (87, 10), 2: (71, 20), 3: (55, 43), 4: (27, 37), 5: (20, 17), 6: (27, 4), 7: (8, 3)}
 def ourives(F, q): BR.casa(F, dict(q, tipo='azul'), 0)
 ourives.chave = lambda q: 'casa z azul 0'
@@ -22,7 +23,7 @@ ZONAS = [Z]
 def novas(pk): return {**ZT.tons(pk, .2, (.9, .84, .76)), ('slope', 'slope_pl'): (rota3_tex.rocha, ZT.molha(rota3_tex.PAL_ROCHA, (.74, .76, .84)), 0)}
 TEXTURAS = [novas]
 g = GU.Guiao(GUI, TXT, 'rota8', 'Rota 8: placas, gente, casas e casa de passagem'); f = g.fala
-PL = {1: g.placa('Rota 8\\nEntre-os-Rios - Porto'), 2: g.placa('Ponte para a margem sul'), 3: g.placa('Gondomar\\nOurives da filigrana'), 4: g.placa('Barragem de Crestuma\\nPassar a pé, em fila'), 5: g.placa('Serra de Valongo\\nEscadas'), 6: g.placa('Casa de lousa\\nEntra e descansa'), 7: g.placa('Porto\\nPela casa de passagem')}
+PL = {1: g.placa('Rota 8\\nEntre-os-Rios - Porto'), 2: g.placa('Ponte para a margem sul'), 3: g.placa('Gondomar\\nOurives da filigrana'), 4: g.placa('Barragem de Crestuma\\nComportas fechadas. Passar a pé'), 5: g.placa('Serra de Valongo\\nEscadas'), 6: g.placa('Casa de lousa\\nEntra e descansa'), 7: g.placa('Porto\\nPela casa de passagem')}
 T_LOUSA = f('Placas de lousa empilhadas. Daqui saíam os quadros das escolas.|Numa vê-se um bicho às riscas, em pedra!')
 GN = [f('Este nevoeiro nunca mais acabava!|Agora já se vê o caminho para o Porto.'), f('Nas pedreiras encontram-se trilobites.|São bichos do mar com centenas de milhões de anos. Aqui na serra!'), f('A sopa seca, o biscoito e o pão de Valongo...|Dantes o Porto inteiro comia pão feito aqui.')]
 CASA = {374: g.da('ITEM_AMULET_COIN', 'FLAG_GOT_SHARP_BEAK_FROM_MONICA', 'Filigrana é fio de ouro mais fino do que um cabelo.|Faz-se à mão, com muita paciência. Esta moeda é um ensaio. Leva-a!', 'Quem anda com ouro, atrai ouro.'), 375: g.cura('Esta casa é toda de lousa. É fresca no verão e fria no inverno!|Queres que tratemos dos teus Pokémon?', 'Já está! Duros como pedra.', 'Então descansa só um bocadinho.')}
@@ -45,8 +46,8 @@ def eventos():
     xo = 0 if PORTO else 6; po = [porta(*q((xo, 4)), CAB_PASS, 1), porta(*q((xo, 5)), CAB_PASS, 1)] + [porta(*q(p_[n]), c, 0) for n, c in CASAS.items()] + [porta(*q((89, 11)), CAB_LESTE, 0), porta(*q((89, 12)), CAB_LESTE, 0)]
     ev = {EV[CAB]: R1.ficheiro(pl, pe, po, [])}; F_ = {374: 341, 375: 331}
     for k, c in enumerate(CASAS.values()): ev[EV[c]] = R1.ficheiro([], [pessoa(0, F_[c], CASA[c], 5, 5, S)], [porta(4, 8, CAB, 2 + k)], [])
-    ev[EV[CAB_PASS]] = R1.ficheiro([], [pessoa(0, 0x149, PASS[0], 6, 4, S), pessoa(1, 34, PASS[1], 3, 8, L)], [porta(1, 7, 77 if PORTO else CAB, 0), porta(10, 7, CAB, 0)], [])
-    ev[EV[CAB_LESTE]] = R1.ficheiro([], [pessoa(0, 0x149, PASS[0], 6, 4, S), pessoa(1, 330, PASS[2], 8, 8, O)], [porta(1, 7, CAB, 4), porta(10, 7, 60, PORTA_ENTRE)], [])
+    ev[EV[CAB_PASS]] = R1.ficheiro([], [pessoa(0, 0x149, PASS[0], 6, 4, S), pessoa(1, 34, PASS[1], 3, 6, L)], [porta(1, 7, 77 if PORTO else CAB, 0), porta(10, 7, CAB, 0)], [])
+    ev[EV[CAB_LESTE]] = R1.ficheiro([], [pessoa(0, 0x149, PASS[0], 6, 4, S), pessoa(1, 330, PASS[2], 8, 6, O)], [porta(1, 7, CAB, 4), porta(10, 7, 60, PORTA_ENTRE)], [])
     return ev
 PORTA_ENTRE = 7                                                           # ancora em Entre-os-Rios
 def cabecalhos(arm9, matrizes): ZJ.cabecalho_zona(arm9, CAB, AREA, GUI, TXT, EV, CASAS.values(), [(CAB_PASS, 'EO'), (CAB_LESTE, 'EO')])

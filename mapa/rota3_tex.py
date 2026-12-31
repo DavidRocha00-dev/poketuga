@@ -27,13 +27,16 @@ def rocha():
         for a, b in ((0, 0), (1, 0), (0, 1), (2, 0), (1, 1)):
             if g[(y + b) % n][(x + a) % n] in (0, 1, 2): g[(y + b) % n][(x + a) % n] = 8 if a else 9
     return g
-PAL_METAL = [(246, 248, 250), (222, 227, 233), (196, 203, 212), (168, 176, 188), (208, 62, 54), (22, 20, 26), (40, 36, 40), (62, 56, 56)]
+PAL_METAL = [(246, 248, 250), (222, 227, 233), (196, 203, 212), (168, 176, 188), (208, 62, 54), (22, 20, 26), (40, 36, 40), (62, 56, 56), (120, 176, 156), (92, 146, 132), (74, 92, 124), (56, 70, 98), (236, 192, 84), (206, 156, 60), (96, 102, 116), (76, 82, 96)]
 def metal():
     """quatro quadrantes de 8 x 8: branco com sombra (torre e pas), cinzento (cabina), vermelho (ponta das pas), escuro (boca da gruta)."""
     g = [[0] * 16 for _ in range(16)]
     for y in range(8):
         for x in range(8): g[y][x] = (0, 0, 0, 0, 1, 1, 2, 2)[x]; g[y][x + 8] = (1, 1, 1, 2, 2, 2, 3, 3)[y]; g[y + 8][x] = 4; g[y + 8][x + 8] = 5 if y > 1 else 6
-    return [r + r for r in g] * 2                               # 32x32: o mesmo desenho quatro vezes
+    g = [r + r for r in g] * 2                                  # 32x32: o mesmo desenho quatro vezes; no ultimo quarto, cores lisas: cobre, ferro azul, amarelo e ardosia
+    for y in range(16, 32):
+        for x in range(16, 32): c = 8 + 2 * ((x >= 24) + 2 * (y >= 24)); g[y][x] = c + (y % 8 > 5)
+    return g
 if __name__ == '__main__':
     from PIL import Image
     g = rocha(); im = Image.new('RGB', (96, 96)); [im.putpixel((x, y), PAL_ROCHA[g[y % 32][x % 32]]) for y in range(96) for x in range(96)]; im.resize((768, 768), 0).save('/tmp/rocha.png')

@@ -156,7 +156,7 @@ class Zona:
             for i in (0, 1):
                 for j in (0, 1): poe(bx + i, by + j, 'arvore')
         s.T, s.perm, s.ARV = T, perm, ARV
-        cais = set((x, y) for (a, b, a1, b1) in getattr(PV, 'CAIS', []) for y in range(b, b1 + 1) for x in range(a, a1 + 1))
+        cais = set((x, y) for (a, b, a1, b1) in getattr(PV, 'CAIS', []) + getattr(PV, 'SEM_MARGEM', []) for y in range(b, b1 + 1) for x in range(a, a1 + 1))
         s.sem_margem = cais | set((x, y) for y in range(-M, H + M) for x in range(-M, W + M) if (x, y) in s.perto or (x, y) in s.pontes) | set((x, y) for (x, y) in s.lev if any(s.lev.get(q, s.lev[(x, y)]) != s.lev[(x, y)] for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))))
     def _passagem(s, q, predio, r2, r9, fecha, poe, res):
         for y in range(q['y'], q['y'] + q['h']):
@@ -375,11 +375,19 @@ def cruz_andre(F, x, y):
             P = lambda t: (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t); p, r = P(t0), P(t1); V.f(F, V.MET, [(p[0], p[1] + w, cz + .07 + .004 * m), (r[0], r[1] + w, cz + .07 + .004 * m), (r[0], r[1] - w, cz + .07 + .004 * m), (p[0], p[1] - w, cz + .07 + .004 * m)], mat, V.LUZ, (0, 0, 1))
     V.sombra(F, cx - .1, cz - .1, cx + .1, cz + .1, .08, .25)
 VERM_ = [(20, 150), (100, 150), (100, 220), (20, 220)]
+def pranchas(F, a, y, b):
+    """estrado de madeira entre os carris, para passar a linha a pe."""
+    for z, d in ((y + .02, .4), (y + .74, .56), (y + 1.56, .42)):
+        x = a
+        while x < b: F.caixa_de(V.POR, (60, 180, 80, 210), x + .02, z, x + .48, z + d, .07); x += .5
+def moita_mata(F, x, y):
+    """arbusto escuro que fecha a fresta entre a rocha e a mata. 1 x 2 mosaicos."""
+    for b in (.45, 1.35): V.moita(F, x + .3, y + b, .62, .6, .8, 0, n=7)
 def paus(F, x, y):
     """dois paus dos pauliteiros, cruzados no chao, com uma fita."""
     for s in (-1, 1): V.f(F, V.POR, [(x + .5 - .42 * s, .07 + .01 * s, y + .22), (x + .5 - .32 * s, .07 + .01 * s, y + .14), (x + .5 + .42 * s, .07 + .01 * s, y + .82), (x + .5 + .32 * s, .07 + .01 * s, y + .9)], [(60, 80), (180, 80), (180, 210), (60, 210)], (0, 1, 0), (0, 1, 0))
     V.f(F, V.TEL, [(x + .42, .09, y + .44), (x + .58, .09, y + .44), (x + .58, .09, y + .6), (x + .42, .09, y + .6)], [(0, 0), (40, 0), (40, 40), (0, 40)], (0, 1, 0), (0, 1, 0))
-FIGURAS = {'para_choques': para_choques, 'cruz_andre': cruz_andre, 'paus': paus, 'careto': careto, 'cruzeiro': cruzeiro, 'berrao': animal, 'porca': animal, 'pombal': ED.pombal, 'burro': ED.burro, 'rabelo': ED.rabelo, 'pipas': ED.pipas, 'meda': ED.meda, 'candeeiro': ED.candeeiro, 'banco': ED.banco, 'poco': ED.poco, 'gravura': ED.gravura, 'cavalo': lambda F, x, y: ED.gravura(F, x, y, 1), 'anta': ED.anta, 'lousa': ED.lousa}
+FIGURAS = {'para_choques': para_choques, 'cruz_andre': cruz_andre, 'paus': paus, 'moita_mata': moita_mata, 'careto': careto, 'cruzeiro': cruzeiro, 'berrao': animal, 'porca': animal, 'pombal': ED.pombal, 'burro': ED.burro, 'rabelo': ED.rabelo, 'pipas': ED.pipas, 'meda': ED.meda, 'candeeiro': ED.candeeiro, 'banco': ED.banco, 'poco': ED.poco, 'gravura': ED.gravura, 'cavalo': lambda F, x, y: ED.gravura(F, x, y, 1), 'anta': ED.anta, 'lousa': ED.lousa}
 TAMANHO = {'pombal': (2, 2), 'meda': (2, 2), 'poco': (2, 2), 'banco': (2, 1), 'anta': (3, 2), 'para_choques': (1, 2)}                      # as outras figuras ocupam um mosaico
 def fecha_figuras(P, fecha):
     """fecha os mosaicos das figuras e das arvores soltas."""

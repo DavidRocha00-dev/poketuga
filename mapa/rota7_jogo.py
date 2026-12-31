@@ -12,18 +12,22 @@ def grelha():
             if x >= 88 and g[y][x] == 'agua' and y < 30 and x >= 92: pass
     return g
 P7.PENHASCO[:] = []
-P = ZJ.planta(P7, grelha=grelha, FIGURAS=[('anta', 33, 30), ('rabelo', 58, 44), ('rabelo', 30, 55), ('pipas', 53, 24), ('candeeiro', 19, 42), ('banco', 20, 45), ('meda', 20, 36), ('cruzeiro', 41, 23)], CASTANHEIROS=[(22, 28), (45, 38), (9, 26), (60, 6), (72, 10)], MUROS=[(46, 7, 60, 7), (68, 10, 90, 10), (40, 14, 40, 20)], ITENS=P7.ITENS)
+P7.ALTA[:] = [q for q in P7.ALTA if q != (26, 18, 40, 22)] + [(31, 18, 38, 20), (27, 21, 38, 22)]
+P = ZJ.planta(P7, grelha=grelha, FIGURAS=[('anta', 33, 30), ('rabelo', 60, 44), ('rabelo', 60, 33), ('cruz_andre', 75, 14), ('cruz_andre', 78, 17), ('pipas', 53, 24), ('candeeiro', 19, 42), ('banco', 20, 45), ('meda', 20, 36), ('cruzeiro', 41, 23)], CASTANHEIROS=[(22, 28), (45, 38), (9, 26), (60, 6), (72, 10)], MUROS=[(46, 7, 60, 7), (68, 10, 90, 10), (40, 14, 40, 20)], ITENS=P7.ITENS)
 PLACAS = {1: (93, 11), 2: (75, 11), 3: (48, 3), 4: (46, 21), 5: (36, 26), 6: (11, 41), 7: (8, 42)}
 def tormes(F, q): ED.solar(F, q, None, brasao=True, arco=True)
 def barqueiro(F, q): BR.casa(F, q, 1)
 barqueiro.chave = lambda q: 'casa z casa 1'
 def extra(s, F, c, r, aqui):
-    if aqui(44, 13):
-        with ZJ.Solto(F, 'tunel', 45, 16, None, V.ROTA3, h=0): ED.tunel(F, 44, 13)
-def mais(s, t, poe, fecha, predio, res): ZJ.fecha_figuras(P, fecha); fecha(44, 13, 45, 18); fecha(46, 15, 75, 16); fecha(78, 15, 95, 16); fecha(33, 32, 33, 32)
+    if aqui(44, 12):
+        with ZJ.Solto(F, 'tunel', 46, 16, None, V.ROTA3, h=0): ED.tunel(F, 44, 12)
+        with s.solto('boca', 47.5, 16.5): ED.boca_tunel(F)
+    if aqui(76, 15):
+        with s.solto('pranchas', 77, 16): ZJ.pranchas(F, 76, 15, 78)
+def mais(s, t, poe, fecha, predio, res): ZJ.fecha_figuras(P, fecha); fecha(44, 8, 45, 11); fecha(44, 12, 48, 18); fecha(46, 15, 75, 16); fecha(78, 15, 95, 16); fecha(33, 32, 33, 32)
 Z = ZJ.Zona('rota7', P, CX, CY, CAB, AREA, None, entram=CASAS, placas=PLACAS, passagens=[(95, 12, 'L'), (95, 13, 'L')], mais=mais, desenhos={'solar': tormes, 'casa': barqueiro, 'extra': extra})
 ZONAS = [Z]
-def novas(pk): return {**ZT.tons(pk, .3, (.94, .8, .66)), ('slope', 'slope_pl'): (rota3_tex.rocha, rota3_tex.PAL_ROCHA, 0), ('beach_sub', 'beach_sub_pl'): (ZT.carril, ZT.PAL_CARRIL, 0), ('pond_un', 'beach_sub_pl'): (ZT.carril, ZT.PAL_CARRIL, 0)}
+def novas(pk): return {**ZT.tons(pk, .3, (.94, .8, .66)), ('slope', 'slope_pl'): (rota3_tex.rocha, rota3_tex.PAL_ROCHA, 0), ('road01', 'road01'): (ZT.paralelo, ZT.PAL_PARALELO, 0), ('beach_sub', 'beach_sub_pl'): (ZT.carril, ZT.PAL_CARRIL, 0), ('pond_un', 'beach_sub_pl'): (ZT.carril, ZT.PAL_CARRIL, 0)}
 TEXTURAS = [novas]
 g = GU.Guiao(GUI, TXT, 'rota7', 'Rota 7: placas, gente, casa do barqueiro e casa de passagem'); f = g.fala
 PL = {1: g.placa('Rota 7\\nPeso da Régua - Entre-os-Rios'), 2: g.placa('Linha do Douro\\nCuidado com o comboio!'), 3: g.placa('Serra do Marão\\nVinhas em socalcos'), 4: g.placa('Casa de Tormes\\nSanta Cruz do Douro, Baião'), 5: g.placa('Anta da Aboboreira\\nNão subir às pedras'), 6: g.placa('Barqueiro do Douro\\nEntra e descansa'), 7: g.placa('Entre-os-Rios\\nPela casa de passagem')}
@@ -48,7 +52,7 @@ def eventos():
     I_ = [P7.ITENS[0], P7.ITENS[1], (34, 33), P7.ITENS[3], (11, 27), P7.ITENS[5]]; pe += [it(7 + i, n, b, I_[i]) for i, (n, b) in enumerate([(7133, 1102), (7160, 1212), (7139, 1108), (7119, 1181), (7138, 1107), (7164, 1216)])]
     po = [porta(*q((95, 12)), 390, 0), porta(*q((95, 13)), 390, 0), porta(*q((6, 43)), CAB_PASS, 1), porta(*q((6, 44)), CAB_PASS, 1)] + [porta(*q(p_[n]), c, 0) for n, c in CASAS.items()]
     ev = {EV[CAB]: R1.ficheiro(pl, pe, po, [R1.gatilho(NEVOA, *q((7, 43)), 1, 2, 0x40F1, 0)]), EV[385]: R1.ficheiro([], [pessoa(0, 328, CASA[385], 5, 5, S)], [porta(4, 8, CAB, 4)], [])}
-    ev[EV[CAB_PASS]] = R1.ficheiro([], [pessoa(0, 0x149, PASS[0], 6, 4, S), pessoa(1, 331, PASS[1], 3, 8, L)], [porta(1, 7, 60, PORTA_ENTRE), porta(10, 7, CAB, 2)], [])
+    ev[EV[CAB_PASS]] = R1.ficheiro([], [pessoa(0, 0x149, PASS[0], 6, 4, S), pessoa(1, 331, PASS[1], 3, 6, L)], [porta(1, 7, 60, PORTA_ENTRE), porta(10, 7, CAB, 2)], [])
     return ev
 PORTA_ENTRE = 5                                                           # ancora em Entre-os-Rios (a seguir as portas de origem)
 def cabecalhos(arm9, matrizes): ZJ.cabecalho_zona(arm9, CAB, AREA, GUI, TXT, EV, CASAS.values(), [(CAB_PASS, 'EO')])

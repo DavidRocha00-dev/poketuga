@@ -301,7 +301,7 @@ def eventos():
     po = [porta(*g(q), *tele) for q in PORTAS_O] + [porta(*g(q), CAB_LESTE, 0) for q in PORTAS_L] + [porta(*g(porta_tile(PENEDO)), CAB_PENEDO, 0), porta(*g(porta_tile(ABRIGO)), CAB_ABRIGO, 0), porta(*g((P3.GRUTA[0], P3.GRUTA[1] - 1)), CAB_GRUTA, 0)]
     fig = lambda i, f, sc, x, y, v, **k: pessoa(i, f, sc, x, y, v, **k)
     return {32: R1.ficheiro(pl, pe, po, []),
-            95: R1.ficheiro([], [fig(0, 0x149, 13, 6, 4, S), fig(1, 319, 14, 3, 8, L)], [porta(1, 7, 73, 11), porta(10, 7, CAB, 0)], []),
+            95: R1.ficheiro([], [fig(0, 0x149, 13, 6, 4, S), fig(1, 319, 14, 3, 6, L)], [porta(1, 7, 73, 11), porta(10, 7, CAB, 0)], []),
             97: R1.ficheiro([], [fig(0, 0x149, 15, 6, 4, S), fig(1, 34, 16, 9, 7, O)], [porta(1, 7, CAB, 2), porta(10, 7, CAB, 2)], []),
             157: R1.ficheiro([], [fig(0, 331, 17, 5, 5, S)], [porta(4, 8, CAB, 4)], []),
             158: R1.ficheiro([], [fig(0, 341, 18, 5, 5, S)], [porta(4, 8, CAB, 5)], []),

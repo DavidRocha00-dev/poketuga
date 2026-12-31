@@ -159,7 +159,7 @@ def eventos():
     MI = [(7043 + 1, 1084), (7063, 1144), (7065, 1286), (7070, 1148), (7074, 1152), (7072, 1150)]
     ev[EV[CAB_MINA]] = R1.ficheiro([placa(T_PEDRA, 53, 45), placa(T_PEDRA, 54, 45), placa(T_LUZ, 61, 39), placa(T_LUZ, 62, 39)], [pessoa(0, 333, MINEIRO, 39, 56, L), mt(1, 332, 43, 69, 39, S, 2), mt(2, 333, 55, 81, 57, N, 2)] + [mi(3 + i, n, b, PM.ITENS[i]) for i, (n, b) in enumerate(MI)],
                                    [porta(40, 62, CAB, 2), porta(41, 62, CAB, 3), porta(86, 62, CAB, 4), porta(87, 62, CAB, 5)], [])
-    ev[EV[CAB_PASS]] = R1.ficheiro([], [pessoa(0, 0x149, PASS[0], 6, 4, S), pessoa(1, 319, PASS[1], 3, 8, L)], [porta(1, 7, CAB, 6), porta(10, 7, 78, 0)], [])
+    ev[EV[CAB_PASS]] = R1.ficheiro([], [pessoa(0, 0x149, PASS[0], 6, 4, S), pessoa(1, 319, PASS[1], 3, 6, L)], [porta(1, 7, CAB, 6), porta(10, 7, 78, 0)], [])
     return ev
 ZONAS, TEXTURAS = [Z, M], [novas, novas_mina]
 def cabecalhos(arm9, matrizes):

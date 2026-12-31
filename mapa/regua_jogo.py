@@ -18,7 +18,7 @@ def grelha():
     return g
 MUROS = [(2, y, 25, y) for y in (5, 9)] + [(33, y, 49, y) for y in (4, 8)] + [(2, y, 7, y) for y in (14, 18, 22)] + [(12, 34, 26, 34), (31, 34, 44, 34)]
 FIG = [('rabelo', 12, 55), ('rabelo', 22, 55), ('rabelo', 31, 56), ('pipas', 47, 51), ('pipas', 9, 51), ('pipas', 40, 15), ('pipas', 27, 52), ('candeeiro', 13, 46), ('candeeiro', 25, 46), ('candeeiro', 37, 46), ('candeeiro', 48, 46), ('candeeiro', 14, 53), ('candeeiro', 24, 53), ('candeeiro', 35, 53), ('candeeiro', 45, 53), ('banco', 18, 53), ('banco', 30, 53), ('banco', 44, 46), ('para_choques', 51, 47), ('cruzeiro', 31, 26), ('banco', 22, 46)]
-P = ZJ.planta(PR, grelha=grelha, MUROS=MUROS, FIGURAS=FIG, VINHA=[q for q in PR.VINHA if q[1] != 35] + [(8, 35, 26, 35)], AMENDOEIRAS=[(4, 27), (3, 33)], CAIS=[(8, 53, 39, 53), (42, 53, 48, 53)])
+P = ZJ.planta(PR, grelha=grelha, MUROS=MUROS, FIGURAS=FIG, VINHA=[q for q in PR.VINHA if q[1] != 35] + [(8, 35, 26, 35)], AMENDOEIRAS=[(4, 27), (3, 33)], CAIS=[(8, 53, 39, 53), (42, 53, 48, 53)], SEM_MARGEM=[(39, 53, 42, 53), (39, 54, 42, 54)])
 PLACAS = {1: (27, 11), 2: (14, 43), 3: (39, 43), 4: (13, 29), 5: (31, 49), 6: (42, 49), 7: (6, 43), 8: (39, 16), 9: (32, 29)}
 def casa(F, q): BR.casa(F, q, 1)
 casa.chave = lambda q: 'casa z casa 1'
@@ -63,9 +63,9 @@ def eventos():
     po = [porta(*q((28, 9)), CAB_R6, 0), porta(*q((29, 9)), CAB_R6, 0), porta(*q((6, 44)), CAB_R7, 1), porta(*q((6, 45)), CAB_R7, 1), porta(*q(p_['Centro Pokémon']), CAB_CENTRO, 0), porta(*q(p_['Loja']), CAB_LOJA, 0)] + [porta(*q(p_[n]), c, 0) for n, c in CASAS.items()] + [porta(*q(p_['Estação da Régua']), CAB_EST, 0)]
     ev = {EV[CAB]: R1.ficheiro(pl, pe, po, [])}; F_ = {'a': 317, 'b': 331, 'c': 319, 'Tanoeiro, que faz as pipas': 333}
     for k, (n, c) in enumerate(CASAS.items()): ev[EV[c]] = R1.ficheiro([], [pessoa(0, F_[n], CASA[n], 5, 5, S)], [porta(4, 8, CAB, 6 + k)], [])
-    ev[EV[CAB_R6]] = R1.ficheiro([], [pessoa(0, 0x18a, PASS[0], 1, 8, L, mov=17), pessoa(1, 319, PASS[1], 8, 7, O)], [porta(5, 12, CAB, 0), porta(5, 2, 43, 2)], [])
-    ev[EV[CAB_R7]] = R1.ficheiro([], [pessoa(0, 0x149, PASS[2], 6, 4, S), pessoa(1, 34, PASS[3], 3, 8, L)], [porta(1, 7, 44, 0), porta(10, 7, CAB, 2)], [])
-    ev[EV[CAB_EST]] = R1.ficheiro([], [pessoa(0, 0x18a, EST[0], 1, 8, L, mov=17), pessoa(1, 34, EST[1], 5, 3, S), pessoa(2, 330, EST[2], 8, 7, O), pessoa(3, 331, EST[3], 2, 5, S)], [porta(5, 12, CAB, 10)], [])
+    ev[EV[CAB_R6]] = R1.ficheiro([], [pessoa(0, 0x18a, PASS[0], 1, 8, L, mov=17), pessoa(1, 319, PASS[1], 7, 7, O)], [porta(5, 12, CAB, 0), porta(5, 2, 43, 2)], [])
+    ev[EV[CAB_R7]] = R1.ficheiro([], [pessoa(0, 0x149, PASS[2], 6, 4, S), pessoa(1, 34, PASS[3], 3, 6, L)], [porta(1, 7, 44, 0), porta(10, 7, CAB, 2)], [])
+    ev[EV[CAB_EST]] = R1.ficheiro([], [pessoa(0, 0x18a, EST[0], 1, 8, L, mov=17), pessoa(1, 34, EST[1], 5, 3, S), pessoa(2, 330, EST[2], 7, 7, O), pessoa(3, 331, EST[3], 4, 5, S)], [porta(5, 12, CAB, 10)], [])
     return ev
 def interiores(evs):
     sai = {}

@@ -19,6 +19,7 @@ def grelha():
             if g[y][x] == 'calcada' and not (17 <= x <= 35 and 26 <= y <= 33 or 18 <= x <= 35 and 43 <= y <= 45 or 34 <= x <= 35 and 17 <= y <= 45 or 12 <= x <= 13 and 21 <= y <= 29): g[y][x] = 'terra'
             if 42 <= x <= 55 and 52 <= y <= 53: g[y][x] = 'erva'
             if g[y][x] == 'jardim' and y >= 47: g[y][x] = 'erva'
+            if x == 17 and y in (43, 46): g[y][x] = 'terra'
     return g
 P = ZJ.planta(PM, altura=altura, grelha=grelha, FIGURAS=FIG, JARDINS=[q for q in PM.JARDINS if q[1] < 47], VINHA=[(15, 47, 24, 48)], MUROS=[(0, 22, 9, 22), (16, 19, 33, 19), (41, 28, 41, 44)])
 _g = P.grelha
@@ -74,8 +75,8 @@ def eventos():
     po = [porta(*q((12, 9)), CAB_R5, 0), porta(*q((13, 9)), CAB_R5, 0), porta(*q((6, 44)), CAB_R6, 1), porta(*q((6, 45)), CAB_R6, 1), porta(*q(p_['Centro Pokémon']), CAB_CENTRO, 0), porta(*q(p_['Loja']), CAB_LOJA, 0)] + [porta(*q(p_[n]), c, 0) for n, c in CASAS.items()]
     ev = {EV[CAB]: R1.ficheiro(pl, pe, po, [])}; F_ = {'a': 317, 'b': 328, 'Artesã das capas de honras': 331}
     for k, (n, c) in enumerate(CASAS.items()): ev[EV[c]] = R1.ficheiro([], [pessoa(0, F_[n], CASA[n], 5, 5, S)], [porta(4, 8, CAB, 6 + k)], [])
-    ev[EV[CAB_R5]] = R1.ficheiro([], [pessoa(0, 0x18a, PASS[0], 1, 8, L, mov=17), pessoa(1, 319, PASS[1], 8, 7, O)], [porta(5, 12, CAB, 0), porta(5, 2, 42, 2)], [])
-    ev[EV[CAB_R6]] = R1.ficheiro([], [pessoa(0, 0x149, PASS[0], 6, 4, S), pessoa(1, 330, PASS[2], 3, 8, L)], [porta(1, 7, 43, 0), porta(10, 7, CAB, 2)], [])
+    ev[EV[CAB_R5]] = R1.ficheiro([], [pessoa(0, 0x18a, PASS[0], 1, 8, L, mov=17), pessoa(1, 319, PASS[1], 7, 7, O)], [porta(5, 12, CAB, 0), porta(5, 2, 42, 2)], [])
+    ev[EV[CAB_R6]] = R1.ficheiro([], [pessoa(0, 0x149, PASS[0], 6, 4, S), pessoa(1, 330, PASS[2], 3, 6, L)], [porta(1, 7, 43, 0), porta(10, 7, CAB, 2)], [])
     return ev
 def interiores(evs):
     sai = {}
