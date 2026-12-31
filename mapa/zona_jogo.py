@@ -43,13 +43,13 @@ class Zona:
             fila = nova
         falta = [(x, y) for y in range(-M, s.H + M) for x in range(-M, s.W + M) if (x, y) not in lev and s.tipo(x, y) not in ('penhasco', 'escada')]
         for q in falta: lev[q] = 0
-        s.lev = lev; s.perto = {}; s.baixo = {}
+        s.lev = lev; s.perto = {}; s.baixo = {}; s.FUNDO = getattr(s.PV, 'FUNDO', 3); J_ = 5 if s.FUNDO == 3 else s.FUNDO + 2      # FUNDO: largura maxima das escarpas da zona
         for y in range(-M, s.H + M):
             for x in range(-M, s.W + M):
                 if (x, y) in lev: continue
                 l = {}
-                for dy in range(-5, 6):
-                    for dx in range(-5, 6):
+                for dy in range(-J_, J_ + 1):
+                    for dx in range(-J_, J_ + 1):
                         v = lev.get((x + dx, y + dy))
                         if v is not None: l.setdefault(v, []).append((x + dx, y + dy))
                 s.perto[(x, y)] = l; m = {v: min(abs(a - x) + abs(b - y) for a, b in q) for v, q in l.items()}; p = sorted(m, key=lambda v: m[v])[:2]; s.baixo[(x, y)] = min(l) if l else 0
@@ -64,7 +64,7 @@ class Zona:
         if not d: return 0
         h = min(d)                                                       # um degrau de cada vez: assim tres patamares juntos dao uma rocha sem rasgoes
         for k in range(min(d), max(d)):
-            c, b = min(v for q, v in d.items() if q > k), min(v for q, v in d.items() if q <= k); h += 1 - (1 - R3._perf(min(1, c / (c + b) * (1 + max(0, c - 3))) * 2.95)) * max(0, min(1, (3.5 - b) * 2)) if c + b else 0      # a mais de 3 mosaicos do patamar de baixo ja nao se desce
+            c, b = min(v for q, v in d.items() if q > k), min(v for q, v in d.items() if q <= k); h += 1 - (1 - R3._perf(min(1, c / (c + b) * (1 + max(0, c - s.FUNDO))) * 2.95)) * max(0, min(1, (s.FUNDO + .5 - b) * 2)) if c + b else 0      # a mais de 3 mosaicos do patamar de baixo ja nao se desce
         return B * h
     def bdhc(s, c, r):
         """chapas planas por patamar (retangulos) e uma rampa por escada."""
@@ -235,7 +235,7 @@ class Zona:
             if s.desenhos.get('ponte'): s.desenhos['ponte'](s, F, q, c, r)
             else: s.ponte(F, q, c, r)
         for q in getattr(PV, 'ESCADA', []):
-            if aqui(q[0], q[1]): R3.escada(F, q[0], q[2] + 1, q[1], q[3] + 1, s.nivel(q[0], q[3] + 1), s.nivel(q[0], q[1] - 1))
+            if aqui(q[0], q[1]): (R3.escada if s.nivel(q[0], q[3] + 1) < s.nivel(q[0], q[1] - 1) else escada_sul)(F, q[0], q[2] + 1, q[1], q[3] + 1, s.nivel(q[0], q[3] + 1), s.nivel(q[0], q[1] - 1))
         def solto(nome, cx, cz, chave=None): return Solto(F, nome, cx, cz, chave, V.BRAGA, h=s.nivel(int(cx), int(cz)))
         s.solto = solto
         for q in PV.PREDIOS:
@@ -292,6 +292,14 @@ class Zona:
         G.SEM_MARGEM.clear(); return out
     def g_(s, q): return (s.GX + q[0], s.GY + q[1])
 # ---------- pecas comuns ----------
+def escada_sul(F, x0, x1, zc, zb, hs, hn):
+    """escada que sobe para sul (vista de cima e de tras): so os cobertores, com guardas inclinadas."""
+    n = 2 * (zb - zc); d = (hs - hn) / n;
+    for k in range(n): F.tampo(TOPO, x0, zc + .5 * k, x1, zc + .5 * k + .5, hn + d * (k + 1) + .05, uv=(0, int((x1 - x0) * 256), 0, 128)); F.sul(GRANITO, x0, x1, zc + .5 * k + .5, hn + d * (k + 1) - .02, hn + d * (k + 1) + .05, uv=(0, int((x1 - x0) * 256), 14, 44))
+    for a, b in ((x0 - .34, x0), (x1, x1 + .34)):
+        F.junta(TOPO, (0, 457, -228), [(F.X(a), F.Y(hn + .5), F.Z(zc), 0, 0), (F.X(b), F.Y(hn + .5), F.Z(zc), 90, 0), (F.X(b), F.Y(hs + .5), F.Z(zb), 90, 768), (F.X(a), F.Y(hs + .5), F.Z(zb), 0, 768)], (0, 1, -.5))
+        for x, l in ((a, False), (b, True)): F.junta(GRANITO, (256 if l else -256, 443, 0), [(F.X(x), F.Y(hn + .5), F.Z(zc), 0, 0), (F.X(x), F.Y(hs + .5), F.Z(zb), 768, 0), (F.X(x), F.Y(hs - .4), F.Z(zb), 768, 200), (F.X(x), F.Y(hn - .1), F.Z(zc), 0, 200)], (1 if l else -1, 0, 0))
+        F.caixa(a - .04, zc - .3, b + .04, zc + .06, .66, base=hn); F.caixa(a - .04, zb - .32, b + .04, zb + .04, .66, base=hs)
 def vinha(F, x, z, n):
     """fila de vinha com esteios de granito."""
     for k in range(0, n + 1, 4): a = x + min(k, n - .14); V.bloco3(F, SILHAR, a, a + .12, z + .5, z + .62, 0, 1.0)
@@ -326,4 +334,20 @@ def careto(F, x, y):
     for a, (r0, h0, r1, h1) in enumerate(((.42, .3, .34, .85), (.4, .8, .3, 1.3), (.36, 1.25, .2, 1.75))): V.torno(F, cx, cz, [(r0, h0), (r1, h1)], V.FLO, 8, [(0 + 20 * a, 20), (128 + 20 * a, 20), (128 + 20 * a, 130), (0 + 20 * a, 130)])
     F.caixa_de(V.TEL, (0, 100, 0, 100), cx - .19, cz - .17, cx + .19, cz + .17, .4, base=1.7); F.caixa_de(V.TEL, (0, 40, 0, 40), cx - .04, cz + .15, cx + .04, cz + .36, .1, base=1.86); F.piramide(cx - .22, cz - .2, cx + .22, cz + .2, 2.1, 2.55, V.TEL)
     V.sombra(F, cx - .5, cz - .4, cx + .5, cz + .4, .1, .4)
-FIGURAS = {'careto': careto, 'cruzeiro': cruzeiro, 'berrao': animal, 'porca': animal, 'pombal': ED.pombal, 'burro': ED.burro, 'rabelo': ED.rabelo, 'pipas': ED.pipas}
+FIGURAS = {'careto': careto, 'cruzeiro': cruzeiro, 'berrao': animal, 'porca': animal, 'pombal': ED.pombal, 'burro': ED.burro, 'rabelo': ED.rabelo, 'pipas': ED.pipas, 'meda': ED.meda, 'candeeiro': ED.candeeiro, 'banco': ED.banco, 'poco': ED.poco, 'gravura': ED.gravura, 'cavalo': lambda F, x, y: ED.gravura(F, x, y, 1)}
+TAMANHO = {'pombal': (2, 2), 'meda': (2, 2), 'poco': (2, 2), 'banco': (2, 1)}                      # as outras figuras ocupam um mosaico
+def fecha_figuras(P, fecha):
+    """fecha os mosaicos das figuras e das arvores soltas."""
+    for (n, x, y) in getattr(P, 'FIGURAS', []): w, h = TAMANHO.get(n, (1, 1)); fecha(x, y, x + w - 1, y + h - 1)
+    for (x, y) in list(getattr(P, 'CASTANHEIROS', [])) + list(getattr(P, 'AMENDOEIRAS', [])): fecha(x, y, x + 1, y + 1)
+def planta(M, **muda):
+    """copia de uma planta aprovada, com acertos."""
+    class _P: pass
+    P = _P(); P.__dict__.update({k: getattr(M, k) for k in dir(M) if not k.startswith('__')}); P.__dict__.update(muda); return P
+def cabecalho_zona(arm9, cab, area, gui, txt, ev, casas=(), passagens=(), centro=None):
+    """cabecalhos da zona, das casas (molde 160) e das casas de passagem (cab, 'NS' ou 'EO')."""
+    h = lambda k: 0xF6BE0 + 24 * k; pp = lambda k, o, v: struct.pack_into('<H', arm9, h(k) + o, v); sec = arm9[h(cab) + 18]
+    arm9[h(cab) + 1] = area; pp(cab, 6, gui); pp(cab, 8, 471); pp(cab, 10, txt); M_ = {'casa': bytes(arm9[h(160):h(160) + 24]), 'NS': bytes(arm9[h(134):h(134) + 24]), 'EO': bytes(arm9[h(98):h(98) + 24])}
+    for c, t in [(c, 'casa') for c in casas] + list(passagens):
+        arm9[h(c):h(c) + 24] = M_[t]; pp(c, 6, gui); pp(c, 8, 471); pp(c, 10, txt); pp(c, 16, ev[c]); arm9[h(c) + 18] = sec
+        if t == 'casa': pp(c, 4, 96)

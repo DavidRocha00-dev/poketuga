@@ -293,7 +293,7 @@ def aplica_braga(FB):
             velho(F, d, x0, x1, z, h0, h1, .045 * F.esc); r = w / 2; anel(F, (x0 + x1) / 2, (h0 + h1) / 2, r * .9, h / 2 * .9, .1 / F.esc ** .5, z, .1 / F.esc ** .5, 0, 360, 10)
     FB.vao = vao
 # ---------- ficheiros do jogo ----------
-CONJ = {'sul': 0, 'braga': 104, 'rota3': 105, 'vreal': 106, 'rota4': 107, 'mina': 108, 'braganca': 109}; VIZINHOS = {36: ('braga', 'vreal'), 40: ('rota3',), 15: ('rota3',)}; PERTO = {}      # predios de blocos vizinhos que se veem da outra zona (a casa de passagem da Rota 3 ve-se de Braga); se faltarem, o jogo desenha lixo
+CONJ = {'sul': 0, 'braga': 104, 'rota3': 105, 'vreal': 106, 'rota4': 107, 'mina': 108, 'braganca': 109, 'miranda': 110, 'rota5': 111, 'rota6': 112, 'regua': 113}; VIZINHOS = {36: ('braga', 'vreal'), 40: ('rota3',), 15: ('rota3',)}; PERTO = {}      # predios de blocos vizinhos que se veem da outra zona (a casa de passagem da Rota 3 ve-se de Braga); se faltarem, o jogo desenha lixo
 def escreve(RAIZ, ORIG, usados, tl, p2):
     """acrescenta os modelos ao arquivo de predios e as tabelas que dependem do numero: conjunto da zona (so com os predios que as nossas terras usam), animacoes, materiais e texturas."""
     import nsbtx_junta; L = lambda n: G.narc_ler(open(ORIG + n, 'rb').read()); g = lambda n, o, l: open(RAIZ + n, 'wb').write(G.narc_escrever(open(ORIG + o, 'rb').read(), l)); n = len(MODELOS) if LIGA else 0

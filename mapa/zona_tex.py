@@ -12,12 +12,12 @@ def tinge(pk, f, nomes=RELVA, mais=None):
         if mais and tex in mais: c = mais[tex](c)
         out[(tex, pal)] = ((lambda g=g: g), c[:16], tr)
     return out
-def seca(k=.55):
+def seca(k=.55, alvo_=(188, 206, 118)):
     """verde-agua do HeartGold -> verde seco, amarelado."""
     def f(c):
         r, g, b = c
         if not (g > r + 12 and g > b - 4 and b > r - 40 and g > 90): return c
-        v = g / 226; alvo = (int(188 * v), int(206 * v), int(118 * v)); return tuple(int(a + (z - a) * k) for a, z in zip(c, alvo))
+        v = g / 226; alvo = tuple(int(q * v) for q in alvo_); return tuple(int(a + (z - a) * k) for a, z in zip(c, alvo))
     return f
 PAL_GASTA = [(150, 142, 132), (138, 130, 122), (162, 154, 142), (120, 112, 106), (176, 168, 154), (98, 92, 90), (84, 78, 80), (128, 134, 104)] + [(0, 0, 0)] * 8
 def pedra_gasta():
@@ -56,6 +56,39 @@ def xisto():
                     g[y + dy][(x + dx) % 32] = c
             x += w
         y += h
+    return g
+PAL_PARALELO = [(142, 138, 134), (128, 124, 122), (156, 152, 146), (112, 108, 110), (170, 166, 158), (86, 84, 90), (74, 72, 80), (134, 126, 116)] + [(0, 0, 0)] * 8
+def paralelo():
+    """cubos de granito em leque: fiadas em arco, cada cubo com um canto de luz. 32x32, repete."""
+    import math
+    g = [[5] * 32 for _ in range(32)]
+    for y in range(32):
+        for x in range(32):
+            v = (y + 3.2 * math.sin(math.pi * (x % 16) / 16)) % 32; f = int(v // 4); dv = v - 4 * f; u = (x + (f % 2) * 2) % 32; k = int(u // 4); du = u - 4 * k; c = (0, 1, 2, 0, 7, 1)[_h(k, f, 9) % 6]
+            if dv < 1 or du < 1: c = 5 if _h(x, y, 2) % 4 else 6
+            elif dv < 2 and du < 2: c = 4 if c in (0, 2) else 2
+            elif dv >= 3 and du >= 3: c = 3
+            g[y][x] = c
+    return g
+def terra(m=(.82, .72, .6)):
+    """areia do HeartGold -> terra mais escura."""
+    return lambda c: tuple(int(a * b) for a, b in zip(c, m)) if c[0] >= c[1] - 4 and c[0] > c[2] + 24 and c[0] > 90 else c
+PALHA = (212, 204, 118)
+def tons(pk, k, m, alvo=(188, 206, 118), **q):
+    """relva seca (k) e terra (m) nas mesmas texturas."""
+    return tinge(pk, lambda c: seca(k, alvo)(terra(m)(c)), nomes=RELVA + [('cliff01gs', 'cliff01', 0)], **q)
+def molha(cores, f):
+    """rocha com outro tom."""
+    return [tuple(min(255, int(v * a)) for v, a in zip(c, f)) for c in cores]
+PAL_CARRIL = [(150, 134, 116), (134, 118, 102), (170, 154, 134), (112, 98, 86), (96, 66, 46), (124, 88, 60), (74, 52, 40), (196, 202, 210), (128, 134, 146), (80, 84, 96)] + [(0, 0, 0)] * 6
+def carril():
+    """via ferrea deitada de oeste a leste: balastro, travessas de madeira e dois carris. 32x32, repete em x."""
+    g = [[(0, 0, 1, 2, 0, 3)[_h(x, y, 5) % 6] for x in range(32)] for y in range(32)]
+    for x0 in (1, 9, 17, 25):
+        for y in range(4, 28):
+            for d in range(4): g[y][x0 + d] = (5, 4, 4, 6)[d] if y not in (4, 27) else 6
+    for y0 in (8, 21):
+        for x in range(32): g[y0][x], g[y0 + 1][x], g[y0 + 2][x] = 7, 8, 9
     return g
 def bordo(cores):
     """rebordo da calcada com o miolo e o lancil destas cores."""

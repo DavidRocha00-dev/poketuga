@@ -1,3 +1,3 @@
 """As zonas do Ato 1 feitas pelo motor comum, pela ordem dos pacotes de texturas (area 108 em diante)."""
-import rota4_jogo, braganca_jogo
-MODULOS = [rota4_jogo, braganca_jogo]
+import rota4_jogo, braganca_jogo, miranda_jogo, rota5_jogo, rota6_jogo, regua_jogo
+MODULOS = [rota4_jogo, braganca_jogo, miranda_jogo, rota5_jogo, rota6_jogo, regua_jogo]
