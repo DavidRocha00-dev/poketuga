@@ -14,8 +14,11 @@ import math
 _VISTAS = [(math.sin(math.radians(y)) * math.cos(math.radians(p)), math.sin(math.radians(p)), math.cos(math.radians(y)) * math.cos(math.radians(p))) for p in (32, 48, 66) for y in (-32, 0, 32)]
 def visivel(vs):
     """falso se a face nunca se vira para a camara do jogo (que so olha de sul e de cima)."""
-    a, b, c, d = (v[:3] for v in vs); u = [c[k] - a[k] for k in range(3)]; w = [d[k] - b[k] for k in range(3)]; n = (u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]); m = sum(k * k for k in n) ** .5
-    return m > 60 and any(sum(p * q for p, q in zip(n, v)) > .02 * m for v in _VISTAS)
+    a, b, c, d = (v[:3] for v in vs)
+    for p, q, r in ((a, b, c), (a, c, d), (a, b, d), (b, c, d)):          # por triangulos: ha quads tortos ou concavos
+        u = [q[k] - p[k] for k in range(3)]; w = [r[k] - p[k] for k in range(3)]; n = (u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]); m = sum(k * k for k in n) ** .5
+        if m > 60 and any(sum(i * j for i, j in zip(n, v)) > .02 * m for v in _VISTAS): return True
+    return False
 def lista_curta(quads):
     """lista de desenho com vertices de 10 bits (coordenadas ja multiplas de 64): 4 bytes por vertice em vez de 4 a 8."""
     from genmapa import tiras, _empacotar
@@ -33,6 +36,7 @@ def modelo(nome, mats, quads, no):
     quads = {m: [(n, [tuple(v[:3]) + tuple(v[3:5]) + ((_grosso(v[5]),) if len(v) > 5 else ()) for v in vs]) for n, vs in l if visivel(vs)] for m, l in quads.items()}
     alc = max(abs(c) for l in quads.values() for _, vs in l for v in vs for c in v[:3]); curto = alc < 12000; fz = 32600 / alc if curto else 1      # vertices curtos (10 bits): a escala do modelo ajusta-se para a grelha ficar abaixo de 0,4 pixeis
     if curto: quads = {m: [(n, [tuple(int(round(c * fz / 64)) * 64 for c in v[:3]) + tuple(v[3:]) for v in vs]) for n, vs in l] for m, l in quads.items()}
+    cx_ = struct.pack('<2i', int(round(4 * 64 * 4096 / fz)), int(round(16 * fz)))
     esc = struct.pack('<2i', int(round(64 * 4096 / fz)), int(round(64 * fz)))
     ordem = [m[0] for m in mats if quads.get(m[0])]; mats = sorted(m for m in mats if quads.get(m[0])); n = len(mats); nomes = [m[0] for m in mats]      # por ordem alfabetica, como nos modelos do jogo
     pts = [v for m in nomes for _, q in quads[m] for v in q]; lo = [min(p[k] for p in pts) for k in range(3)]; hi = [max(p[k] for p in pts) for k in range(3)]
@@ -51,7 +55,7 @@ def modelo(nome, mats, quads, no):
     shp = dicionario(nms, [struct.pack('<I', tam + 16 * i) for i in range(n)]); p = tam + 16 * n
     for i, dl in enumerate(dls): shp += struct.pack('<HHIII', 0, 16, 5, p - (tam + 16 * i), len(dl)); p += len(dl)
     shp += b''.join(dls); o_sbc = 64 + len(no); o_mat = o_sbc + len(sbc); o_shp = o_mat + len(mat); total = o_shp + len(shp); nq = sum(len(quads[m]) for m in nomes)
-    cab = struct.pack('<5I', total, o_sbc, o_mat, o_shp, total) + bytes([0, 0, 0, 1, n, n, 1, 0]) + esc + struct.pack('<4H', 4 * nq, nq, 0, nq) + struct.pack('<6h', *lo, *[min(32767, b - a) for a, b in zip(lo, hi)]) + esc
+    cab = struct.pack('<5I', total, o_sbc, o_mat, o_shp, total) + bytes([0, 0, 0, 1, n, n, 1, 0]) + esc + struct.pack('<4H', 4 * nq, nq, 0, nq) + struct.pack('<6h', *[a // 4 - 1 for a in lo], *[(b - a) // 4 + 3 for a, b in zip(lo, hi)]) + cx_      # caixa que o jogo usa para saber se o edificio esta no ecra: em escala 4 vezes maior, senao os largos nao cabiam em 16 bits e desapareciam
     assert len(cab) == 64, len(cab)
     m = cab + no + sbc + mat + shp; d = dicionario([nome], [struct.pack('<I', 8 + len(dicionario([nome], [bytes(4)])))]); mdl = b'MDL0' + struct.pack('<I', 8 + len(d) + len(m)) + d + m
     return b'BMD0' + struct.pack('<HHIHHI', 0xfeff, 2, 20 + len(mdl), 16, 1, 20) + mdl, dict(quads=nq, bytes=20 + len(mdl))

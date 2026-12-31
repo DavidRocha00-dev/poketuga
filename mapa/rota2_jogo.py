@@ -104,7 +104,7 @@ def termas(F, x, y):
     F.chamine(x + 1.2, y + 2.6, 2.1, 3.2, l=.45); F.chamine(x + 5.8, y + 2.6, 2.1, 3.2, l=.45)
     F.tampo(GRANITO, x, zf, x + 2.3, zf + .2, .07, uv=(0, 256, 0, 52)); F.tampo(GRANITO, x + 4.7, zf, x + 7, zf + .2, .07, uv=(0, 256, 0, 52))
     if getattr(F, 'solto', False):                                       # cornija, colunas redondas, degrau, cunhais e sombra
-        V = R1.volume; V.moldura(F, x + 2.25, x + 4.75, zf + .32, 1.58, 1.84, .1); [V.coluna(F, x + a, zf + .32, .13, 0, 1.58) for a in (2.58, 4.42)]; V.bloco3(F, 3, x + 2.3, x + 4.7, zf, zf + .5, 0, .08)
+        V = R1.volume; V.moldura(F, x + 2.25, x + 4.75, zf + .32, 1.58, 1.84, .1); [V.coluna(F, x + a, zf + .32, .13, 0, 1.58) for a in (2.58, 4.42)]; V.bloco3(F, 3, x + 2.3, x + 4.7, zf, zf + .5, 0, .08); V.porta_casa(F, x + 3.5, zf)
         for a in (.03, 6.75): V.bloco3(F, 3, x + a, x + a + .22, zf, zf + .1, 0, 1.4)
         for a in (.3, 6.7): V.moita(F, x + a, zf + .3, .24, .17, .32, n=6)
         V.sombra(F, x + .05, y + 1.3, x + 6.95, zf + .1, .22, .7)

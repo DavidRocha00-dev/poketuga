@@ -136,21 +136,39 @@ def seteira(F, x, z, h, a=.55, l=.13):
     """fresta escura com verga e peitoril."""
     f(F, DEN, [(x - l / 2, h + a, z + .06), (x + l / 2, h + a, z + .06), (x + l / 2, h, z + .06), (x - l / 2, h, z + .06)], [(30, 30), (60, 30), (60, 60), (30, 60)], (0, 1, 0), (0, 0, 1)); f(F, VA, [(x - l / 2, h + a, z + .04), (x + l / 2, h + a, z + .04), (x + l / 2, h, z + .04), (x - l / 2, h, z + .04)], [(41 * 16, 7 * 16), (43 * 16, 7 * 16), (43 * 16, 9 * 16), (41 * 16, 9 * 16)], LUZ, (0, 0, 1))
     bloco3(F, 3, x - l, x + l, z, z + .1, h - .08, h, lados=False); pano1(F, 3, x - l, x + l, z + .06, h + a, h + a + .1)
+def ameia(F, x0, x1, z0, z1, h, alt=.36):
+    """dente de muralha: frente de granito, topo de laje clara e lado."""
+    e = F.esc; w = (x1 - x0) * e * 256; f(F, PED, [(x0, h + alt, z1), (x1, h + alt, z1), (x1, h, z1), (x0, h, z1)], [(20, 6), (20 + w, 6), (20 + w, 60), (20, 60)], (0, .15, 1), (0, 0, 1)); f(F, PAR, [(x0 - .03, h + alt, z0), (x1 + .03, h + alt, z0), (x1 + .03, h + alt, z1 + .04), (x0 - .03, h + alt, z1 + .04)], [(20, 790), (90, 790), (90, 830), (20, 830)], (0, 1, 0), (0, 1, 0))
+    f(F, PAR, [(x0 - .03, h + alt, z1 + .04), (x1 + .03, h + alt, z1 + .04), (x1 + .03, h + alt - .07, z1 + .04), (x0 - .03, h + alt - .07, z1 + .04)], [(20, 790), (90, 790), (90, 805), (20, 805)], LUZ, (0, 0, 1))
+    for x, l in ((x1, 1), (x0, -1)): f(F, PED, [(x, h + alt, z0), (x, h + alt, z1), (x, h, z1), (x, h, z0)], [(20, 6), (60, 6), (60, 60), (20, 60)], (l, 0, 0), (l, 0, 0))
+def adarve(F, x0, x1, z0, z1, h):
+    """sombra no topo do muro, atras e entre as ameias."""
+    f(F, DEN, [(x0, h + .05, z0), (x1, h + .05, z0), (x1, h + .05, z1), (x0, h + .05, z1)], [(0, 0), (120, 0), (120, 120), (0, 120)], (0, 1, 0), (0, 1, 0))
+def porta_casa(F, m, z):
+    """ombreiras, verga grossa e sombra a volta da porta verde das casas (a porta e do jogo: abre e fecha)."""
+    k = 1 / F.esc
+    for a, b, l in ((m - .8 * k, m - .63 * k, False), (m + .63 * k, m + .8 * k, True)): pano1(F, 3, a, b, z + .2 * k, 0, 1.68 * k); lado1(F, 3, a if l else b, z, z + .2 * k, 0, 1.68 * k, not l, (.9 if not l else -.9, .1, .1))
+    bloco3(F, 3, m - .9 * k, m + .9 * k, z, z + .3 * k, 1.68 * k, 1.86 * k, lados=False); f(F, DEN, [(m - .63 * k, 1.7 * k, z + .17 * k), (m + .63 * k, 1.7 * k, z + .17 * k), (m + .63 * k, 1.52 * k, z + .17 * k), (m - .63 * k, 1.52 * k, z + .17 * k)], [(0, 0), (120, 0), (120, 120), (0, 120)], (0, 1, 0), (0, 0, 1))
 def varanda(F, a, b, z, h, s=.3):
     """varanda de ferro sobre uma laje de pedra."""
     e = F.esc; s = s / e ** .5; bloco3(F, 3, a, b, z, z + s, h - .1 / e ** .5, h); t = .34 / e ** .5; L = (b - a) * e * 256 / max(1, e ** .5)
     f(F, GRA, [(a, h + t, z + s * .92), (b, h + t, z + s * .92), (b, h, z + s * .92), (a, h, z + s * .92)], [(0, 0), (L, 0), (L, 250), (0, 250)], LUZ, (0, 0, 1))
-    for x, l in ((a, False), (b, True)): f(F, GRA, [(x, h + t, z), (x, h + t, z + s * .92), (x, h, z + s * .92), (x, h, z)], [(0, 0), (90, 0), (90, 250), (0, 250)], LUZ, (1 if l else -1, 0, 0))
-def portal(F, mat, uvpx, x0, x1, z, h0, h1, sp, esp=.1, o=.1, fundo=None, n=6):
+    for x, l in (): f(F, GRA, [(x, h + t, z), (x, h + t, z + s * .92), (x, h, z + s * .92), (x, h, z)], [(0, 0), (90, 0), (90, 250), (0, 250)], LUZ, (1 if l else -1, 0, 0))
+def portal(F, mat, uvpx, x0, x1, z, h0, h1, sp, esp=.1, o=.1, arco=False, n=6):
     """vao em arco: folha pintada no fundo, arquivolta e ombreiras salientes. sp: fracao da altura onde nasce o arco."""
     e = F.esc; esp, o = esp / e ** .5, o / e ** .5; u0, v0, u1, v1 = [q * 16 for q in uvpx]; hs = h0 + (h1 - h0) * sp; m = (x0 + x1) / 2; rx, ry = (x1 - x0) / 2 - esp, h1 - hs - esp
-    f(F, mat, [(x0, h1, z + .045), (x1, h1, z + .045), (x1, h0, z + .045), (x0, h0, z + .045)], [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], [(0, .2, .8), (0, .2, .8), LUZ, LUZ], (0, 0, 1))
+    if arco:                                                           # fundo recortado em arco: um rectangulo deixava cantos pretos por fora da pedra
+        d = esp * .5; uc = (u0 + u1) / 2; f(F, mat, [(m - rx * .72, hs + ry * .7, z + .03), (m + rx * .72, hs + ry * .7, z + .03), (m + rx * .72, hs - .02, z + .03), (m - rx * .72, hs - .02, z + .03)], [(uc - 4, v0 + 14), (uc + 4, v0 + 14), (uc + 4, v0 + 18), (uc - 4, v0 + 18)], LUZ, (0, 0, 1))      # por tras das fatias, para nao se verem as juntas
+        f(F, mat, [(x0 + d, hs, z + .045), (x1 - d, hs, z + .045), (x1 - d, h0, z + .045), (x0 + d, h0, z + .045)], [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], LUZ, (0, 0, 1)); A = [math.pi * i / 6 for i in range(7)]; P = lambda t: (m + (rx + esp * .5) * math.cos(t), hs + (ry + esp * .5) * math.sin(t), z + .045)
+        for i in (0, 2, 4): f(F, mat, [(m, hs, z + .045), P(A[i]), P(A[i + 1]), P(A[i + 2])], [(uc - 4, v0 + 14), (uc + 4, v0 + 14), (uc + 4, v0 + 18), (uc - 4, v0 + 18)], LUZ, (0, 0, 1))
+    else: f(F, mat, [(x0, h1, z + .045), (x1, h1, z + .045), (x1, h0, z + .045), (x0, h0, z + .045)], [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], [(0, .2, .8), (0, .2, .8), LUZ, LUZ], (0, 0, 1))
     anel(F, m, hs, rx, ry, esp, z, o, n=n); bloco3(F, 3, m - .07 / e ** .5, m + .07 / e ** .5, z, z + o * 1.5, hs + ry - .02, hs + ry + esp * 1.4, lados=False)
     for c, d, l in ((x0, x0 + esp, False), (x1 - esp, x1, True)):
         pano1(F, 3, c, d, z + o, h0, hs); lado1(F, 3, c if l else d, z, z + o, h0, hs, not l, (.9 if not l else -.9, .1, .1))
         bloco3(F, 3, c - .03, d + .03, z, z + o * 1.35, hs - .06 / e ** .5, hs + .03 / e ** .5, lados=False)
 def sino(F, m, z, h, r, alt):
-    """sino de bronze em relevo."""
+    """sino de bronze em relevo, pendurado numa trave, com o badalo."""
+    mad = [(8 * 16, 50 * 16), (14 * 16, 50 * 16), (14 * 16, 58 * 16), (8 * 16, 58 * 16)]; f(F, VB, [(m - r * 1.75, h + alt * 1.16, z + .04), (m + r * 1.75, h + alt * 1.16, z + .04), (m + r * 1.75, h + alt * .98, z + .04), (m - r * 1.75, h + alt * .98, z + .04)], mad, LUZ, (0, 0, 1)); f(F, VB, [(m - r * .16, h, z + r * .7), (m + r * .16, h, z + r * .7), (m + r * .16, h - alt * .16, z + r * .7), (m - r * .16, h - alt * .16, z + r * .7)], mad, MEIA, (0, 0, 1))
     P = ((.25, 1), (.62, .72), (.72, .3), (1, 0))
     for (r0, a0), (r1, a1) in zip(P, P[1:]):
         C = [math.radians(180 - 45 * i) for i in range(5)]
@@ -203,7 +221,7 @@ def aplica():
     def painel(F, mat, x0, x1, z, h0, h1):
         if not liga(F): return P0['painel'](F, mat, x0, x1, z, h0, h1)
         w, h = x1 - x0, h1 - h0
-        if mat == formas.JANELA: vidraca(F, JAN, (5, 3, 11, 13), x0 + .17 * w, x1 - .17 * w, z, h0 + .1 * h, h1 - .12 * h)
+        if mat == formas.JANELA: vidraca(F, VB, (52, 37, 60, 44), x0 + .17 * w, x1 - .17 * w, z, h0 + .1 * h, h1 - .12 * h)      # caixilho claro em cruz: com a pedra ao meio pareciam entaipadas
         else: portal(F, POR, (2, 1, 14, 16), x0, x1, z, h0, h1, .62)
     def chamine(F, x, z, h0, h1, l=.5):
         if not liga(F): return P0['chamine'](F, x, z, h0, h1, l)
@@ -224,7 +242,7 @@ def aplica():
     def casa(F, x, y, cumeeira='ew', parede=None, janela=None, chamine=3.9):
         P0['casa'](F, x, y, cumeeira, parede, janela, chamine)
         if liga(F):
-            zf = y + 4.18; bloco3(F, 3, x + 1.62, x + 3.38, zf, zf + .5, 0, .1); moita(F, x + 1.05, zf + .22, .3, .2, .34, n=6); moita(F, x + 3.95, zf + .22, .3, .2, .34, n=6)      # degrau da porta e dois buxos
+            zf = y + 4.18; porta_casa(F, x + 2.5, zf); bloco3(F, 3, x + 1.62, x + 3.38, zf, zf + .5, 0, .1); moita(F, x + 1.05, zf + .22, .3, .2, .34, n=6); moita(F, x + 3.95, zf + .22, .3, .2, .34, n=6)      # degrau da porta e dois buxos
             sombra(F, x + .05, y + 1.0, x + 4.95, zf + .1)
     def floreira(F, x, y):
         if not liga(F): return P0['floreira'](F, x, y)
@@ -236,6 +254,7 @@ def aplica():
         for a, b, ha, hb in ((-.75, -.05, 1.35, 2.2), (.8, .02, 1.45, 2.25)):                                     # pernadas
             for s in (-.12, .12): f(F, POR, [(cx + a - .1, hb, cz + b), (cx + a + .12, hb, cz + b), (cx + a * .2 + .12, ha, cz + .22), (cx + a * .2 - .12, ha, cz + .22)], cas, [(s, .6, .7)] * 4, (0, .3, 1))
         for a, b, r, s, h, y in ((-1.0, -.1, .85, .68, .95, 1.95), (1.02, -.12, .84, .66, .9, 2.0), (0, -.55, 1.05, .7, 1.1, 2.25), (.1, .12, .8, .5, .8, 2.1), (-.42, -.5, .7, .55, .75, 2.85), (.55, -.6, .62, .5, .7, 2.9)): moita(F, cx + a, cz + b, r, s, h, y, OLI, 8, ((.55, 0), (1, .38), (.7, .8)))
+        disco(F, cx, cz - .22, 1.55, 2.38, OLI, 8)                                                                  # miolo da copa: tapa as frinchas entre almofadas
         sombra(F, cx - 1.1, cz - 1.0, cx + 1.3, cz + .75, .1, .3, .05)
     def estatua(F, x, z):
         if not liga(F): return P0['estatua'](F, x, z)
@@ -265,8 +284,8 @@ def aplica_braga(FB):
         if k == (VA, 0, 0, 24): vidraca(F, VA, (4, 8, 20, 20), x0 + .16 * w, x1 - .16 * w, z, h0 + .1 * h, h0 + .72 * h, 'frontao')
         elif k == (VB, 48, 32, 16): vidraca(F, VB, (52, 37, 60, 44), x0 + .16 * w, x1 - .16 * w, z, h0 + .1 * h, h0 + .84 * h)
         elif k == (VA, 32, 0, 32):
-            portal(F, VA, (40, 7, 56, 9), x0, x1, z, h0, h1, .5, .12); sino(F, (x0 + x1) / 2, z + .08, h0 + .16 * h, w * .24, h * .48)
-        elif k == (VA, 32, 32, 24): portal(F, VA, (36, 44, 52, 56), x0, x1, z, h0, h1, .5, .11, .13)
+            portal(F, VA, (40, 7, 56, 9), x0, x1, z, h0, h1, .5, .12, arco=True); sino(F, (x0 + x1) / 2, z + .08, h0 + .26 * h, w * .22, h * .42)
+        elif k == (VA, 32, 32, 24): portal(F, VA, (38, 45, 50, 55), x0, x1, z, h0, h1, .5, .11, .13, arco=True)
         elif l == 32 and k[0] == VB: portal(F, VB, (i + 1, j, i + 31, j + 32), x0, x1, z, h0, h1, .68, .11, .13)
         else:                                                          # rosacea e relogios: disco com aro
             velho(F, d, x0, x1, z, h0, h1, .045 * F.esc); r = w / 2; anel(F, (x0 + x1) / 2, (h0 + h1) / 2, r * .9, h / 2 * .9, .1 / F.esc ** .5, z, .1 / F.esc ** .5, 0, 360, 10)

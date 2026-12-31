@@ -104,7 +104,8 @@ def edificios_v(yo):
                 F.plano = True; F.caixa(a0, b0, a1, b1, h, base); F.plano = False
                 if base == 0 and b1 == y1:                          # ameias e cordao dos muros da frente; soco
                     F.tampo(G_, a0, b1, a1, b1 + .2, .07, uv=(0, 512, 0, 52)); V.moldura(F, a0, a1, b1, h - .3, h - .08, .1)
-                    for i in range(int(a1 - a0)): F.caixa(a0 + .22 + i, b1 - .3, a0 + .78 + i, b1, .34, base=h)
+                    V.adarve(F, a0, a1, b1 - .78, b1, h)
+                    for i in range(int(a1 - a0)): V.ameia(F, a0 + .2 + i, a0 + .8 + i, b1 - .3, b1, h)
             torre_v(x0 + 5, y0 + 2, x0 + 9, y0 + 6, HK, n=4)
             V.portal(F, V.VB, (1, 32, 31, 64), pg + .05, pg + 1.95, y1, 0, 2.75, .66, .16, .16); V.bloco3(F, 3, pg + .55, pg + 1.45, y1, y1 + .1, 2.8, 3.02)      # portao de madeira em arco
             for a in (pg + .2, pg + 1.68): V.bloco3(F, 3, a, a + .12, y1, y1 + .26, 2.62, 2.8)
@@ -151,7 +152,8 @@ def muralha_v(F, sul):
     for (a0, z0, a1, z1, h, base) in CAIXAS:
         if z1 != b1: continue
         F.plano = True; F.caixa(a0, z0, a1, z1, h, base); F.plano = False; F.tampo(formas.G, a0, z1, a1, z1 + .2, .07, uv=(0, 256 * (a1 - a0), 0, 52)); V.moldura(F, a0, a1, z1, h - .3, h - .1, .09)
-        for i in range(int(a1 - a0)): F.caixa(a0 + .22 + i, z1 - .34, a0 + .78 + i, z1, .36, base=h)
+        V.adarve(F, a0, a1, z1 - .78, z1, h)
+        for i in range(int(a1 - a0)): V.ameia(F, a0 + .2 + i, a0 + .8 + i, z1 - .3, z1, h)
         V.sombra(F, a0, z0, a1, z1 + .05, .3, .3)
     if sul:
         F.caixa(10.45, 51, 11.02, 52, 2.0)
@@ -181,7 +183,7 @@ def igreja_v(F):
     V.portal(F, V.VB, (1, 32, 31, 64), 24.6, 26.4, 39, 0, 2.15, .66, .14, .16); V.bloco3(F, 3, 24.6, 26.4, 39, 39.45, 0, .1)
     V.f(F, V.VA, [(24.95, 3.35, 39.03), (26.05, 3.35, 39.03), (26.05, 2.3, 39.03), (24.95, 2.3, 39.03)], [(2, 514), (510, 514), (510, 1022), (2, 1022)], V.LUZ, (0, 0, 1)); V.anel(F, 25.5, 2.825, .5, .48, .11, 39, .12, 0, 360, 10)
     for a in (23.02, 27.76): V.bloco3(F, 3, a, a + .22, 39, 39.14, 0, 2.2)
-    V.portal(F, V.VA, (40, 7, 56, 9), 21.45, 22.55, 39, 3.1, 4.3, .5, .11, .1); V.sino(F, 22, 39.06, 3.25, .24, .5); V.seteira(F, 22, 39, 1.6)
+    V.portal(F, V.VA, (40, 7, 56, 9), 21.45, 22.55, 39, 3.1, 4.3, .5, .11, .1, arco=True); V.sino(F, 22, 39.06, 3.4, .24, .48); V.seteira(F, 22, 39, 1.6)
     for h_ in (2.72, 4.3): V.moldura(F, 21.4, 22.6, 39, h_, h_ + .2, .1)
     F.ameias(20.96, 36.96, 23.04, 39.04, 4.6, n=2, l=.42, alt=.32); F.piramide(21.5, 37.5, 22.5, 38.5, 4.6, 5.7, mat=formas.TELHA); F.tampo(G_, 21, 39, 28, 39.22, .07, uv=(0, 256, 0, 52)); F.caixa(25.42, 38.8, 25.58, 38.96, .62, base=4.0); F.caixa(25.22, 38.8, 25.78, 38.96, .13, base=4.3)
     V.sombra(F, 21, 35, 28, 39.1, .28, .9)
@@ -296,7 +298,7 @@ for bx, by in ARV:
         for j in (0, 1): perm[by + j][bx + i] = 0x8000; T[by + j][bx + i] = 'arvore'
 
 # chao limpo que ficava fechado pela pegada dos predios e das vinhas (encontrado com ferramentas/fechados.py)
-for x, y in [(x, 18) for x in range(19, 30)] + [(21, 32), (22, 32), (26, 32), (27, 32), (13, 36), (13, 37), (25, 49), (25, 50), (25, 51), (6, 57), ]: perm[y][x] = 0
+for x, y in [(x, 18) for x in range(19, 30)] + [(21, 32), (22, 32), (26, 32), (27, 32), (13, 36), (13, 37), (25, 49), (25, 50), (25, 51)]: perm[y][x] = 0
 
 # topo da Rota 1: as colunas 0 e 31 ficavam sem arvore (a mata tem largura impar) e viam-se de Guimaraes. Arvores a meio passo, um pouco a frente das vizinhas para nao lutarem com elas.
 REMATE = [(bx, by) for bx in (0, 30) for by in range(0, 12, 2)]

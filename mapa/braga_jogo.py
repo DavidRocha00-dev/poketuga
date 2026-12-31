@@ -336,6 +336,7 @@ def nervuras(F, x, zf):
         for h_ in (1.3, h - .06): V.bloco3(F, CAL, x0, x1, z1, z1 + .09, h_ - .05, h_ + .05, lados=False)
     for a, b in ((.2, 6.3), (10.7, 16.8)):                              # floreiras corridas ao pe do vidro
         V.bloco3(F, SILHAR, x + a, x + b, zf - .12, zf + .3, 0, .26); V.filas(F, x + a + .05, x + b - .05, zf - .1, zf + .26, .22, .44, .36)
+    V.bloco3(F, CAL, x + 6.4, x + 10.6, zf - .1, zf + .42, 0, .06); V.porta_casa(F, x + 8.5, zf + .02)
     for a in (6.75, 7.5, 9.5, 10.25): V.coluna(F, x + a, zf + .16, .13, .07, 2.22)
     V.moldura(F, x + 6.45, x + 10.55, zf + .2, 2.2, 2.5, .12); V.sombra(F, x, zf - 4.3, x + 17, zf + .28, .25, .9)
 def teatro(F, q):

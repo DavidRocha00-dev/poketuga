@@ -196,8 +196,8 @@ def fraga(F, cx, cz, rx, rz, h, k, base=0, n=9):
             nx, nz = math.cos(m), math.sin(m); ny = (.35, .45, .8, 1.6)[a]; s = (nx * nx + ny * ny + nz * nz) ** .5; w = int(2 * math.pi * max(rx, rz) / n * 256); v = [int(b * h * 256) for _, b in aneis]
             F.junta(ROCHA, (int(500 * nx / s), int(500 * ny / s), int(500 * nz / s)), [(F.X(q[0][0]), F.Y(q[0][1]), F.Z(q[0][2]), i * w % 512, v[-1] - v[a + 1]), (F.X(q[1][0]), F.Y(q[1][1]), F.Z(q[1][2]), i * w % 512 + w, v[-1] - v[a + 1]),
                                                                                        (F.X(q[2][0]), F.Y(q[2][1]), F.Z(q[2][2]), i * w % 512 + w, v[-1] - v[a]), (F.X(q[3][0]), F.Y(q[3][1]), F.Z(q[3][2]), i * w % 512, v[-1] - v[a])], (nx, ny, nz))
-    for i in range(0, n - 1, 2):
-        q = [P(0, 4), P(i, 4), P(i + 1, 4), P(min(i + 2, n), 4)]; F.junta(ROCHA, (0, 511, 0), [(F.X(x), F.Y(y), F.Z(z), int((x - cx + 2) * 200), int((z - cz + 2) * 200)) for x, y, z in q], (0, 1, 0))
+    for i in range(0, n, 2):                                                    # tampa a partir do centro: a partir de um vertice deixava um buraco nos penedos mais tortos
+        q = [(cx, base + h * 1.0, cz), P(i, 4), P(i + 1, 4), P(min(i + 2, n), 4)]; F.junta(ROCHA, (0, 511, 0), [(F.X(x), F.Y(y), F.Z(z), int((x - cx + 2) * 200), int((z - cz + 2) * 200)) for x, y, z in q], (0, 1, 0))
 def casa_penedo(F, p):
     """casa entalada entre rochedos: dois penedos a segurar as paredes e outro por cima do telhado. Desenho original."""
     x, y = p['x'], p['y']; zf = porta_tile(p)[1] + .18; a, b = x + 2.35, x + 6.65; zn = zf - 3.3
@@ -207,8 +207,9 @@ def casa_penedo(F, p):
     for u in (1.5, 2.25, 3.0): pass
     F.painel(JANELA, a + .75, a + 1.6, zf, 1.95, 2.75); F.painel(JANELA, b - 1.6, b - .75, zf, 1.95, 2.75)
     px = porta_tile(p)[0]
-    for u in (-.4, 1.2): F.caixa(px + u, zf, px + u + .2, zf + .12, 1.72, topo=False)
-    F.caixa(px - .5, zf, px + 1.5, zf + .16, .2, base=1.72)
+    if getattr(F, 'solto', False): V.porta_casa(F, px + .5, zf); u_ = ()
+    else: u_ = (-.4, 1.2); F.caixa(px - .5, zf, px + 1.5, zf + .16, .2, base=1.72)
+    for u in u_: F.caixa(px + u, zf, px + u + .2, zf + .12, 1.72, topo=False)
     F.chamine(b - .7, zn + .9, 3.2, 4.7, l=.5); fraga(F, x + 3.7, zn + .75, 1.25, .95, 1.5, 6, base=3.45, n=8)
     fraga(F, x + .55, zf - .2, .55, .5, .8, 3, n=7); fraga(F, x + 8.35, zf - .25, .6, .5, .95, 5, n=7)
 def eolica(F, x, z, k):

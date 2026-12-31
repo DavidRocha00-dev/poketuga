@@ -142,9 +142,9 @@ class Forma:
         if cumeeira == 'ns': self.telhado_ns(a, zn, b, zf, h, 3.45); jan(x + 2.1, x + 2.9, zf, h + .12, h + .92)
         else: self.telhado_ew(x - .05, zn - .1, x + 5.05, zf + .12, h, 3.4); self.chamine(x + chamine, y + 2.1, 2.9, 3.95, l=.5)
         for u in (.45, 3.45): jan(x + u, x + u + 1.1, zf, .55, 1.65); self.caixa(x + u - .06, zf, x + u + 1.16, zf + .14, .12, base=.42)      # janelas com peitoril
-        for u in (1.6, 3.2): self.caixa(x + u, zf, x + u + .2, zf + .12, 1.72, topo=False, leste=False, oeste=False)                          # ombreiras e lintel da porta
-        self.caixa(x + 1.5, zf, x + 3.5, zf + .16, .2, base=1.72)
-        for u0, u1 in ((0, 1.6), (3.4, 5)): self.tampo(G, x + u0, zf, x + u1, zf + .2, .07, uv=(0, int((u1 - u0) * 256), 0, 52))
+        for u in (1.6, 3.2) if not getattr(self, 'solto', False) else (): self.caixa(x + u, zf, x + u + .2, zf + .12, 1.72, topo=False, leste=False, oeste=False)                          # ombreiras e lintel da porta
+        if not getattr(self, 'solto', False): self.caixa(x + 1.5, zf, x + 3.5, zf + .16, .2, base=1.72)
+        for u0, u1 in ((0, 1.6), (3.4, 5)) if not getattr(self, 'solto', False) else ((.5, 1.6), (3.4, 4.5)): self.tampo(G, x + u0, zf, x + u1, zf + .2, .07, uv=(0, int((u1 - u0) * 256), 0, 52))
     def floreira(self, x, y):
         """floreira de granito com buxo, num mosaico (fecha-lo nas colisoes)."""
         self.caixa(x + .1, y + .2, x + .9, y + .85, .4); self.tampo(TIJOLO, x + .2, y + .3, x + .8, y + .75, .5, uv=(0, 256, 0, 84)); self.sul(TIJOLO, x + .2, x + .8, y + .75, .4, .5, uv=(0, 256, 0, 40))
@@ -152,6 +152,7 @@ class Forma:
         """tanques de curtir: um macico de granito com tres tanques de agua em cima."""
         n = 3; l = (x1 - x0) / n
         for i in range(n): self.bacia(x0 + i * l, z0, x0 + (i + 1) * l, z1, .46, b=.18)
+        if getattr(self, 'solto', False): [self.tampo(G, x0 + i * l - .3, z0 + .12, x0 + i * l + .3, z1 - .12, .22, uv=(0, 150, 0, 440)) for i in (1, 2)]      # pedra entre os tanques: via-se relva nos cantos redondos
     def cancela(self, x, z0, z1):
         """barreira a toda a largura de uma estrada que corre de oeste para leste: tres marcos de granito e duas traves vermelhas."""
         for z in (z0 + .16, (z0 + z1) / 2, z1 - .16): self.caixa(x - .15, z - .15, x + .15, z + .15, 1.05)

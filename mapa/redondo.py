@@ -119,6 +119,7 @@ def bacia(F, x0, z0, x1, z1, h, b=.2, base=0, fundo=.14):
         if p[3] + s[3] < -.5: face(F, G, [(a[0], t, a[1]), (c[0], t, c[1]), (c[0], t - fundo - .1, c[1]), (a[0], t - fundo - .1, a[1])], [(0, 0), (L, 0), (L, 40), (0, 40)], [(-a[2], .3, -a[3]), (-c[2], .3, -c[3])] * 2)
         u = (u + L) % 512
     j = t - fundo
+    if getattr(F, 'solto', False): z_ = z0 + b + .035; face(F, G, [(x0 + b + ri * .4, t - .01, z_), (x1 - b - ri * .4, t - .01, z_), (x1 - b - ri * .4, j - .05, z_), (x0 + b + ri * .4, j - .05, z_)], [(0, 60), ((x1 - x0) * 200, 60), ((x1 - x0) * 200, 110), (0, 110)], [(0, .4, .8)] * 4, (0, 0, 1))      # face de tras por cima da agua
     for m_, hh in (('sea_un', j - .09), ('sea_on', j)): topo_redondo(F, m_, x0 + b, z0 + b, x1 - b, z1 - b, ri, n, hh)
 def aplica():
     Forma.caixa, Forma.telhado_ew, Forma.telhado_ns, Forma.empena_sul, Forma.piramide, Forma.bacia = caixa, telhado_ew, telhado_ns, empena_sul, piramide, bacia
