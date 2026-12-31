@@ -6,7 +6,7 @@ from zona_jogo import N, S, O, L, B
 CAB, CX, CY, AREA, GUI, TXT, CAB_PASS, CAB_LESTE = 46, 18, 12, 116, 257, 404, 376, 378; CASAS = {'Ourives da filigrana, em Gondomar': 374, 'Casa de lousa, em Valongo: cura a equipa': 375}; EV = {CAB: 43, 374: 331, 375: 332, CAB_PASS: 333, CAB_LESTE: 335}
 P8.PREDIOS.append(dict(n=0, tipo='passagem', nome='Casa de passagem de Entre-os-Rios', x=90, y=8, w=6, h=7, portas=[(89, 11), (96, 11)]))
 import importlib.util
-PORTO = bool(os.environ.get('PORTO'))              # enquanto o Porto nao existir, a casa de passagem do lado de la fica deste lado e fechada
+PORTO = bool(os.environ.get('PORTO', '1'))              # enquanto o Porto nao existir, a casa de passagem do lado de la fica deste lado e fechada
 P8.AGUA[:] = [(66, 22, 95, 25) if q == (64, 22, 95, 25) else q for q in P8.AGUA]; P8.MATA.append((64, 22, 65, 23))
 if not PORTO: P8.PREDIOS.append(dict(n=0, tipo='passagem', nome='Casa de passagem do Porto', x=0, y=1, w=6, h=7, portas=[(-1, 4), (6, 4)]))
 P = ZJ.planta(P8, FIGURAS=[('rabelo', 66, 29), ('lousa', 30, 3), ('lousa', 31, 9), ('lousa', 31, 3), ('lousa', 30, 4), ('lousa', 11, 3), ('lousa', 12, 3), ('lousa', 28, 10), ('banco', 60 + 2, 43), ('candeeiro', 61, 43), ('poco', 21, 19 + 1), ('meda', 78, 51), ('meda', 60, 59), ('cruzeiro', 49, 43 - 7)] + [('moita_mata', 38, y) for y in range(0, 14, 2)],
@@ -27,7 +27,7 @@ PL = {1: g.placa('Rota 8\\nEntre-os-Rios - Porto'), 2: g.placa('Ponte para a mar
 T_LOUSA = f('Placas de lousa empilhadas. Daqui saíam os quadros das escolas.|Numa vê-se um bicho às riscas, em pedra!')
 GN = [f('Este nevoeiro nunca mais acabava!|Agora já se vê o caminho para o Porto.'), f('Nas pedreiras encontram-se trilobites.|São bichos do mar com centenas de milhões de anos. Aqui na serra!'), f('A sopa seca, o biscoito e o pão de Valongo...|Dantes o Porto inteiro comia pão feito aqui.')]
 CASA = {374: g.da('ITEM_AMULET_COIN', 'FLAG_GOT_SHARP_BEAK_FROM_MONICA', 'Filigrana é fio de ouro mais fino do que um cabelo.|Faz-se à mão, com muita paciência. Esta moeda é um ensaio. Leva-a!', 'Quem anda com ouro, atrai ouro.'), 375: g.cura('Esta casa é toda de lousa. É fresca no verão e fria no inverno!|Queres que tratemos dos teus Pokémon?', 'Já está! Duros como pedra.', 'Então descansa só um bocadinho.')}
-PASS = [f('Boa viagem!'), f('O Porto é já ali! Ouvem-se as gaivotas.|Mas a entrada da cidade ainda está em obras. Volta em breve!'), f('Ainda ontem não se via a própria mão.|O nevoeiro desapareceu de um momento para o outro. Estranho, não é?')]
+PASS = [f('Boa viagem!'), f('O Porto é já ali! Ouvem-se as gaivotas.|Guarda bem o lanche.' if PORTO else 'O Porto é já ali! Ouvem-se as gaivotas.|Mas a entrada da cidade ainda está em obras. Volta em breve!'), f('Ainda ontem não se via a própria mão.|O nevoeiro desapareceu de um momento para o outro. Estranho, não é?')]
 TREINAM = {300: ('Eurico', 'BIRD_KEEPER_GS', [('PIDGEOTTO', 21), ('WINGULL', 21), ('FEAROW', 22)], 'As gaivotas já sobem o rio até aqui!|Sabes o que isso quer dizer?', 'Quer dizer que perdi.', 'Quer dizer que o mar está perto.'),
            152: ('Benedita', 'PICNICKER', [('SKIPLOOM', 21), ('FURRET', 22)], 'Fugi da cidade para apanhar ar.|E apanhei-te a ti!', 'Agora preciso é de ar.', 'Em Gondomar há ourives por todo o lado.'),
            573: ('Vando', 'BIKER', [('KOFFING', 21), ('GRIMER', 21), ('KOFFING', 22)], 'Vrrrum! Ninguém dobra esta serra à minha frente!', 'Fiquei sem gasolina.', 'Cuidado com o piso molhado.'),

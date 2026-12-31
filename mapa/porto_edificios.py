@@ -19,7 +19,13 @@ def corpo(F, faixa, a, b, z0, zf, h, cume=.8, plano=None):
     else:
         F.bloco(faixa, a, z0, b, zf, h, topo=False, acaba=True)
         for u in (a, b - .28): F.parede(SILHAR, u, u + .28, zf + .05, 0, h)
-    if plano: F.caixa_de(V.MET, plano, a - .06, z0 - .06, b + .06, zf + .06, .14, base=h - .02)
+    if plano:                                                                # telhado de ardosia (ou zinco) de quatro aguas, baixo, com cumeeira clara
+        F.caixa_de(V.MET, plano, a - .06, z0 - .06, b + .06, zf + .06, .14, base=h - .02); g, t = h + .12, h + 1.0; m = (z0 + zf) / 2 - .2; c = (zf - z0) / 2; p = pts(plano)
+        V.f(F, V.MET, [(a + c, t, m), (b - c, t, m), (b, g, zf), (a, g, zf)], p, (0, .75, .65), (0, .7, .7)); V.f(F, V.MET, [(a, g, z0), (b, g, z0), (b - c, t, m), (a + c, t, m)], p, (0, .95, -.3), (0, 1, -.3))
+        V.f(F, V.MET, [(a, g, z0), (a + c, t, m), (a + c, t, m), (a, g, zf)], p, (-.75, .65, .1), (-.7, .7, 0)); V.f(F, V.MET, [(b - c, t, m), (b, g, z0), (b, g, zf), (b, g, zf)], p, (.75, .65, .1), (.7, .7, 0))
+        F.caixa_de(V.MET, CIN, a + c, m - .06, b - c, m + .06, .08, base=t - .03)
+        for k in range(1, 6):                                                # fiadas da ardosia
+            q = k / 6; z, y, d = zf + (m - zf) * q, g + (t - g) * q, c * q; V.f(F, V.MET, [(a + d, y + .05, z), (b - d, y + .05, z), (b - d, y + .01, z + .07), (a + d, y + .01, z + .07)], pts(NEGRO if plano == ARDO else ARDO), (0, .7, .7), (0, .7, .7))
     else: F.telhado_ew(a - .08, z0 - .08, b + .08, zf + .1, h, h + cume)
     V.moldura(F, a, b, zf + .02, h - .22, h, .12)
 def cupula(F, cx, cz, r, h, alt=1.0, cor=COBRE, n=9, lant=True):

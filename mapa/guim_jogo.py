@@ -613,7 +613,7 @@ def regressos():
     R1.cabecalhos(d); R2.cabecalhos(d); BR.cabecalhos(d); R3.cabecalhos(d); VR.cabecalhos(d)
     for md in ato1.MODULOS: md.cabecalhos(d, MATRIZ_NOVA)
     d[0xF6BE0 + 24 * 60 + 1] = AREA_ENTRE
-    CAMPO = int(os.environ.get('CAMPO', '0xC4000'), 0)                          # memoria do mapa (tabela em 0x020FC5D0; de origem 0xC4000)
+    CAMPO = int(os.environ.get('CAMPO', '0xD2000'), 0)                          # memoria do mapa (tabela em 0x020FC5D0; de origem 0xC4000; o Porto precisa de mais)
     for k_ in (0xFC5D0, 0xFC5D8, 0xFC5E0, 0xFC5E8, 0xFC5F8): struct.pack_into('<I', d, k_, CAMPO)
     if os.environ.get('SEM_VISTA'):
         for k_ in [30, 31, 32, 33, 35, 37, 74] + [z.CAB for md in ato1.MODULOS for z in md.ZONAS]: d[0xF6BE0 + 24 * k_] = 255        # copia de teste: sem Pokemon selvagens

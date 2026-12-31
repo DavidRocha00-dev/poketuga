@@ -2,7 +2,7 @@
 Centro 226, loja 227, ginasio 138 (guioes 913, textos 606). Casa de passagem para a Rota 9 (ainda fechada): 389."""
 import struct, sys, os
 sys.path.insert(0, '/home/claude/plantas')
-import porto as PP, genmapa as G, volume as V, rota1_jogo as R1, zona_jogo as ZJ, vreal_jogo as VR, guiao as GU, braga_jogo as BR, zona_tex as ZT, rota3_tex, edificios as ED, porto_edificios as PE
+import rota3_jogo as R3, porto as PP, genmapa as G, volume as V, rota1_jogo as R1, zona_jogo as ZJ, vreal_jogo as VR, guiao as GU, braga_jogo as BR, zona_tex as ZT, rota3_tex, edificios as ED, porto_edificios as PE
 from zona_jogo import N, S, O, L, B, SLOT1, SLOT2
 from formas import D as TOPO
 CAB, CAB_CENTRO, CAB_LOJA, CAB_GIN, CAB_LESTE, CAB_SUL = 77, 226, 227, 138, 376, 389; CX, CY, AREA = 14, 11, 117; GUI, TXT, GUI_G, TXT_G = 911, 604, 913, 606
@@ -11,7 +11,7 @@ CASAS = {'a': 228, 'b': 229, 'c': 230, 'd': 231, 'e': 240, LELLO: 379, MAJ: 380,
 EV = {CAB: 74, CAB_CENTRO: 212, CAB_LOJA: 213, CAB_GIN: 134, 228: 214, 229: 215, 230: 216, 231: 217, 240: 226, 379: 336, 380: 337, 381: 338, 383: 340, 386: 343, CAB_SB: 344, CAB_SUL: 346}
 PRACA = lambda x, y: y <= 44 and (x >= 36 or y >= 27 and x >= 28) or 48 <= y <= 55 and 14 <= x <= 81 or 66 <= y <= 76 and 32 <= x <= 79          # onde o chao e todo empedrado
 ALIADOS = [(43, 11, 44, 26), (50, 11, 51, 26), (42, 28, 53, 30)]; LAJES = [(34, 53, 81, 55), (14, 48, 30, 50), (16, 51, 30, 55), (34, 66, 78, 68), (34, 75, 78, 76), (60, 48, 61, 52), (63, 43, 82, 44), (32, 42, 58, 43), (64, 31, 79, 32), (66, 18, 78, 19), (80, 18, 104, 19), (94, 43, 113, 44), (36, 9, 58, 10)]      # e passeios largos de laje a frente dos predios grandes
-BOSQUE = [(28, 20, 31, 25), (14, 16, 17, 19), (60, 2, 65, 7), (112, 4, 117, 11), (92, 4, 97, 11), (30, 30, 33, 33)]
+BOSQUE = [(28, 20, 31, 25), (14, 16, 17, 19), (60, 2, 65, 7), (112, 4, 117, 7), (92, 4, 97, 11), (30, 30, 33, 33)]
 VERDES = [(110, 2, 117, 12), (92, 2, 98, 17), (59, 2, 65, 9)]
 def grelha():
     g = PP.grelha()
@@ -32,8 +32,8 @@ def grelha():
 for q in PP.PREDIOS:
     if q['tipo'] == 'clerigos': q['portas'] = [(22, 27)]
     if q['nome'].startswith('Igreja do Carmo'): q['portas'] = [(4, 27)]
-CAND = [(42, 16), (52, 16), (42, 24), (52, 24), (41, 32), (55, 32), (64, 33), (78, 33), (88, 33), (100, 33), (112, 33), (60, 20), (76, 20), (90, 20), (104, 20), (64, 45 - 1), (92, 45 - 1), (112, 45 - 1), (39, 52), (47, 52), (76, 52), (26, 51), (18, 51), (36, 69), (50, 69), (64, 69), (40, 77), (60, 77), (94, 87)]
-FIG = [('rabelo', 40, 66 - 5), ('rabelo', 53, 62), ('rabelo', 67, 61), ('farol', 4, 56), ('eletrico', 22, 53), ('cavaleiro', 47, 29), ('guindaste', 100, 46), ('cruzeiro', 76, 44), ('cubo', 62, 53), ('pipas', 38, 77), ('pipas', 66, 77), ('banco', 39, 20), ('banco', 53, 20), ('banco', 39, 26), ('banco', 53, 26), ('banco', 26, 49), ('banco', 70, 32 + 1)] + [('candeeiro', x, y) for x, y in CAND]
+CAND = [(42, 16), (52, 16), (42, 24), (52, 24), (41, 32), (55, 32), (64, 33), (78, 33), (88, 33), (100, 33), (112, 33), (60, 20), (76, 20), (90, 20), (104, 20), (64, 45 - 1), (92, 45 - 1), (112, 45 - 1), (39, 52), (47, 52), (76, 52), (29, 51), (18, 51), (36, 69), (50, 69), (64, 69), (40, 77), (60, 77), (94, 87)]
+FIG = [('rabelo', 40, 66 - 5), ('rabelo', 53, 62), ('rabelo', 67, 61), ('farol', 4, 56), ('eletrico', 22, 53), ('cavaleiro', 47, 29), ('guindaste', 100, 46), ('cruzeiro', 76, 44), ('cubo', 62, 53), ('pipas', 64, 73), ('pipas', 77, 71), ('banco', 39, 20), ('banco', 53, 20), ('banco', 39, 26), ('banco', 53, 26), ('banco', 26, 49), ('banco', 70, 32 + 1)] + [('candeeiro', x, y) for x, y in CAND]
 ZJ.FIGURAS.update(eletrico=PE.eletrico, farol=PE.farol, cavaleiro=PE.cavaleiro, guindaste=PE.guindaste, cubo=PE.cubo); ZJ.TAMANHO.update(eletrico=(5, 2), farol=(1, 2), cubo=(2, 2))
 P = ZJ.planta(PP, grelha=grelha, FIGURAS=FIG, ENCHE_RUA=True, PORTA_FALSA=('f', 'g', 'h', 'i'), JARDINS=[(8, 30, 14, 35) if q[0] == 8 else q for q in PP.JARDINS if q[0] not in (64, 80, 60, 2)], POUPA=('rota8',), CAIS=[(34, 55, 81, 55), (16, 55, 30, 55)], CHAO_PREDIO=lambda x, y: 'calcada' if PRACA(x, y) else 'erva')
 PLACAS = {1: (120, 35), 2: (105, 43), 3: (42, 20), 4: (65, 30), 5: (59, 53), 6: (14, 51), 7: (83, 42), 8: (50, 74), 9: (86, 83), 10: (19, 27), 11: (108, 16), 12: (15, 12), 13: (48, 41), 14: (97, 87)}
@@ -51,6 +51,8 @@ def ponte(s, F, q, c, r):
         with ZJ.Solto(F, 'ponte Luis I', a + 1, 62, None, V.BRAGA, h=B): PE.ponte_luis(F, a, a1, 48, 77, B)
 def extra(s, F, c, r, aqui):
     x0, y0 = 32 * c, 32 * r
+    for x, z, rx, rz, h_, k in ((79.6, 77.9, .9, .8, 1.3, 2), (81.4, 78.0, 1.0, .8, 1.9, 5), (82.9, 77.7, .8, .8, 2.2, 4), (87.6, 78.0, 1.0, .8, 1.6, 3)):      # penedos no canto onde as duas escarpas se encontram
+        if aqui(int(x), int(z)): R3.fraga(F, x, z, rx, rz, h_, k, n=8)
     for mat, L_ in ((SLOT1, LAJES), (SLOT2, ALIADOS)):
         for a, b, a1, b1 in L_:
             u0, u1, w0, w1 = max(a, x0), min(a1 + 1, x0 + 32), max(b, y0), min(b1 + 1, y0 + 32)
@@ -117,11 +119,11 @@ PASS = [f('Boa viagem!'), f('A estrada para Aveiro ainda está em obras.|Volta m
 gg = GU.Guiao(GUI_G, TXT_G, 'gin3', 'Ginasio do Porto')
 m_ = [gg.m(t) for t in ('Cuidado com a cabeça! Aqui ainda se constrói.|Sou a Engenheira Ferreira. Faço pontes de ferro e treino Pokémon de Aço.|Uma ponte aguenta-se se cada peça fizer a sua parte. Vamos ver se a tua equipa aguenta!', 'Nem um parafuso solto!|A tua equipa está bem calculada. Este crachá é teu.', GU.N + ' recebeu o crachá da Engenheira Ferreira!', 'Com três crachás já se atravessa muita ponte.|Leva também isto. É uma cauda que bate como uma viga.', 'Às vezes baixa a defesa do adversário. Usa-a com conta, peso e medida!', 'A peça que faltava ao arco já chegou.|Quando passares na ponte, lembra-te de mim.', 'A tua mochila está cheia! Arranja espaço e volta cá.',
     'O ginásio do Porto é de Aço! Golpes Normais e de Planta quase não lhes fazem mossa.|Fogo, Terra e Luta é que lhes doem.', 'Três crachás! A ponte é tua.', 'Ginásio do Porto\\nMestre: Engenheira Ferreira')]
-gg.novo('\tplay_se SEQ_SE_DP_SELECT\n\tlockall\n\tfaceplayer\n\tcheck_badge BADGE_PLAIN, VAR_SPECIAL_RESULT\n\tcompare VAR_SPECIAL_RESULT, 1\n\tgoto_if_eq @ja\n\tnpc_msg %d\n\tclosemsg\n\ttrainer_battle 33, 0, 0, 0\n\tcheck_battle_won VAR_SPECIAL_RESULT\n\tcompare VAR_SPECIAL_RESULT, 0\n\tgoto_if_eq @perdeu\n\tgive_badge BADGE_PLAIN\n\tadd_special_game_stat 22\n\tsettrainerflag 566\n\tsettrainerflag 567\n\tnpc_msg %d\n\tbuffer_players_name 0\n\tnpc_msg %d\n\tplay_fanfare SEQ_ME_BADGE\n\twait_fanfare\n\tnpc_msg %d\n\tgoto @tm\n@ja:\n\tgoto_if_set FLAG_GOT_TM23_FROM_JASMINE, @depois\n@tm:\n\tgoto_if_no_item_space ITEM_TM023, 1, @cheio\n\tcallstd std_give_item_verbose\n\tsetflag FLAG_GOT_TM23_FROM_JASMINE\n\tnpc_msg %d\n\tgoto @fim\n@depois:\n\tnpc_msg %d\n\tgoto @fim\n@cheio:\n\tnpc_msg %d\n@fim:\n' % tuple(m_[:7]) + GU.FIM + '@perdeu:\n\twhite_out\n\treleaseall\n\tend\n')
+gg.novo('\tplay_se SEQ_SE_DP_SELECT\n\tlockall\n\tfaceplayer\n\tcheck_badge BADGE_PLAIN, VAR_SPECIAL_RESULT\n\tcompare VAR_SPECIAL_RESULT, 1\n\tgoto_if_eq @ja\n\tnpc_msg %d\n\tclosemsg\n\ttrainer_battle 33, 0, 0, 0\n\tcheck_battle_won VAR_SPECIAL_RESULT\n\tcompare VAR_SPECIAL_RESULT, 0\n\tgoto_if_eq @perdeu\n\tgive_badge BADGE_PLAIN\n\tadd_special_game_stat 22\n\tsettrainerflag 566\n\tsettrainerflag 550\n\tnpc_msg %d\n\tbuffer_players_name 0\n\tnpc_msg %d\n\tplay_fanfare SEQ_ME_BADGE\n\twait_fanfare\n\tnpc_msg %d\n\tgoto @tm\n@ja:\n\tgoto_if_set FLAG_GOT_TM23_FROM_JASMINE, @depois\n@tm:\n\tgoto_if_no_item_space ITEM_TM023, 1, @cheio\n\tcallstd std_give_item_verbose\n\tsetflag FLAG_GOT_TM23_FROM_JASMINE\n\tnpc_msg %d\n\tgoto @fim\n@depois:\n\tnpc_msg %d\n\tgoto @fim\n@cheio:\n\tnpc_msg %d\n@fim:\n' % tuple(m_[:7]) + GU.FIM + '@perdeu:\n\twhite_out\n\treleaseall\n\tend\n')
 gg.novo('\tplay_se SEQ_SE_DP_SELECT\n\tlockall\n\tfaceplayer\n\tcheck_badge BADGE_PLAIN, VAR_SPECIAL_RESULT\n\tcompare VAR_SPECIAL_RESULT, 1\n\tgoto_if_eq @ja\n\tnpc_msg %d\n' % m_[7] + GU.FIM + '@ja:\n\tnpc_msg %d\n' % m_[8] + GU.FIM); gg.novo('\tplaca_gin3 %d\n' % m_[9])
 TREINAM = {33: ('Ferreira', 'LEADER_JASMINE', [('MAGNEMITE', 23, ['THUNDER_SHOCK', 'SONIC_BOOM', 'THUNDER_WAVE', 'SUPERSONIC']), ('SKARMORY', 24, ['METAL_CLAW', 'AIR_CUTTER', 'SAND_ATTACK', 'SWIFT']), ('STEELIX', 26, ['IRON_TAIL', 'ROCK_THROW', 'BIND', 'SCREECH'])], 'Vamos ver se a tua equipa aguenta!', 'Nem um parafuso solto!', 'Quando passares na ponte, lembra-te de mim.', ['ITEM_SUPER_POTION', 'ITEM_SUPER_POTION']),
            566: ('Amélia', 'LASS', [('MAGNEMITE', 22), ('ARON', 22)], 'Sou estagiária da Engenheira.|Ela diz que eu tenho de aprender com os erros. Anda daí!', 'Aprendi mais um bocadinho.', 'Os teus erros também servem. Mas não digas a ninguém.'),
-           567: ('Ildefonso', 'GENTLEMAN', [('ONIX', 22), ('MAWILE', 23)], 'Rebites! Milhões de rebites!|E eu sei onde está cada um.', 'Afinal havia um solto.', 'A Engenheira não deixa passar nada. Vai com cuidado.')}
+           550: ('Ildefonso', 'GENTLEMAN', [('ONIX', 22), ('MAWILE', 23)], 'Rebites! Milhões de rebites!|E eu sei onde está cada um.', 'Afinal havia um solto.', 'A Engenheira não deixa passar nada. Vai com cuidado.')}
 def dados():
     g.gravar(); gg.gravar(); GU.treinadores(TREINAM); GU.nomes({'Olivine City': 'Porto'})
     m = 'PIDGEOTTO WINGULL FURRET SNUBBULL GRIMER KOFFING PIDGEOTTO WINGULL MAGNEMITE FURRET MAGNEMITE SNUBBULL'.split()
@@ -132,7 +134,7 @@ def dados():
 # ---------- eventos ----------
 def eventos():
     q = Z.g_; pessoa, porta, placa = R1.pessoa, R1.porta, R1.placa; p_ = {p['nome']: VR.porta_tile(p) for p in P.PREDIOS if p['tipo'] != 'passagem'}; it = lambda i, n, b, p: GU.item(i, n, b, *q(p), R1); trg = lambda i, fig, n, x, y, v, vi: pessoa(i, fig, 3000 + n - 1, x, y, v, treinador=1, vista=vi)
-    pl = [placa(PL[k], *q(p)) for k, p in PLACAS.items()] + [placa(t, *q(p_[n])) for n, t in INS.items()] + [placa(T_CUBO, *q((x, y))) for x in (62, 63) for y in (53, 54)] + [placa(T_CAV, *q((x, 29))) for x in (46, 47, 48)] + [placa(T_ELE, *q((x, 54))) for x in range(22, 27)] + [placa(T_FAR, *q((4, 57)))] + [placa(T_PIP, *q((x, 77))) for x in (38, 66)]
+    pl = [placa(PL[k], *q(p)) for k, p in PLACAS.items()] + [placa(t, *q(p_[n])) for n, t in INS.items()] + [placa(T_CUBO, *q((x, y))) for x in (62, 63) for y in (53, 54)] + [placa(T_CAV, *q((x, 29))) for x in (46, 47, 48)] + [placa(T_ELE, *q((x, 54))) for x in range(22, 27)] + [placa(T_FAR, *q((4, 57)))] + [placa(T_PIP, *q(p)) for p in ((64, 73), (77, 71))]
     pe = [pessoa(0, 34, GN[0], *q((116, 35)), S), pessoa(1, 341, GN[1], *q((90, 32)), S), pessoa(2, 331, GN[2], *q((44, 32)), S), pessoa(3, 34, GN[3], *q((82, 44)), O), pessoa(4, 330, GN[4], *q((60, 74)), S), pessoa(5, 317, GN[5], *q((56, 44)), N), pessoa(6, 319, GN[6], *q((99, 43)), S), pessoa(7, 348, GN[7], *q((12, 54)), O)]
     pe += [it(8 + i, n, b, p) for i, ((n, b), p) in enumerate(zip([(7114, 1176), (7150, 1204), (7156, 1209), (7122, 1182), (7116, 1178), (7118, 1180)], PP.ITENS))]
     po = [porta(*q((121, 36)), CAB_LESTE, 0), porta(*q((121, 37)), CAB_LESTE, 0), porta(*q(p_['Centro Pokémon']), CAB_CENTRO, 0), porta(*q(p_['Loja']), CAB_LOJA, 0), porta(*q(p_[GIN]), CAB_GIN, 0), porta(*q((84, 86)), CAB_SUL, 1), porta(*q((85, 86)), CAB_SUL, 1), porta(*q(p_[SB]), CAB_SB, 0)] + [porta(*q(p_[n]), c, 0) for n, c in CASAS.items()]
@@ -140,12 +142,12 @@ def eventos():
     for k, (n, c) in enumerate(CASAS.items()): ev[EV[c]] = R1.ficheiro([], [pessoa(0, F_[n], CASA[n], 5, 5, S)], [porta(4, 8, CAB, 8 + k)], [])
     ev[EV[CAB_SB]] = R1.ficheiro([], [pessoa(0, 0x18a, SBT[0], 1, 8, L, mov=17), pessoa(1, 341, SBT[1], 4, 5, S), pessoa(2, 319, SBT[2], 7, 7, O)], [porta(5, 12, CAB, 7)], [])
     ev[EV[CAB_SUL]] = R1.ficheiro([], [pessoa(0, 0x18a, PASS[0], 1, 8, L, mov=17)] + [pessoa(1 + i, 34, PASS[1], 4 + i, 10, N) for i in range(3)], [porta(5, 12, CAB, 5), porta(5, 2, CAB, 5)], [])
-    ev[EV[CAB_GIN]] = R1.ficheiro([placa(3, 4, 25), placa(3, 8, 25)], [pessoa(0, 357, 1, 6, 5, S), trg(1, 319, 566, 9, 15, O, 4), trg(2, 341, 567, 3, 23, L, 4), pessoa(3, 168, 2, 9, 25, S)], [porta(6, 27, CAB, 4)], [])
+    ev[EV[CAB_GIN]] = R1.ficheiro([placa(3, 4, 25), placa(3, 8, 25)], [pessoa(0, 357, 1, 6, 5, S), trg(1, 319, 566, 9, 15, O, 4), trg(2, 341, 550, 3, 23, L, 4), pessoa(3, 168, 2, 9, 25, S)], [porta(6, 27, CAB, 4)], [])
     return ev
 def interiores(evs):
     sai = {}
     for k, velha, nova in ((EV[CAB_CENTRO], 1, 2), (EV[CAB_LOJA], 2, 3)): e = evs[k]; a = struct.pack('<2H', CAB, velha); assert e.count(a) == 1, k; sai[k] = e.replace(a, struct.pack('<2H', CAB, nova))
-    sai[EV[CAB_CENTRO]] = GU.sem_gente(sai[EV[CAB_CENTRO]], [6]); return sai      # sem o rapaz da Ball Capsule (cena em ingles)
+    sai[EV[CAB_CENTRO]] = GU.sem_gente(sai[EV[CAB_CENTRO]], [7]); return sai      # sem o rapaz da Ball Capsule (cena em ingles)
 REGRESSO = (6, CAB_CENTRO, CAB, (32 * CX + 114, 32 * CY + 43))
 def cabecalhos(arm9, matrizes):
     ZJ.cabecalho_zona(arm9, CAB, AREA, GUI, TXT, EV, CASAS.values(), [(CAB_SB, 'NS'), (CAB_SUL, 'NS')]); h = lambda k: 0xF6BE0 + 24 * k; struct.pack_into('<H', arm9, h(CAB_CENTRO) + 8, 643); struct.pack_into('<H', arm9, h(CAB_GIN) + 8, 471)

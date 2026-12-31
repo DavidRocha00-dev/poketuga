@@ -2,11 +2,11 @@
 import struct
 import genmapa as G
 from genmapa import mx, orientar
-def relevar(mat, xo, yo, nivel, cortes_x, cortes_z):
+def relevar(mat, xo, yo, nivel, cortes_x, cortes_z, agua=None):
     """nivel(x, y): altura do mosaico; cortes: colunas e linhas da planta onde a altura muda. (xo, yo) = canto do bloco na planta."""
-    tx, tz = (lambda X: X / 1024 + 16 + xo), (lambda Z: Z / 1024 + 16 + yo); sai = {}
+    nivel_ = nivel; tx, tz = (lambda X: X / 1024 + 16 + xo), (lambda Z: Z / 1024 + 16 + yo); sai = {}
     for m, qs in mat.items():
-        out = sai[m] = []
+        out = sai[m] = []; nivel = agua if agua and m in ('sea_un', 'sea_on') else nivel_
         for n, vs in qs:
             xs, ys, zs = [v[0] for v in vs], [v[1] for v in vs], [v[2] for v in vs]
             if max(ys) - min(ys) > 2:

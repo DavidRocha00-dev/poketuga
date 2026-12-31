@@ -57,6 +57,14 @@ class Zona:
         s.CORTES_X = [x for x in xs if any(nv(x, y) != nv(x - 1, y) for y in ys)]; s.CORTES_Z = [y for y in ys if any(nv(x, y) != nv(x, y - 1) for x in xs)]
     def nivel(s, x, y):
         x, y = min(max(x, -M), s.W + M - 1), min(max(y, -M), s.H + M - 1); v = s.lev.get((x, y)); return B * (s.baixo[(x, y)] if v is None else v)
+    def nivel_agua(s, x, y):
+        """altura da agua: debaixo de uma ponte alta e a do rio, nao a do tabuleiro."""
+        q = getattr(s, 'pontes', {}).get((x, y))
+        if q:
+            a, b, a1, b1 = q[0]
+            for v in ((a - 1, y), (a1 + 1, y), (x, b - 1), (x, b1 + 1)):
+                if s.tipo(*v) == 'agua': return s.nivel(*v)
+        return s.nivel(x, y)
     def alt(s, x, z, cel):
         """altura da rocha num ponto, a partir da distancia ao patamar de cima e ao de baixo."""
         d = {}
@@ -320,7 +328,7 @@ class Zona:
             canto = set((x - i0, y - j0) for y in range(j0, j0 + 32) for x in range(i0, i0 + 32) if tt(x, y) == 'erva' and not any(tt(*q) == 'calcada' for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))
                 and any(tt(x + a, y + b) == 'calcada' for a in (-1, 1) for b in (-1, 1)) and all(tt(x + a, y) == 'terra' == tt(x, y + b) for a in (-1, 1) for b in (-1, 1) if tt(x + a, y + b) == 'calcada'))      # so toca na rua em diagonal, com terra dos dois lados: sem rebordo
             out[(c, r)], inf = gerar([fx(q) for q in s.T], [fx(q) for q in s.perm], [(x - 32 * c, y + M) for x, y in s.ARV if 32 * c <= x < 32 * c + 32], [], j0, s.pred.get((c, r), b''), extra=s.formas(c, r),
-                relevo=lambda m: relevo.relevar(m, 32 * c, 32 * r, s.nivel, s.CORTES_X, s.CORTES_Z), alturas=s.bdhc(c, r), molde=molde, sem_borda=canto, forro_rua=True, fora=lambda x, y: s.T[y][x + i0] if 0 <= x + i0 < s.EW else None,
+                relevo=lambda m: relevo.relevar(m, 32 * c, 32 * r, s.nivel, s.CORTES_X, s.CORTES_Z, s.nivel_agua), alturas=s.bdhc(c, r), molde=molde, sem_borda=canto, forro_rua=True, fora=lambda x, y: s.T[y][x + i0] if 0 <= x + i0 < s.EW else None,
                 alta=set((x - i0, y) for y in range(s.EH) for x in range(i0 - 1, i0 + 33) if 0 <= x < s.EW and s.T[y][x] == 'alta'))
             print(s.nome, (c, r), inf); assert inf['bytes'] < 61440, ('modelo grande demais para o jogo', s.nome, c, r)
         G.SEM_MARGEM.clear(); return out

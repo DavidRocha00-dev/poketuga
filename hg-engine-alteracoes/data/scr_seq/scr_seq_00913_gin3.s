@@ -52,7 +52,7 @@ scr_gin3_1:
 	give_badge BADGE_PLAIN
 	add_special_game_stat 22
 	settrainerflag 566
-	settrainerflag 567
+	settrainerflag 550
 	npc_msg 1
 	buffer_players_name 0
 	npc_msg 2

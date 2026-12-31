@@ -31,7 +31,10 @@ class Guiao:
             for p in re.split(r'\\[nrf]', x.replace(SN, '')):
                 if len(re.sub(r'\{[^}]*\}', '', p)) > 38: print('LINHA COMPRIDA', s.nome, len(p), p)
 # ---------- treinadores e selvagens (data/Trainers.c e data/Encounters.c do hg-engine) ----------
+TELEFONE = {8, 57, 27, 4, 61, 17, 30, 20, 178, 397, 131, 66, 78, 7, 257, 35, 256, 254, 259, 261, 253, 21, 258, 255, 31, 33, 32, 211, 102, 113, 114, 137, 145, 151, 182, 414, 65, 24, 400, 44, 123, 402, 124, 184, 64, 388, 401, 140, 48, 59, 558, 559, 358, 561, 565, 567, 382, 331, 569, 313, 574, 579} - {8, 57, 27, 4, 61, 17, 30, 20, 21, 31, 32, 33, 35, 7}      # numeros do livro de telefones (tel/pmtel_book.dat): depois de vencidos pedem o contacto, em ingles. Os mestres de ginasio ficam de fora
 def treinadores(T):
+    mau = TELEFONE & set(T)
+    if mau: print('TREINADOR COM TELEFONE', mau)
     """T: {id: (nome, classe, [(especie, nivel[, ataques])], intro, perde, depois)}. Falas: | separa paragrafos."""
     p = HG + 'Trainers.c'; s = open(p, encoding='utf-8').read(); esc = lambda t, f: (fala(t, '') + f).replace('\\', '\\\\')
     for k, (nome, classe, eq, a, b, c, *extra) in T.items():
