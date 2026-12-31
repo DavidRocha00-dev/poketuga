@@ -15,7 +15,7 @@ def preparar(P):
                 assert g[y][x] in ('erva', 'arvore') or p['tipo'] in ('passagem', 'arco'), (p['nome'], 'em cima de', g[y][x], x, y)
                 oc[(x, y)] = p['nome']; g[y][x] = 'erva'
         for (x, y) in p['portas']: assert not 0 <= y < H or not 0 <= x < W or g[y][x] in RUA, ('porta sem rua', p['nome'], x, y, g[y][x])
-        if p['tipo'] not in ('passagem', 'centro', 'loja', 'casa', 'azul', 'arco', 'torre'): assert p['w'] % 2 and p['portas'][0][0] == p['x'] + p['w'] // 2, ('porta fora do centro', p['nome'])
+        if p['tipo'] not in ('passagem', 'centro', 'loja', 'casa', 'azul', 'arco', 'torre', 'xisto'): assert p['w'] % 2 and p['portas'][0][0] == p['x'] + p['w'] // 2, ('porta fora do centro', p['nome'])
     arv = []
     for by in range(0, H, 2):
         for bx in range(0, W, 2):
@@ -31,7 +31,7 @@ def preparar(P):
     for q in getattr(P, 'CHAFARIZ', []): fech |= set((q[0] + i, q[1] + j) for i in (0, 1) for j in (0, 1))
     fech |= set(getattr(P, 'PELOURINHO', [])) | set(getattr(P, 'PEDREGULHO', [])) | set((x, y) for _, x, y in getattr(P, 'FIGURAS', []))
     for (x0, y0, x1, y1) in getattr(P, 'CORTA', []): fech |= set((x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1))
-    for (x, y) in getattr(P, 'CASTANHEIROS', []): fech |= set((x + i, y + j) for i in (0, 1) for j in (-1, 0, 1))
+    for (x, y) in getattr(P, 'CASTANHEIROS', []) + getattr(P, 'AMENDOEIRAS', []): fech |= set((x + i, y + j) for i in (0, 1) for j in (-1, 0, 1))
     for r in getattr(P, 'MUROS', []) + getattr(P, 'RESSALTOS', []): fech |= set((x, y) for x in range(r[0], r[2] + 1) for y in range(r[1], r[3] + 1))
     for (a, b) in getattr(P, 'EOLICAS', []): fech |= set((a + i, b + j) for i in (0, 1) for j in (0, 1))
     for (a, b) in getattr(P, 'ESPIGUEIROS', []): fech |= set((a + i, b + j) for i in range(5) for j in (0, 1))
@@ -55,6 +55,7 @@ def preparar(P):
     return g, arv, vis, oc
 S = 24
 C = {'erva': (126, 204, 150), 'terra': (216, 188, 128), 'calcada': (228, 222, 208), 'alta': (62, 146, 92), 'agua': (62, 118, 226), 'ponte': (170, 166, 160), 'escada': (206, 200, 190), 'jardim': (112, 184, 104), 'carril': (150, 140, 120), 'arvore': (44, 92, 48), 'penhasco': (158, 128, 96), 'queda': (120, 176, 248), 'asfalto': (112, 114, 122), 'passadico': (186, 142, 92), 'sebe': (40, 104, 62), 'vinha': (168, 134, 92), 'areia': (240, 220, 160), 'chao': (150, 128, 104), 'parede': (70, 58, 52)}
+FIG2 = ('pombal', 'burro', 'gravura', 'rabelo', 'pipas', 'anta', 'lousa', 'farol', 'eletrico', 'guindaste')
 def tijolo(d, x0, y0, x1, y1, base=(150, 146, 142)):
     d.rectangle([x0, y0, x1, y1], fill=base); e = tuple(int(v * .84) for v in base)
     for k, y in enumerate(range(int(y0), int(y1), 8)):
@@ -115,6 +116,34 @@ def predio(d, p):
         if t == 'capela': [d.ellipse([a, Y + h * .52, a + 24, Y1 + 2], fill=(186, 180, 168), outline=(100, 94, 88), width=2) for a in (X + 4, X1 - 28)]; [d.polygon([(a, Y + h * .4), (a + 7, Y + h * .2), (a + 14, Y + h * .4)], fill=(196, 190, 178), outline=(100, 94, 88)) for a in (X + 8, X1 - 22, cx - 7)]
         elif w > 5 * S: [(tijolo(d, a, Y + 16, a + 40, Y1, (182, 176, 166)), d.rectangle([a + 13, Y + 34, a + 27, Y + 58], fill=(60, 56, 60))) for a in (X, X1 - 40)]
         jan([cx], Y + h * .56, l=14, a=14); porta(cx, 24, 34)
+    elif t == 'xisto': tijolo(d, X, Y + 30, X1, Y1, (96, 100, 110)); d.polygon([(X - 4, Y + 58), (cx, Y + 8), (X1 + 4, Y + 58)], fill=(64, 70, 82), outline=(40, 44, 52)); jan([X + 26, X1 - 26], Y + 76); porta(cx, 22, 34)
+    elif t == 'ruina':
+        for a, h0 in ((0, 60), (52, 96), (104, 40), (156, 84), (208, 52)): tijolo(d, X + a, Y1 - h0, X + a + 54, Y1, (168, 160, 144))
+        tijolo(d, X + 14, Y - 6, X + 92, Y1, (184, 176, 158)); d.polygon([(X + 14, Y - 6), (X + 40, Y - 26), (X + 60, Y - 4), (X + 92, Y - 14), (X + 92, Y + 6), (X + 14, Y + 6)], fill=(184, 176, 158)); jan([X + 54], Y + 30); d.pieslice([cx - 20, Y1 - 48, cx + 20, Y1 - 8], 180, 360, fill=(60, 56, 54)); d.rectangle([cx - 20, Y1 - 28, cx + 20, Y1], fill=(60, 56, 54))
+    elif t in ('estacao', 'camarap', 'carmo'):
+        az = (92, 136, 206); d.rectangle([X, Y + 26, X1, Y1], fill=(246, 242, 230) if t != 'camarap' else (206, 198, 184), outline=(110, 104, 96), width=2); telha(Y - 2, Y + 28, *(((150, 150, 156), (124, 124, 130)) if t == 'camarap' else (T1, T2)))
+        n = p['w'] - 1; xs = [X + (k + 1) * w / (n + 1) for k in range(n)]
+        if t != 'camarap': [d.rectangle([a - 9, Y1 - 30, a + 9, Y1 - 4], fill=az, outline=(230, 236, 246)) for a in xs if abs(a - cx) > 20]
+        jan([a for a in xs if abs(a - cx) > 18], Y + 40, l=11, a=18)
+        if t == 'camarap': jan([a for a in xs if abs(a - cx) > 30], Y1 - 60, l=11, a=20); tijolo(d, cx - 24, Y - 70, cx + 24, Y1, (214, 206, 192)); d.polygon([(cx - 26, Y - 70), (cx, Y - 104), (cx + 26, Y - 70)], fill=(96, 140, 120), outline=(60, 90, 78)); d.ellipse([cx - 14, Y - 56, cx + 14, Y - 28], fill='white', outline=(60, 60, 60), width=2)
+        if t == 'carmo': d.polygon([(X + 10, Y + 28), (cx, Y - 22), (X1 - 10, Y + 28)], fill=(196, 190, 178), outline=(110, 104, 96)); [d.rectangle([a, Y + 26, a + 9, Y1], fill=(186, 180, 168)) for a in (X, X1 - 9)]
+        if t == 'estacao': d.ellipse([cx - 13, Y - 2, cx + 13, Y + 24], fill='white', outline=(60, 60, 60), width=2)
+        porta(cx, 28, 38)
+    elif t == 'clerigos': telha(Y + 60, Y + 110, ns=True); tijolo(d, X + 8, Y + 104, X1 - 8, Y1, (196, 188, 172)); [tijolo(d, cx - e, Y - k, cx + e, Y - k + 62, (206, 198, 182)) for e, k in ((26, -54), (22, 4), (16, 58))]; d.pieslice([cx - 16, Y - 80, cx + 16, Y - 36], 180, 360, fill=(170, 164, 152), outline=(100, 94, 88)); [d.rectangle([cx - 7, Y + k, cx + 7, Y + k + 24], fill=(60, 56, 60)) for k in (-46, 12, 70)]; porta(cx, 26, 40)
+    elif t == 'cristal': d.rectangle([X, Y + h * .6, X1, Y1], fill=(214, 220, 226), outline=(110, 116, 124), width=2); d.pieslice([X + 6, Y - 10, X1 - 6, Y + h * 1.3], 180, 360, fill=(126, 170, 170), outline=(70, 104, 106), width=3); [d.arc([X + 6 + k * 24, Y - 10, X1 - 6 - k * 24, Y + h * 1.3], 180, 360, fill=(84, 124, 126), width=2) for k in (1, 2, 3, 4)]; porta(cx, 40, 34, (90, 130, 170))
+    elif t == 'musica': d.polygon([(X + 20, Y1), (X, Y + 60), (X + 40, Y - 14), (X1 - 60, Y - 20), (X1, Y + 40), (X1 - 26, Y1)], fill=(236, 236, 234), outline=(130, 130, 134), width=3); d.polygon([(X + 60, Y + 14), (X1 - 80, Y + 10), (X1 - 60, Y + 60), (X + 50, Y + 64)], fill=(110, 150, 180), outline=(80, 90, 104)); porta(cx, 40, 36, (80, 90, 104))
+    elif t == 'dragao': d.ellipse([X, Y - 6, X1, Y1], fill=(228, 232, 238), outline=(110, 120, 134), width=4); d.ellipse([X + 40, Y + 26, X1 - 40, Y1 - 56], fill=(60, 110, 190), outline=(40, 70, 130), width=4); d.rectangle([X + 78, Y + 66, X1 - 78, Y1 - 92], fill=(80, 168, 84), outline='white', width=2); d.rectangle([cx - 50, Y1 - 40, cx + 50, Y1], fill=(236, 240, 246), outline=(110, 120, 134), width=2); porta(cx, 40, 32, (40, 70, 130))
+    elif t == 'ribeira':
+        for k, c in enumerate(((224, 150, 74), (92, 140, 204), (214, 94, 78), (240, 210, 120), (130, 176, 130))): a = X + k * w / 5; d.rectangle([a, Y - 20 - 10 * (k % 2), a + w / 5, Y1], fill=c, outline=(90, 80, 74), width=2); d.polygon([(a, Y - 18 - 10 * (k % 2)), (a + w / 10, Y - 36 - 10 * (k % 2)), (a + w / 5, Y - 18 - 10 * (k % 2))], fill=T1, outline=T2); [jan([a + w / 5 * .3, a + w / 5 * .7], Y + e, l=9, a=14) for e in (-8, 20, 48)]; d.rectangle([a + 6, Y1 - 28, a + w / 5 - 6, Y1], fill=(110, 90, 78))
+        porta(cx, 22, 32)
+    elif t == 'caves':
+        for k in range(3): a = X + k * w / 3; d.rectangle([a, Y + 40, a + w / 3, Y1], fill=(246, 242, 230), outline=(120, 110, 100), width=2); d.polygon([(a - 2, Y + 44), (a + w / 6, Y - 6), (a + w / 3 + 2, Y + 44)], fill=T1, outline=T2)
+        jan([X + w / 6, X1 - w / 6], Y1 - 52); porta(cx, 40, 42)
+    elif t == 'pilar': d.rectangle([X, Y + 60, X1, Y1], fill=(232, 226, 210), outline=(120, 110, 100), width=2); d.rectangle([cx - 80, Y + 10, cx + 80, Y1], fill=(246, 242, 232), outline=(120, 110, 100), width=3); d.pieslice([cx - 80, Y - 50, cx + 80, Y + 72], 180, 360, fill=(160, 156, 150), outline=(100, 96, 92), width=3); d.rectangle([cx - 12, Y - 70, cx + 12, Y - 46], fill=(240, 236, 226), outline=(120, 110, 100)); jan([X + 30, X + 60, X1 - 60, X1 - 30], Y + 90); jan([cx - 50, cx + 50], Y + 50); porta(cx, 28, 42)
+    elif t == 'ferro':
+        F1, F2 = (96, 116, 138), (56, 70, 88); d.rectangle([X, Y + 70, X1, Y1], fill=(150, 160, 172), outline=F2, width=3); d.arc([X + 6, Y - 6, X1 - 6, Y + 150], 180, 360, fill=F1, width=9); d.rectangle([X, Y + 4, X1, Y + 16], fill=F1, outline=F2)
+        for k in range(13): a = X + 10 + k * (w - 20) / 12; d.line([a, Y + 14, a, Y + 72], fill=F2, width=3); d.line([a, Y + 14, a + (w - 20) / 12, Y + 72], fill=F1, width=2)
+        jan([X + 40, X + 80, X1 - 80, X1 - 40], Y + 92, (250, 190, 80)); d.rectangle([cx - 34, Y1 - 48, cx + 34, Y1], fill=F1, outline=F2, width=2); porta(cx, 30, 36, (40, 50, 64))
     elif t == 'domus':
         telha(Y + 4, Y + 40); tijolo(d, X, Y + 38, X1, Y1, (190, 182, 164)); [(d.rectangle([a, Y + 58, a + 12, Y + 76], fill=(66, 60, 58)), d.pieslice([a, Y + 50, a + 12, Y + 66], 180, 360, fill=(66, 60, 58))) for a in range(int(X) + 8, int(X1) - 12, 19)]; d.rectangle([X, Y + 78, X1, Y + 82], fill=(150, 142, 126)); porta(cx, 22, 32)
     elif t == 'castelo':
@@ -189,6 +218,18 @@ def desenhar(P):
         elif t == 'pedra': d.polygon([(a + 1, b + 21), (a + 6, b + 4), (a + 17, b + 2), (a + 23, b + 21)], fill=(128, 116, 104), outline=(64, 56, 50))
         else:
             d.rectangle([a - 6, b + 8, a + 30, b + 24], fill=P1, outline=P2, width=2)
+            if t in FIG2: d.rectangle([a - 6, b + 8, a + 30, b + 24], fill=C['erva'] if t not in ('rabelo', 'farol') else C['agua'])
+            if t == 'pombal': d.rounded_rectangle([a - 12, b - 22, a + 36, b + 22], 14, fill=(246, 244, 236), outline=P2, width=2); d.polygon([(a - 14, b - 10), (a + 12, b - 30), (a + 38, b - 10)], fill=(206, 92, 62), outline=(150, 60, 44)); [d.rectangle([a + k, b, a + k + 5, b + 5], fill=(70, 64, 62)) for k in (-3, 9, 21)]; d.rectangle([a + 7, b + 10, a + 17, b + 22], fill=(96, 62, 36))
+            if t == 'burro': d.ellipse([a - 4, b - 6, a + 24, b + 12], fill=(112, 82, 62), outline=(60, 44, 34), width=2); d.ellipse([a + 16, b - 18, a + 32, b - 2], fill=(112, 82, 62), outline=(60, 44, 34), width=2); [d.rectangle([a + k, b + 8, a + k + 4, b + 22], fill=(84, 60, 46)) for k in (0, 18)]; [d.line([a + k, b - 16, a + k - 2, b - 28], fill=(84, 60, 46), width=4) for k in (20, 27)]
+            if t == 'gravura': d.rectangle([a - 14, b - 26, a + 38, b + 20], fill=(150, 128, 104), outline=(96, 76, 58), width=2); d.line([a - 6, b + 10, a - 4, b - 6, a + 20, b - 8, a + 24, b + 10], fill=(244, 236, 214), width=3); d.line([a + 20, b - 8, a + 30, b - 18], fill=(244, 236, 214), width=3)
+            if t == 'rabelo': d.polygon([(a - 34, b + 6), (a - 20, b + 26), (a + 44, b + 26), (a + 60, b + 2)], fill=(120, 80, 48), outline=(66, 42, 26)); d.rectangle([a + 10, b - 44, a + 14, b + 10], fill=(90, 62, 40)); d.polygon([(a - 16, b - 42), (a + 40, b - 42), (a + 34, b - 6), (a - 10, b - 6)], fill=(250, 244, 226), outline=(150, 140, 120)); [d.ellipse([a + k, b + 6, a + k + 12, b + 18], fill=(170, 116, 66), outline=(84, 54, 30)) for k in (-8, 6, 20)]
+            if t == 'pipas': [d.ellipse([a + i, b + j, a + i + 18, b + j + 16], fill=(170, 116, 66), outline=(84, 54, 30), width=2) for i, j in ((-6, 6), (12, 6), (3, -8))]
+            if t == 'anta': d.rectangle([a - 14, b - 2, a - 4, b + 22], fill=(150, 146, 140), outline=P2, width=2); d.rectangle([a + 26, b - 2, a + 36, b + 22], fill=(150, 146, 140), outline=P2, width=2); d.ellipse([a - 24, b - 20, a + 46, b + 4], fill=(178, 174, 166), outline=P2, width=2)
+            if t == 'lousa': [d.rectangle([a - 8 + k * 3, b + 14 - k * 7, a + 32 - k * 3, b + 20 - k * 7], fill=(74, 80, 92), outline=(44, 48, 58)) for k in range(4)]
+            if t == 'farol': d.rectangle([a - 2, b - 40, a + 26, b + 22], fill=(150, 146, 140), outline=P2, width=2); d.rectangle([a + 2, b - 58, a + 22, b - 40], fill=(200, 50, 44), outline=(90, 20, 20)); d.ellipse([a + 6, b - 54, a + 18, b - 42], fill=(255, 236, 130))
+            if t == 'eletrico': d.rounded_rectangle([a - 10, b - 22, a + 74, b + 22], 5, fill=(150, 60, 44), outline=(70, 26, 20), width=2); d.rectangle([a - 6, b - 14, a + 70, b + 2], fill=(246, 236, 206)); [d.rectangle([a + k, b - 12, a + k + 12, b], fill=(74, 90, 130)) for k in (0, 18, 36, 54)]
+            if t == 'guindaste': d.rectangle([a + 6, b - 90, a + 14, b + 20], fill=(236, 176, 40), outline=(130, 90, 10)); d.rectangle([a - 50, b - 92, a + 70, b - 84], fill=(236, 176, 40), outline=(130, 90, 10)); d.line([a - 40, b - 84, a - 40, b - 50], fill=(60, 60, 60), width=2)
+            if t == 'estatua': d.rectangle([a - 6, b - 4, a + 30, b + 24], fill=P1, outline=P2, width=2); d.ellipse([a - 4, b - 24, a + 28, b - 6], fill=(84, 104, 92), outline=(44, 58, 50), width=2); d.rectangle([a + 8, b - 42, a + 16, b - 18], fill=(84, 104, 92))
             if t in ('porca', 'berrao'): d.ellipse([a - 8, b - 14, a + 30, b + 10], fill=(150, 146, 140), outline=P2, width=2); d.ellipse([a - 14, b - 12, a + 4, b + 4], fill=(150, 146, 140), outline=P2, width=2)
             if t == 'berrao': d.rectangle([a + 9, b - 52, a + 16, b - 12], fill=(168, 162, 152), outline=P2); d.rectangle([a, b - 58, a + 25, b - 50], fill=P1, outline=P2)
             if t == 'cruzeiro': d.rectangle([a + 9, b - 44, a + 15, b + 10], fill=P1, outline=P2); d.rectangle([a, b - 34, a + 24, b - 28], fill=P1, outline=P2)
@@ -205,9 +246,10 @@ def desenhar(P):
         a, b = x * S + 24, y * S; d.ellipse([a - 13, b + 30, a + 13, b + 46], fill=(170, 168, 164)); d.polygon([(a - 5, b + 38), (a + 5, b + 38), (a + 3, b - 34), (a - 3, b - 34)], fill=(244, 246, 248), outline=(120, 124, 130))
         for k in range(3): t = math.radians(20 + 120 * k); d.line([a, b - 34, a + 40 * math.sin(t), b - 34 - 40 * math.cos(t)], fill=(120, 124, 130), width=8); d.line([a, b - 34, a + 40 * math.sin(t), b - 34 - 40 * math.cos(t)], fill=(250, 251, 252), width=5)
         d.ellipse([a - 6, b - 40, a + 6, b - 28], fill=(210, 214, 220), outline=(120, 124, 130))
-    coisas = [(p['y'] + p['h'], 0, p) for p in P.PREDIOS] + [(by + 2, 1, (bx, by)) for bx, by in arv] + [(y + 2, 2, (x, y)) for x, y in getattr(P, 'CASTANHEIROS', [])]
+    coisas = [(p['y'] + p['h'], 0, p) for p in P.PREDIOS] + [(by + 2, 1, (bx, by)) for bx, by in arv] + [(y + 2, 2, (x, y)) for x, y in getattr(P, 'CASTANHEIROS', [])] + [(y + 2, 3, (x, y)) for x, y in getattr(P, 'AMENDOEIRAS', [])]
     for _, k, o in sorted(coisas, key=lambda c: (c[0], c[1])):
         if k == 0: predio(d, o)
+        elif k == 3: a, b = o[0] * S, o[1] * S; d.rectangle([a + 19, b + 16, a + 29, b + 46], fill=(96, 70, 56), outline=(60, 42, 34)); d.ellipse([a - 4, b - 24, a + 52, b + 28], fill=(244, 196, 214), outline=(196, 132, 158), width=2); d.ellipse([a + 6, b - 18, a + 32, b + 4], fill=(254, 230, 238))
         elif k == 2: a, b = o[0] * S, o[1] * S; d.rectangle([a + 18, b + 20, a + 30, b + 46], fill=(112, 78, 50), outline=(70, 46, 30)); d.ellipse([a - 6, b - 26, a + 54, b + 30], fill=(150, 160, 60), outline=(84, 96, 34), width=2); d.ellipse([a + 6, b - 20, a + 34, b + 4], fill=(190, 192, 88)); [d.ellipse([a + i, b + j, a + i + 6, b + j + 6], fill=(124, 78, 40)) for i, j in ((6, 8), (34, -6), (38, 12), (20, 16))]
         else:
             a, b = o[0] * S, o[1] * S; d.ellipse([a + 1, b + 26, a + 47, b + 48], fill=(38, 84, 44)); d.ellipse([a, b - 6, a + 48, b + 42], fill=(66, 132, 58), outline=(40, 90, 44)); d.ellipse([a + 8, b - 4, a + 34, b + 20], fill=(104, 170, 72))
