@@ -585,6 +585,8 @@ def regressos():
     for (k, cab_in, cab_out, pos) in ((2, 158, 73, (BR.GX + 81, BR.GY + 70)), (3, 166, 74, (VR.GX + 2, VR.GY + 44))):
         r = struct.unpack_from('<HBBHHHHHHH', d, o + 18 * k); assert r[0] == cab_in and r[3] == cab_out, r
         struct.pack_into('<HBBHHHHHHH', d, o + 18 * k, r[0], r[1], r[2], cab_out, *pos, cab_out, *pos, r[9])
+    d0 = open(ORIG + 'arm9.bin', 'rb').read()
+    for k_ in range(540): d[0xF6BE0 + 24 * k_] = d0[0xF6BE0 + 24 * k_]      # selvagens de origem (a copia de teste tira-os e o ficheiro fica de uma montagem para a outra)
     R1.cabecalhos(d); R2.cabecalhos(d); BR.cabecalhos(d); R3.cabecalhos(d); VR.cabecalhos(d)
     if os.environ.get('SEM_VISTA'):
         for k_ in (30, 31, 32, 33, 35, 37, 74): d[0xF6BE0 + 24 * k_] = 255        # copia de teste: sem Pokemon selvagens

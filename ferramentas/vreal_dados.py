@@ -1,13 +1,14 @@
 """Treinadores e selvagens de Vila Real no hg-engine (data/Trainers.c e data/Encounters.c). Pode correr-se quantas vezes for preciso."""
-import re
+import re, os
 R = '/home/claude/hg/hg-engine/data/'
 T = {72: ('Lino', 'BIRD_KEEPER_GS', [('PIDGEY', 12), ('SPEAROW', 12), ('NATU', 13)], 'Daqui veem-se os melros-d’água.\\nE eles também te veem a ti!\\r', 'Voaram todos...\\n', 'A cidade fica lá em cima.\\nAqui em baixo só se ouve o rio.\\n'),
      76: ('Rita', 'PICNICKER', [('MARILL', 12), ('ODDISH', 13)], 'Vim só apanhar sol à beira-rio.\\nMas um combate cai sempre bem!\\r', 'Olha, fiquei encharcada!\\n', 'Se seguires o passadiço, vais dar\\nàs escadas da Vila Velha.\\n'),
      37: ('Duarte', 'GENTLEMAN', [('GROWLITHE', 14), ('MEOWTH', 14)], 'Em Mateus combate-se com maneiras.\\nMostra-me as tuas.\\r', 'Muito bem jogado.\\n', 'Faltam os outros dois.\\nNão te fies nos bons modos deles.\\n'),
      45: ('Graça', 'POKEFAN', [('CLEFAIRY', 14), ('EEVEE', 15)], 'Os meus Pokémon têm almofadas\\nde veludo. E garras também!\\r', 'As minhas almofadas!\\n', 'Quando me canso da sala, vou dar a\\nvolta ao lago.\\n'),
-     401: ('Rodrigo', 'GENTLEMAN', [('PONYTA', 15), ('SMEARGLE', 14), ('GLIGAR', 16)], 'Sou o último da sala.\\nE nunca ninguém passou por mim!\\r', 'Nunca... até hoje.\\n', 'Fala com a dona da casa.\\nEla gosta de premiar quem ganha.\\n')}
+     46: ('Rodrigo', 'GENTLEMAN', [('PONYTA', 15), ('SMEARGLE', 14), ('GLIGAR', 16)], 'Sou o último da sala.\\nE nunca ninguém passou por mim!\\r', 'Nunca... até hoje.\\n', 'Fala com a dona da casa.\\nEla gosta de premiar quem ganha.\\n')}
 s = open(R + 'Trainers.c', encoding='utf-8').read()
 for k, (nome, classe, eq, a, b, c) in T.items():
+    if os.environ.get('FRACO'): eq = [(eq[0][0], 3)]      # copia de teste: para ganhar todos os combates
     i = s.index('\n    [%d] = {' % k); j = s.index('\n    },\n', i) + 8
     mon = ''.join('            {\n                .ivs = 20,\n                .abilitySlot = TRAINER_POKEMON_ABILITY_1,\n                .level = %d,\n                .species = SPECIES_%s,\n                .ballSeal = 0,\n            },\n' % (n, e) for e, n in eq)
     txt = ''.join('            {\n                .type = TRMSG_%s,\n                .text = "%s",\n            },\n' % (q[0], q[1].replace('\\', '\\\\')) for q in (('INTRO', a), ('LOSE', b), ('AFTER', c)))      # as falas levam duas barras: \\\\n

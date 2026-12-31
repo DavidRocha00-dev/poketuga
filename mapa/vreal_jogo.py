@@ -60,6 +60,7 @@ def preparar(mapas):
         for x in range(EW):
             k = t(x, y)
             if k == 'alta' and x == 41 or x in (0, 1) and y < 34 and k == 'arvore': poe(x, y, 'erva'); k = 'erva'
+            if 12 <= x <= 14 and 11 <= y <= 15: poe(x, y, 'calcada'); reserva[(x, y)] = 0x8000; continue
             if x == 33 and y in (44, 45): poe(x, y, 'erva'); k = 'erva'
             if k in extra: extra[k].add((x, y)); poe(x, y, 'erva')
             if k in ('jardim', 'sebe', 'vinha'): reserva[(x, y)] = 0x8000
@@ -85,7 +86,7 @@ def preparar(mapas):
     (x0, y0, _, _), = PV.QUEDA; b = (x0 // 32, y0 // 32); r = bytearray(48); f = lambda v: int(round(v * 4096))
     struct.pack_into('<I3i3i3i', r, 0, 319, f((x0 + 3 - 32 * b[0] - 16) * 16), f((1 - B - .17) * 16), f((y0 - 32 * b[1] - 16 + .02) * 16), 0, 0, 0, f(.618), f(.61), f(1)); pred[b] = pred.get(b, b'') + bytes(r)
     for (x, y) in PV.ESTATUA + PV.PELOURINHO: fecha(x, y, x, y)
-    for q in PV.MUROS: fecha(*q)
+    for q in PV.MUROS + [(61, 24, 61, 25)]: fecha(*q)
     for k, (x, y) in PLACAS.items(): fecha(x, y, x, y); predio(reg(0), x - 10, y - 12, x, y, nivel(x, y))
     pontes = set((x, y) for q in PV.PONTE for y in range(q[1], q[3] + 1) for x in range(q[0], q[2] + 1))
     for (x, y) in pontes: poe(x, y, 'agua' if 42 <= x <= 47 else 'penhasco')
@@ -123,7 +124,7 @@ def escarpas(F, T, c, r):
     def pt(x, z):
         if (abs(x - 48.03) < .05 or abs(x - 41.97) < .05) and alt(x, z) < -B + .1: return (47.9 if x > 45 else 42.1, -B + .02, z)      # o pe da rocha mete-se na agua
         h = alt(x, z); dx, dz = alt(x + .05, z) - alt(x - .05, z), alt(x, z + .05) - alt(x, z - .05)
-        if -B + .15 < h < -.12 and z % 32 and x % 32: k = R3._h(x * 8, z * 8, 5) - .5; x += k * .16 if abs(dx) > abs(dz) else 0; z += k * .2 if abs(dz) >= abs(dx) else 0; h += (R3._h(x * 7, z * 9, 6) - .5) * .18
+        if -B + .15 < h < -.12 and z % 32 and x % 32 and min(abs(dx), abs(dz)) < .01: k = R3._h(x * 8, z * 8, 5) - .5; x += k * .16 if abs(dx) > abs(dz) else 0; z += k * .2 if abs(dz) >= abs(dx) else 0; h += (R3._h(x * 7, z * 9, 6) - .5) * .18
         return (x, h, z)
     for i in range(len(xs) - 1):
         j = 0
@@ -295,6 +296,15 @@ def mateus(F, q):
         for u in (a + .2, mm - 1.1, mm + 1.1, b - .2): F.piramide(u - .16, zf - .3, u + .16, zf + .04, 3.3 if abs(u - mm) < 1.3 else 3.0, 4.6 if abs(u - mm) < 1.3 else 4.2)
     for u in (-2.6, -1.1, 1.1, 2.6): F.piramide(m + u - .15, zc - .3, m + u + .15, zc + .04, 3.4, 4.7)
     V.sombra(F, x + .1, zf - 5.6, x + w - .1, zf + .1, .25, .3)
+def bronze(F, cx, cz):
+    """figura de marinheiro em bronze escuro, num pedestal claro com arestas."""
+    m = V.POR; esc = [(60, 80), (180, 80), (180, 210), (60, 210)]; cinza = [(80, 90), (120, 90), (120, 120), (80, 120)]
+    for r, h0, h1 in ((.62, .34, .5), (.46, .5, 1.45), (.56, 1.45, 1.6)): V.bloco3(F, SILHAR, cx - r, cx + r, cz - r, cz + r, h0, h1); F.tampo(TOPO, cx - r, cz - r, cx + r, cz + r, h1)
+    for s in (-.13, .13): V.torno(F, cx + s, cz, [(.13, 1.6), (.11, 2.25)], m, 6, esc)
+    V.torno(F, cx, cz, [(.25, 2.2), (.27, 2.5), (.34, 2.95), (.12, 3.08)], m, 8, esc); F.caixa_de(V.TER, (40, 90, 40, 90), cx - .19, cz - .17, cx + .19, cz + .17, .34, base=3.06)
+    preto = (176, 220, 184, 232); F.caixa_de(V.MET, preto, cx - .27, cz - .22, cx + .27, cz + .26, .07, base=3.4); F.caixa_de(V.MET, (140, 180, 20, 60), cx - .24, cz - .2, cx + .24, cz + .2, .16, base=3.47)
+    for s in (-1, 1): F.caixa_de(m, (60, 180, 80, 210), cx + s * .4 - .09, cz - .1, cx + s * .4 + .09, cz + .12, .75, base=2.15)
+    V.sombra(F, cx - .5, cz - .5, cx + .55, cz + .55, .3, .5)
 def estatua(F, x, y):
     """Carvalho Araujo: marinheiro de bronze num pedestal alto de granito."""
     F.estatua(x, y)
@@ -315,6 +325,8 @@ def formas_do_bloco(T, extra, c, r):
     solto = lambda nome, q, chave=None: V.Solto(F, nome, q['x'] + q['w'] / 2, q['y'] + q['h'] / 2, chave, V.BRAGA)
     for x in range(x0, x0 + 32, 2):                                       # estrada do circuito
         if (x, 24) in extra['asfalto'] and y0 == 0: F.tampo(ASFALTO, x, 24, x + 2, 26, .03, uv=(0, 512, 0, 512))
+    if aqui(61, 24):
+        with V.Solto(F, 'cancela', 61.5, 25, None, V.BRAGA): F.cancela(61.5, 24, 26)
     if aqui(57, 24): F.tampo(META, 57, 24.12, 58.5, 25.88, .05, uv=(0, 384, 0, 384 - 8))
     F.h0 = -B if y0 >= 32 else 0; tabuleiro(F, extra['passadico'], x0, y0); F.h0 = 0
     if aqui(42, 12): queda(F)
@@ -330,7 +342,7 @@ def formas_do_bloco(T, extra, c, r):
         else: continue
         if not f:
             with solto('casa', q, ch): BR.casa(F, q, k)
-    for (a, b, a1, b1) in [q for q in PV.JARDINS if q != (12, 11, 14, 32)] + [(12, 11, 14, 12), (12, 16, 14, 32)]:      # largo da estatua no meio do canteiro da Avenida
+    for (a, b, a1, b1) in [q for q in PV.JARDINS if q != (12, 11, 14, 32)] + [(12, 16, 14, 32)]:      # largo da estatua no meio do canteiro da Avenida
         if aqui(a, b):
             for z in range(b, b1 + 1, 6):                                # canteiros compridos partidos em bocados iguais
                 z1 = min(z + 5, b1)
@@ -350,7 +362,7 @@ def formas_do_bloco(T, extra, c, r):
     for (x, y) in PV.ESTATUA:
         if aqui(x, y):
             with V.Solto(F, 'estatua', x + .5, y + .5, 'estatua vr', V.BRAGA):
-                V.bloco3(F, SILHAR, 12.15, 14.85, 13.1, 15.9, 0, .16); V.bloco3(F, SILHAR, 12.7, 14.3, 13.7, 15.3, .16, .34); F.escala(1.45, 13.5, 14.5); estatua(F, x, y); F.escala()
+                V.bloco3(F, SILHAR, 12.15, 14.85, 13.1, 15.9, 0, .16); V.bloco3(F, SILHAR, 12.7, 14.3, 13.7, 15.3, .16, .34); bronze(F, 13.2, 14.75)
     for (x, y) in PV.PELOURINHO:
         if aqui(x, y):
             with V.Solto(F, 'pelourinho', x + .5, y + .5, None, V.BRAGA): pelourinho(F, x, y)
@@ -365,6 +377,7 @@ N, S, O, L = 0, 1, 2, 3
 def eventos():
     g = lambda q: (GX + q[0], GY + q[1]); pessoa, porta, placa = R1.pessoa, R1.porta, R1.placa
     pl = [placa(k, *g(q)) for k, q in PLACAS.items()] + [placa(k, *g(porta_tile(P[n]))) for k, n in ((10, 2), (11, 5), (12, 8), (13, 9), (14, 6), (15, 16), (16, 17))]
+    pl += [placa(20, *g((61, y))) for y in (24, 25)]
     pl += [placa(17, *g((x, y))) for x in (12, 15) for y in (13, 14, 15)] + [placa(18, *g(q)) for q in PV.PELOURINHO] + [placa(19, *g((x, y))) for (x0, y0, x1, y1) in PV.LAGO for x in range(x0, x1 + 1) for y in (y0, y1)]
     tr = lambda i, fig, n, q, v, vista: pessoa(i, fig, 3000 + n - 1, *g(q), v, treinador=1, vista=vista); it = lambda i, n, b, q: pessoa(i, 87, n, *g(q), N, bandeira=b, mov=0)
     pe = [pessoa(0, 330, 21, *g((17, 24)), O), pessoa(1, 319, 22, *g((22, 32)), S, mov=3, rx=2, rz=0), pessoa(2, 341, 23, *g((29, 54)), S), pessoa(3, 332, 24, *g((59, 23)), S), pessoa(4, 347, 25, *g((41, 50)), L),
@@ -375,7 +388,7 @@ def eventos():
     ev = {71: R1.ficheiro(pl, pe, po, []),
           138: R1.ficheiro([], [pessoa(0, 0x18a, 30, 1, 8, L, mov=17), pessoa(1, 34, 31, 5, 4, S), pessoa(2, 346, 32, 8, 7, O)], [porta(5, 12, CAB, 2), porta(5, 2, CAB, 2)], []),
           97: R1.ficheiro([], [pessoa(0, 0x149, 15, 6, 4, S), pessoa(1, 319, 16, 3, 8, L)], [porta(1, 7, R3.CAB, 2), porta(10, 7, CAB, 0)], []),
-          390: R1.ficheiro([], [pessoa(0, 37, 1, 6, 5, S), tr2(1, 341, 37, (3, 9), L, 2), tr2(2, 326, 45, (10, 8), O, 2), tr2(3, 341, 401, (4, 7), L, 2)], [porta(5, 12, CAB, 6)], [])}
+          390: R1.ficheiro([], [pessoa(0, 37, 1, 6, 5, S), tr2(1, 341, 37, (3, 9), L, 2), tr2(2, 326, 45, (10, 8), O, 2), tr2(3, 341, 46, (4, 7), L, 2)], [porta(5, 12, CAB, 6)], [])}
     GENTE = [(330, 1), (331, 2), (328, 3), (332, 4), (320, 5), (319, 6), (341, 7)]
     for k, cab in enumerate(CASAS): ev[EV_CASAS[k]] = R1.ficheiro([], [pessoa(0, GENTE[k][0], GENTE[k][1], 5, 5, S)], [porta(4, 8, CAB, 7 + k)], [])
     return ev

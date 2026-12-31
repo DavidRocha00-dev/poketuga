@@ -165,7 +165,7 @@ class Zona:
         def ponto(x, z, q):
             if x != int(x) and z == int(z) and s.classe.get(q) != 'x' and s.classe.get(q) != 'xz': a, b = ponto(int(x), z, q), ponto(int(x) + 1, z, q); return tuple((u + v) / 2 for u, v in zip(a, b))
             h = s.alt(x, z, q); lo = B * s.baixo[q]; hi = B * max(s.perto[q], default=0); e = .06; gx, gz = s.alt(x + e, z, q) - s.alt(x - e, z, q), s.alt(x, z + e, q) - s.alt(x, z - e, q)
-            if min(abs(h - B * v) for v in s.perto[q]) > .12 and x % 32 and z % 32:
+            if min(abs(h - B * v) for v in s.perto[q]) > .12 and x % 32 and z % 32 and min(abs(gx), abs(gz)) < .012:
                 k = J(x * 8, z * 8, 5) - .5; x += k * .16 if abs(gx) > abs(gz) else 0; z += k * .2 if abs(gz) >= abs(gx) else 0; h += (J(x * 7, z * 9, 6) - .5) * .18
             return (x, h, z)
         s.classe = {}

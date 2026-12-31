@@ -41,7 +41,7 @@ scr_mat_1:
 	goto_if_set FLAG_GOT_TM12_FROM_ILEX_FOREST_GATE_WOMAN, _scr_mat_ja
 	goto_if_not_defeated 37, _scr_mat_falta
 	goto_if_not_defeated 45, _scr_mat_falta
-	goto_if_not_defeated 401, _scr_mat_falta
+	goto_if_not_defeated 46, _scr_mat_falta
 	npc_msg 1
 	goto_if_no_item_space ITEM_QUICK_CLAW, 1, _scr_mat_cheio
 	callstd std_give_item_verbose

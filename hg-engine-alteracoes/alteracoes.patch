@@ -1172,7 +1172,7 @@ index 1cee48421..3d2c482f8 100644
          .shadowSize = 3,
      },
 diff --git a/data/Trainers.c b/data/Trainers.c
-index 73b4afe6a..07f70896c 100644
+index 73b4afe6a..7953dbdcb 100644
 --- a/data/Trainers.c
 +++ b/data/Trainers.c
 @@ -826,46 +826,46 @@ const TrainerData sTrainerData[] = {
@@ -1517,7 +1517,7 @@ index 73b4afe6a..07f70896c 100644
              .trainerClass = TRAINERCLASS_POKEFAN,
              .items = { ITEM_NONE, ITEM_NONE, ITEM_NONE, ITEM_NONE },
              .aiFlags = F_PRIORITIZE_SUPER_EFFECTIVE,
-@@ -1919,26 +1909,32 @@ const TrainerData sTrainerData[] = {
+@@ -1919,80 +1909,86 @@ const TrainerData sTrainerData[] = {
          },
          .party = {
              {
@@ -1557,7 +1557,68 @@ index 73b4afe6a..07f70896c 100644
              },
          },
      },
-@@ -1992,7 +1988,7 @@ const TrainerData sTrainerData[] = {
+ 
+     [46] = {
+-        .name = "Martha",
++        .name = "Rodrigo",
+         .data = {
+             .trainerType = TRAINER_DATA_TYPE_NOTHING,
+-            .trainerClass = TRAINERCLASS_MEDIUM,
++            .trainerClass = TRAINERCLASS_GENTLEMAN,
+             .items = { ITEM_NONE, ITEM_NONE, ITEM_NONE, ITEM_NONE },
+-            .aiFlags = F_PRIORITIZE_SUPER_EFFECTIVE | F_EXPERT_ATTACKS,
++            .aiFlags = F_PRIORITIZE_SUPER_EFFECTIVE,
+             .battleType = SINGLE_BATTLE,
+         },
+         .party = {
+             {
+-                .ivs = 10,
++                .ivs = 20,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 18,
+-                .species = SPECIES_GASTLY,
++                .level = 15,
++                .species = SPECIES_PONYTA,
+                 .ballSeal = 0,
+             },
+             {
+-                .ivs = 10,
++                .ivs = 20,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 20,
+-                .species = SPECIES_HAUNTER,
++                .level = 14,
++                .species = SPECIES_SMEARGLE,
+                 .ballSeal = 0,
+             },
+             {
+-                .ivs = 10,
++                .ivs = 20,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 20,
+-                .species = SPECIES_GASTLY,
++                .level = 16,
++                .species = SPECIES_GLIGAR,
+                 .ballSeal = 0,
+             },
+         },
+         .text = {
+             {
+                 .type = TRMSG_INTRO,
+-                .text = "I shall win!\\r",
++                .text = "Sou o último da sala.\\nE nunca ninguém passou por mim!\\r",
+             },
+             {
+                 .type = TRMSG_LOSE,
+-                .text = "I... I... I lost!\\n",
++                .text = "Nunca... até hoje.\\n",
+             },
+             {
+                 .type = TRMSG_AFTER,
+-                .text = "The one who most wants to win--will!\\n",
++                .text = "Fala com a dona da casa.\\nEla gosta de premiar quem ganha.\\n",
+             },
+         },
      },
  
      [47] = {
@@ -2172,68 +2233,6 @@ index 73b4afe6a..07f70896c 100644
                  .type = TRMSG_AFTER,
 -                .text = "I ran out of Poké Balls while I was\\ncatching Pokémon.\\rI should’ve bought some more...\\n",
 +                .text = "Na lagoa há um ilhéu.\\rUm dia hei de lá chegar a nado.\\n",
-             },
-         },
-     },
-@@ -16937,39 +16921,49 @@ const TrainerData sTrainerData[] = {
-     },
- 
-     [401] = {
--        .name = "Alfred",
-+        .name = "Rodrigo",
-         .data = {
-             .trainerType = TRAINER_DATA_TYPE_NOTHING,
-             .trainerClass = TRAINERCLASS_GENTLEMAN,
--            .items = { ITEM_FULL_RESTORE, ITEM_NONE, ITEM_NONE, ITEM_NONE },
-+            .items = { ITEM_NONE, ITEM_NONE, ITEM_NONE, ITEM_NONE },
-             .aiFlags = F_PRIORITIZE_SUPER_EFFECTIVE,
-             .battleType = SINGLE_BATTLE,
-         },
-         .party = {
-             {
--                .ivs = 0,
-+                .ivs = 20,
-                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
--                .level = 22,
--                .species = SPECIES_NOCTOWL,
-+                .level = 15,
-+                .species = SPECIES_PONYTA,
-+                .ballSeal = 0,
-+            },
-+            {
-+                .ivs = 20,
-+                .abilitySlot = TRAINER_POKEMON_ABILITY_1,
-+                .level = 14,
-+                .species = SPECIES_SMEARGLE,
-+                .ballSeal = 0,
-+            },
-+            {
-+                .ivs = 20,
-+                .abilitySlot = TRAINER_POKEMON_ABILITY_1,
-+                .level = 16,
-+                .species = SPECIES_GLIGAR,
-                 .ballSeal = 0,
-             },
-         },
-         .text = {
-             {
-                 .type = TRMSG_INTRO,
--                .text = "Eh? This is no place for playing.\\r",
-+                .text = "Sou o último da sala.\\nE nunca ninguém passou por mim!\\r",
-             },
-             {
-                 .type = TRMSG_LOSE,
--                .text = "Ah! I can see you’re serious.\\n",
-+                .text = "Nunca... até hoje.\\n",
-             },
-             {
-                 .type = TRMSG_AFTER,
--                .text = "Up top is a Pokémon that keeps the\\nLighthouse lit.\\rPokémon glow when they are healthy,\\njust like people.\\n",
--            },
--            {
--                .type = TRMSG_PHONE_REMATCH_INTRO,
--                .text = "Hey, you’re back!\\r",
-+                .text = "Fala com a dona da casa.\\nEla gosta de premiar quem ganha.\\n",
              },
          },
      },
