@@ -17,12 +17,17 @@ for nome, P in (('entre', GJ.E.perm), ('rota', GJ.rtperm), ('guim', GJ.perm), ('
     ox, oy = ORIGEM[nome]
     for y, l in enumerate(P):
         for x, v in enumerate(l): MUNDO[(ox + x, oy + y)] = v
+for _md in GJ.ato1.MODULOS:
+    for _z in _md.ZONAS:
+        ORIGEM[_z.nome] = (_z.GX, _z.GY); TAM[_z.nome] = (_z.W, _z.H)
+        for y in range(_z.H):
+            for x in range(_z.W): MUNDO[(_z.GX + x, _z.GY + y)] = _z.perm[y + 32][x + 32]
 GENTE = set()
 def _gente():
     for k in (57,):
         ev = bytes(GJ.E.out); n = struct.unpack_from('<I', ev, 0)[0]; q = 4 + 20 * n; m = struct.unpack_from('<I', ev, q)[0]
         for i in range(m): GENTE.add(struct.unpack_from('<HH', ev, q + 4 + 32 * i + 24))
-    for ev in (GJ.R1.eventos(GJ.ROTA_PLACAS)[30], bytes(GJ.out), GJ.R2.eventos()[31], GJ.BR.eventos()[70], GJ.R3.eventos()[32], GJ.VR.eventos()[71]):
+    for ev in (GJ.R1.eventos(GJ.ROTA_PLACAS)[30], bytes(GJ.out), GJ.R2.eventos()[31], GJ.BR.eventos()[70], GJ.R3.eventos()[32], GJ.VR.eventos()[71]) + tuple(_md.eventos()[_md.EV[_md.CAB]] for _md in GJ.ato1.MODULOS):
         n = struct.unpack_from('<I', ev, 0)[0]; q = 4 + 20 * n; m = struct.unpack_from('<I', ev, q)[0]
         for i in range(m): GENTE.add(struct.unpack_from('<HH', ev, q + 4 + 32 * i + 24))
 _gente()

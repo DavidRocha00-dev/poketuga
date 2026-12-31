@@ -386,7 +386,7 @@ def eventos():
     po = [porta(*g((0, 44)), CAB_R3, 1), porta(*g((0, 45)), CAB_R3, 1), porta(*g((13, 9)), CAB_NORTE, 0), porta(*g((14, 9)), CAB_NORTE, 0), porta(*g(porta_tile(P[1])), CAB_CENTRO, 0), porta(*g(porta_tile(P[7])), CAB_LOJA, 0), porta(*g(porta_tile(P[20])), CAB_MATEUS, 0)]
     po += [porta(*g(porta_tile(q)), CASAS[k], 0) for k, q in enumerate(ENTRA)]
     ev = {71: R1.ficheiro(pl, pe, po, []),
-          138: R1.ficheiro([], [pessoa(0, 0x18a, 30, 1, 8, L, mov=17), pessoa(1, 34, 31, 5, 4, S), pessoa(2, 346, 32, 8, 7, O)], [porta(5, 12, CAB, 2), porta(5, 2, CAB, 2)], []),
+          138: R1.ficheiro([], [pessoa(0, 0x18a, 30, 1, 8, L, mov=17), pessoa(1, 332, 31, 3, 8, L), pessoa(2, 346, 32, 8, 7, O)], [porta(5, 12, CAB, 2), porta(5, 2, 40, 0)], []),
           97: R1.ficheiro([], [pessoa(0, 0x149, 15, 6, 4, S), pessoa(1, 319, 16, 3, 8, L)], [porta(1, 7, R3.CAB, 2), porta(10, 7, CAB, 0)], []),
           390: R1.ficheiro([], [pessoa(0, 37, 1, 6, 5, S), tr2(1, 341, 37, (3, 9), L, 2), tr2(2, 326, 45, (10, 8), O, 2), tr2(3, 341, 46, (4, 7), L, 2)], [porta(5, 12, CAB, 6)], [])}
     GENTE = [(330, 1), (331, 2), (328, 3), (332, 4), (320, 5), (319, 6), (341, 7)]

@@ -11,6 +11,10 @@ B = 2.5; M = 32                                                          # altur
 N, S, O, L = 0, 1, 2, 3
 VIRADA = {'N': 0x066e, 'S': 0x006f, 'O': 0x066d, 'L': 0x066c}           # portas das casas de passagem: de que lado do mosaico fica a casa
 CHAO_IGUAL = {'areia': 'terra', 'carril': 'terra', 'escada': 'terra', 'passadico': 'erva', 'jardim': 'erva', 'vinha': 'erva', 'sebe': 'erva', 'ruina': 'erva'}
+class Solto(V.Solto):
+    """edificio solto assente no patamar h: desenha-se com alturas a contar do chao."""
+    def __enter__(s): s.h_ant = s.F.h0; s.F.h0 = s.h; return super().__enter__()
+    def __exit__(s, *a): super().__exit__(*a); s.F.h0 = s.h_ant
 class Zona:
     def __init__(s, nome, PV, cx, cy, cab, area, texturas, desenhos=None, entram=(), placas=None, passagens=(), fechados=(), chao=None, mais=None, texto_mapa=None):
         s.nome, s.PV, s.CX, s.CY, s.CAB, s.AREA, s.texturas = nome, PV, cx, cy, cab, area, texturas; s.W, s.H = PV.W, PV.H; s.GX, s.GY = 32 * cx, 32 * cy
@@ -57,9 +61,11 @@ class Zona:
         """altura da rocha num ponto, a partir da distancia ao patamar de cima e ao de baixo."""
         d = {}
         for v, qs in s.perto[cel].items(): d[v] = min((max(a - x, 0, x - a - 1) ** 2 + max(b - z, 0, z - b - 1) ** 2) for a, b in qs) ** .5
-        p = sorted(d, key=lambda v: d[v])[:2]
-        if len(p) < 2: return B * p[0] if p else 0
-        a, b = max(p), min(p); t = d[a] / (d[a] + d[b]) if d[a] + d[b] else 0; return B * (b + (a - b) * R3._perf(t * 2.95))
+        if not d: return 0
+        h = min(d)                                                       # um degrau de cada vez: assim tres patamares juntos dao uma rocha sem rasgoes
+        for k in range(min(d), max(d)):
+            c, b = min(v for q, v in d.items() if q > k), min(v for q, v in d.items() if q <= k); h += 1 - (1 - R3._perf(c / (c + b) * 2.95)) * max(0, min(1, (3.5 - b) * 2)) if c + b else 0      # a mais de 3 mosaicos do patamar de baixo ja nao se desce
+        return B * h
     def bdhc(s, c, r):
         """chapas planas por patamar (retangulos) e uma rampa por escada."""
         xo, yo = 32 * c, 32 * r; pl = []
@@ -165,13 +171,19 @@ class Zona:
         def ponto(x, z, q):
             if x != int(x) and z == int(z) and s.classe.get(q) != 'x' and s.classe.get(q) != 'xz': a, b = ponto(int(x), z, q), ponto(int(x) + 1, z, q); return tuple((u + v) / 2 for u, v in zip(a, b))
             h = s.alt(x, z, q); lo = B * s.baixo[q]; hi = B * max(s.perto[q], default=0); e = .06; gx, gz = s.alt(x + e, z, q) - s.alt(x - e, z, q), s.alt(x, z + e, q) - s.alt(x, z - e, q)
-            if min(abs(h - B * v) for v in s.perto[q]) > .12 and x % 32 and z % 32 and min(abs(gx), abs(gz)) < .012:
-                k = J(x * 8, z * 8, 5) - .5; x += k * .16 if abs(gx) > abs(gz) else 0; z += k * .2 if abs(gz) >= abs(gx) else 0; h += (J(x * 7, z * 9, 6) - .5) * .18
+            if min(abs(h - B * v) for v in s.perto[q]) > .12 and x % 32 and z % 32 and len(toca(x, z)) == 1:
+                k = J(x * 8, z * 8, 5) - .5; 
+                if abs(gz) >= abs(gx): z += k * .2; h += (J(x * 7, z * 9, 6) - .5) * .18      # as faces de lado veem-se quase de perfil: sem tremor
             return (x, h, z)
+        def toca(x, z):
+            X = (int(x),) if x != int(x) else (int(x) - 1, int(x)); Z_ = (int(z),) if z != int(z) else (int(z) - 1, int(z)); return set(s.classe.get((a, b), '-') for a in X for b in Z_)
         s.classe = {}
         for q in cel:
             x, y = q; hs = {(i, j): s.alt(x + i / 2, y + j / 2, q) for i in (0, 1, 2) for j in (0, 1, 2)}; dx = max(abs(hs[(i, j)] - hs[(0, j)]) for i in (1, 2) for j in (0, 1, 2)); dz = max(abs(hs[(i, j)] - hs[(i, 0)]) for i in (0, 1, 2) for j in (1, 2))
             s.classe[q] = 'xz' if dx > .03 and dz > .03 else 'x' if dx > .03 else 'z' if dz > .03 else ''
+        orig = dict(s.classe)
+        for (x, y), k in orig.items():
+            if any(orig.get(v, k) != k for v in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))): s.classe[(x, y)] = 'xz'
         for q in cel:
             x, y = q; k = s.classe[q]; xs = (x, x + .5, x + 1) if 'x' in k else (x, x + 1); zs = (y, y + .5, y + 1) if 'z' in k else (y, y + 1)
             for i in range(len(xs) - 1):
@@ -202,15 +214,15 @@ class Zona:
             for z, e in ((b, -.02), (b1, .02)):
                 if not y0 <= z <= y0 + 32: continue
                 for x in range(u0, u1, 4): F.caixa(x + .1, z - .11 + e, min(x + 4, u1) - .1, z + .11 + e, .42, base=d + .07)
-                for x in sorted(set((u0, u1)) if u1 - u0 < 6 else set((u0, (u0 + u1) // 2, u1))): F.caixa(x - .2, z - .2 + e, x + .2, z + .2 + e, .72, base=d + .07)
+                for x in sorted(set(range(u0, u1, 4)) | {u1}): F.caixa(x - .2, z - .2 + e, x + .2, z + .2 + e, .72, base=d + .07)
             n = max(1, (a1 - a) // 4)
             for k in range(1, n + 1):
                 x = a + (a1 - a) * k / (n + 1)
-                if u0 <= x < u1 and y0 < b1 <= y0 + 32: F.caixa(x - .45, b + .1, x + .45, b1 + .16, d - .5 - f, base=f, topo=False); F.piramide(x - .45, b1 - .1, x + .45, b1 + .45, d - 1.0, d - .5)
+                if d - f > 1.2 and u0 <= x < u1 and y0 < b1 <= y0 + 32: F.caixa(x - .45, b + .1, x + .45, b1 + .16, d - .5 - f, base=f, topo=False); F.piramide(x - .45, b1 - .1, x + .45, b1 + .45, d - 1.0, d - .5)
         else:
             for x, e in ((a, -.02), (a1, .02)):
                 for z in range(w0, w1, 4): F.caixa(x - .11 + e, z + .1, x + .11 + e, min(z + 4, w1) - .1, .42, base=d + .07)
-                for z in sorted(set((w0, w1)) if w1 - w0 < 6 else set((w0, (w0 + w1) // 2, w1))): F.caixa(x - .2 + e, z - .2, x + .2 + e, z + .2, .72, base=d + .07)
+                for z in sorted(set(range(w0, w1, 4)) | {w1}): F.caixa(x - .2 + e, z - .2, x + .2 + e, z + .2, .72, base=d + .07)
             for x, l in ((a, False), (a1, True)): F.lado(GRANITO, x, w0, w1, d - .55, d + .07, leste=l, uv=(0, (w1 - w0) * 256, 0, 158))
             if w1 == b1: F.sul(GRANITO, a, a1, b1, d - .55, d + .07, uv=(0, (a1 - a) * 256, 0, 158))
     def formas(s, c, r):
@@ -221,16 +233,16 @@ class Zona:
             else: s.ponte(F, q, c, r)
         for q in getattr(PV, 'ESCADA', []):
             if aqui(q[0], q[1]): R3.escada(F, q[0], q[2] + 1, q[1], q[3] + 1, s.nivel(q[0], q[3] + 1), s.nivel(q[0], q[1] - 1))
-        def solto(nome, cx, cz, chave=None): return V.Solto(F, nome, cx, cz, chave, V.BRAGA, h=s.nivel(int(cx), int(cz)))
+        def solto(nome, cx, cz, chave=None): return Solto(F, nome, cx, cz, chave, V.BRAGA, h=s.nivel(int(cx), int(cz)))
         s.solto = solto
         for q in PV.PREDIOS:
             if not aqui(q['x'], q['y']) or q['tipo'] in ('centro', 'loja', 'passagem'): continue
             f = s.desenhos.get(q['nome']) or s.desenhos.get(q['tipo']); cx, cz = q['x'] + q['w'] / 2, q['y'] + q['h'] - 1.5; F.h0 = 0
             if f:
-                with V.Solto(F, f.__name__[:12], cx, cz, getattr(f, 'chave', None) and f.chave(q), V.BRAGA, h=s.nivel(int(cx), q['y'] + q['h'] - 1)): f(F, q)
+                with Solto(F, f.__name__[:12], cx, cz, getattr(f, 'chave', None) and f.chave(q), V.BRAGA, h=s.nivel(int(cx), q['y'] + q['h'] - 1)): f(F, q)
             elif q['tipo'] in ('casa', 'azul'):
                 k = q.get('k', sum(map(ord, q['nome'])) % 2)
-                with V.Solto(F, 'casa', cx, cz, 'casa z %s %d' % (q['tipo'], k), V.BRAGA, h=s.nivel(int(cx), q['y'] + q['h'] - 1)): BR.casa(F, q, k)
+                with Solto(F, 'casa', cx, cz, 'casa z %s %d' % (q['tipo'], k), V.BRAGA, h=s.nivel(int(cx), q['y'] + q['h'] - 1)): BR.casa(F, q, k)
             else: raise KeyError((s.nome, q['tipo'], q['nome']))
         for (a, b, a1, b1) in getattr(PV, 'JARDINS', []):
             if aqui(a, b):
@@ -279,10 +291,15 @@ def vinha(F, x, z, n):
 def muro(F, a, b, a1, b1):
     """muro baixo de pedra solta."""
     if a1 - a >= b1 - b: V.bloco3(F, SILHAR, a, a1 + 1, b + .3, b + .75, 0, .55); V.sombra(F, a, b + .3, a1 + 1, b + .75, .1, .2)
-    else: V.bloco3(F, SILHAR, a + .3, a + .75, b, b1 + 1, 0, .55); V.sombra(F, a + .3, b, a + .75, b1 + 1, .1, .2)
+    else:
+        for z in range(b, b1 + 1): F.caixa(a + .28, z + .02, a + .76, z + .98, .42 + .16 * R3._h(a, z, 4))
+        V.sombra(F, a + .3, b, a + .75, b1 + 1, .1, .2)
 def castanheiro(F, x, y):
     """castanheiro velho: tronco grosso e copa larga em almofadas."""
-    F.oliveira(x - .5, y - .5, 3)
+    cx, cz = x + 1, y + 1.45; cas = [(60, 80), (180, 80), (180, 210), (60, 210)]
+    V.torno(F, cx, cz, [(.5, 0), (.34, .4), (.3, 1.3), (.4, 1.9)], V.POR, 7, cas)
+    for a, b, r, s, h, y0 in ((-.72, -.1, .78, .62, .95, 1.5), (.74, -.12, .78, .62, .9, 1.55), (0, -.5, .95, .66, 1.1, 1.9), (.05, .12, .8, .5, .85, 1.6), (0, -.35, .66, .5, .8, 2.5)): V.moita(F, cx + a, cz + b, r, s, h, y0, mat=V.OUT, n=9)
+    V.disco(F, cx, cz - .2, 1.2, 2.0, V.OUT, 8); V.sombra(F, cx - .5, cz - .4, cx + .6, cz + .3, .1, .3, .05)
 def cruzeiro(F, x, y):
     cx, cz = x + .5, y + .5
     for r, h in ((.5, .14), (.36, .28)): F.caixa(cx - r, cz - r, cx + r, cz + r, .14, base=h - .14)
@@ -297,4 +314,10 @@ def animal(F, x, y, k=1.0, chifre=False):
 def pombal(F, x, y):
     """pombal redondo de cal, com telhado de uma agua."""
     cx, cz = x + 1, y + 1; V.torno(F, cx, cz, [(1.0, 0), (1.0, 1.7)], V.PED, 10); V.torno(F, cx, cz, [(1.12, 1.7), (1.12, 1.85), (.5, 2.3), (.08, 2.45)], V.PED, 10); V.sombra(F, x, y, x + 2, y + 2, .2, .5)
-FIGURAS = {'cruzeiro': cruzeiro, 'berrao': animal, 'porca': animal, 'pombal': pombal}
+def careto(F, x, y):
+    """careto de Podence em tamanho de estatua: franjas de cor, chocalhos a cintura e mascara vermelha de nariz comprido."""
+    cx, cz = x + .5, y + .6; F.caixa(cx - .5, cz - .4, cx + .5, cz + .4, .3)
+    for a, (r0, h0, r1, h1) in enumerate(((.42, .3, .34, .85), (.4, .8, .3, 1.3), (.36, 1.25, .2, 1.75))): V.torno(F, cx, cz, [(r0, h0), (r1, h1)], V.FLO, 8, [(0 + 20 * a, 20), (128 + 20 * a, 20), (128 + 20 * a, 130), (0 + 20 * a, 130)])
+    F.caixa_de(V.TEL, (0, 100, 0, 100), cx - .19, cz - .17, cx + .19, cz + .17, .4, base=1.7); F.caixa_de(V.TEL, (0, 40, 0, 40), cx - .04, cz + .15, cx + .04, cz + .36, .1, base=1.86); F.piramide(cx - .22, cz - .2, cx + .22, cz + .2, 2.1, 2.55, V.TEL)
+    V.sombra(F, cx - .5, cz - .4, cx + .5, cz + .4, .1, .4)
+FIGURAS = {'careto': careto, 'cruzeiro': cruzeiro, 'berrao': animal, 'porca': animal, 'pombal': pombal}
