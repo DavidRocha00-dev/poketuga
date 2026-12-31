@@ -79,6 +79,7 @@ class Solto:
     def __init__(s, F, nome, cx, cz, chave=None, mapa=COMUNS, h=0): s.F, s.nome, s.c, s.chave, s.mapa, s.h = F, nome, (cx, cz), chave, mapa, h      # chave: os iguais partilham o modelo; h: altura do chao no sitio
     def __enter__(s):
         s.liga = LIGA and not getattr(s.F, 'solto', False)
+        if s.chave and ZONA[0] in LISAS: s.chave = '%s@%s' % (s.chave, ZONA[0])
         if s.liga: s.q = s.F.q; s.F.q = {}; s.F.solto = True; s.plano = getattr(s.F, 'plano', False); s.F.plano = False
         return s.F
     def __exit__(s, *a):
@@ -211,8 +212,9 @@ def sino(F, m, z, h, r, alt):
         C = [math.radians(180 - 45 * i) for i in range(5)]
         for t, s in zip(C, C[1:]): f(F, VA, [(m + r * r0 * math.cos(t), h + alt * a0, z + r * r0 * math.sin(t) * .7), (m + r * r0 * math.cos(s), h + alt * a0, z + r * r0 * math.sin(s) * .7), (m + r * r1 * math.cos(s), h + alt * a1, z + r * r1 * math.sin(s) * .7), (m + r * r1 * math.cos(t), h + alt * a1, z + r * r1 * math.sin(t) * .7)],
               [(44 * 16, 20 * 16), (46 * 16, 20 * 16), (46 * 16, 22 * 16), (44 * 16, 22 * 16)], [(math.cos(k), .7, math.sin(k)) for k in (t, s, s, t)], (math.cos((t + s) / 2), .2, math.sin((t + s) / 2)))
-def sombra(F, x0, z0, x1, z1, s=.28, l=.8, h=.045):
+def sombra(F, x0, z0, x1, z1, s=.28, l=.8, h=None):
     """sombra no chao, como a das casas do HeartGold: uma tira a frente e a mancha a leste."""
+    if h is None: h = .15 if ZONA[0] in LISAS else .045                        # no Porto as lajes estao a .08: a sombra passa por cima
     q = lambda p: f(F, SOM, [(x, h, z) for x, z in p], [(0, 0), (120, 0), (120, 120), (0, 120)], (0, 1, 0), (0, 1, 0))
     q([(x0 + .1, z1 - .05), (x1, z1 - .05), (x1 + l * .5, z1 + s), (x0 + .4 * min(1, l), z1 + s)]); q([(x1, z0 + l * .8), (x1 + l, z0 + l * 1.5), (x1 + l * .5 + .001, z1 + s), (x1, z1 - .05)])
 def dentro(F, x0, x1, z0, z1, h0, h1):

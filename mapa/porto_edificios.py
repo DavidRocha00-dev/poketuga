@@ -206,14 +206,14 @@ RIBEIRA = {'creme': (CREME, 4.2, None), 'rosa': (SALMAO, 4.8, None), 'azulejo': 
 def casa_ribeira(F, a, zf, cor, abre):
     """uma casa da Ribeira: alta e estreita, arco ou porta em baixo, janelas em filas e uma varanda. zf: linha da frente."""
     c, h, tinta = RIBEIRA[cor]; b = a + 3.6; m = (a + b) / 2; F.bloco(CAL if c == AZUL else c, a, zf - 2.6, b, zf, h, topo=False, acaba=False); F.telhado_ew(a - .02, zf - 2.7, b + .02, zf + .12, h, h + .7)
-    if c == AZUL: F.sul(AZUL, a + .1, b - .1, zf + .02, 1.5, h - .1)
-    if tinta: F.sul(V.MET, a + .08, b - .08, zf + .02, 1.5, h - .1, uv=tinta)
-    F.parede(SILHAR, a, b, zf + .02, 0, 1.45)
-    if abre: V.porta_casa(F, m, zf + .04)
-    else: F.vao(ARCO, m - .5, m + .5, zf + .03, 0, 1.3)
+    if c == AZUL: F.sul(AZUL, a + .1, b - .1, zf + .07, 1.5, h - .1)
+    if tinta: F.sul(V.MET, a + .08, b - .08, zf + .07, 1.5, h - .1, uv=tinta)
+    F.parede(SILHAR, a, b, zf + .09, 0, 1.45)
+    if abre: V.porta_casa(F, m, zf + .1)
+    else: F.vao(ARCO, m - .5, m + .5, zf + .11, 0, 1.3)
     for hh in ([1.75, 2.85] if h < 4.3 else [1.7, 2.7, 3.55]):
-        for u in (m - 1.3, m + .38): jan(F, u, u + .92, zf + .03, hh, hh + .72)
-    if cor in ('rosa', 'verde'): V.varanda(F, a + .25, b - .25, zf + .02, 1.62, .26)
+        for u in (m - 1.3, m + .38): jan(F, u, u + .92, zf + .08, hh, hh + .72)
+    if cor in ('rosa', 'verde'): V.varanda(F, a + .25, b - .25, zf + .07, 1.62, .26)
     V.sombra(F, a, zf - 2.6, b, zf + .1, .15, .8)
 def caves(F, q):
     """caves do vinho do Porto: armazem comprido e branco, tres empenas seguidas e portoes vermelhos."""
