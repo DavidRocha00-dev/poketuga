@@ -23,5 +23,14 @@ Edifícios que já existem no jogo mas onde ainda não se entra: carregar em A n
 | 17 | Vila Real | Casa dos Marqueses | "Não está ninguém." | (4, 31) |
 | 18 | Vila Real | Igreja de São Dinis | "É do tempo em que a vila cabia toda aqui." | (24, 53) |
 | 19 | Vila Real | Museu da Vila Velha | "Está fechado para arrumações." | (13, 53) |
+| 20 | Bragança | Antiga Sé | "A antiga Sé de Bragança. A porta está trancada." | (17, 30) |
+| 21 | Bragança | Museu do Abade de Baçal | "Está fechado." | (5, 30) |
+| 22 | Bragança | Centro de Arte Graça Morais | "Estão a pendurar os quadros. Volta noutro dia." | (26, 19) |
+| 23 | Bragança | Igreja de São Vicente | "Dizem que foi aqui que Pedro e Inês se casaram às escondidas." | (37, 40) |
+| 24 | Bragança | Domus Municipalis | "A porta não abre." | (36, 14) |
+| 25 | Bragança | Igreja de Santa Maria | "Está fechada." | (43, 14) |
+| 26 | Bragança | Castelo e Torre de Menagem | "A Torre de Menagem está fechada." | (54, 14) |
 
 Na Rota 3 não há nenhum: abrem as duas casas de passagem, a Casa do Penedo, o abrigo do pastor e a gruta. Na Rota 1 e na Rota 2 não há nenhum: abrem as quatro casas de passagem, a quinta e as termas. Em Braga abrem o Centro, a loja, o ginásio e as seis casas. Em Vila Real abrem o Centro, a loja, o Palácio de Mateus, a casa de passagem da Rota 4 e sete casas.
+
+Na Rota 4 e nas minas de Tresminas não há nenhum: abrem as cinco casas e a casa de passagem. Em Bragança abrem o Centro, a loja, o ginásio, cinco casas e o Museu da Máscara.

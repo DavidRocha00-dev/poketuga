@@ -4,7 +4,7 @@ from jogador import *
 rom,sav,V,Z,EV,Q=sys.argv[1:7]; os.makedirs(V,exist_ok=True); V+='/'; R=lambda *a: print('>',*a,flush=True)
 fa=slice(*[int(v) if v else None for v in sys.argv[7].split(':')]) if len(sys.argv)>7 else slice(None)
 g='/home/claude/melon_sys/'+os.path.basename(rom)[:-4]+'.sav'; shutil.copy(sav,g)
-MOD={'vreal':GJ.VR,'rota3':GJ.R3,'braga':GJ.BR,**{k:v for k,v in getattr(GJ,'ZONAS',{}).items()}}[Z]
+MOD={'vreal':GJ.VR,'rota3':GJ.R3,'braga':GJ.BR,**{z.nome:md for md in GJ.ato1.MODULOS for z in md.ZONAS}}[Z]
 ev=MOD.eventos()[int(EV)]; ox,oy=ORIGEM[Z]; p=0
 n=struct.unpack_from('<I',ev,p)[0]; pl=[struct.unpack_from('<HHII',ev,4+20*i)[0:1]+struct.unpack_from('<II',ev,4+20*i+4) for i in range(n)]; p=4+20*n
 n=struct.unpack_from('<I',ev,p)[0]; pe=[(struct.unpack_from('<HH',ev,p+4+32*i)+(struct.unpack_from('<H',ev,p+4+32*i+10)[0],)+struct.unpack_from('<HH',ev,p+4+32*i+24)) for i in range(n)]; p+=4+32*n
@@ -29,7 +29,8 @@ if 'g' in Q:
         GENTE.discard((x,y)); k,q=junto(x,y); GENTE.add((x,y))
         if not k: R('gente',i,(x-ox,y-oy),'SEM SITIO'); continue
         ok=j.ir((Z,q[0]-ox,q[1]-oy),max_parado=14); j.tecla(k,4,16); j.tecla('A',6,130); j.foto(f'{V}g{i:02d}.png'); R('gente',i,fig,scr,(x-ox,y-oy),ok); j.tecla('A',6,130); j.foto(f'{V}g{i:02d}b.png'); j.espera(200)
-        if not j.na_rua() and 3000<=scr<7000: R('  venceu',j.vencer()); j.foto(f'{V}g{i:02d}c.png')
+        
+        if 3000<=scr<7000: r_=j.vencer(); j.espera(200); j.martela('B',6,40); j.tecla('A',6,130); j.foto(f'{V}g{i:02d}c.png'); R('  venceu',r_)
         j.martela('B',8,40)
 if 'l' in Q:
     for i,(s,x,y) in list(enumerate(pl))[fa]:
