@@ -10,7 +10,7 @@ PORTO = bool(os.environ.get('PORTO'))              # enquanto o Porto nao existi
 P8.AGUA[:] = [(66, 22, 95, 25) if q == (64, 22, 95, 25) else q for q in P8.AGUA]; P8.MATA.append((64, 22, 65, 23))
 if not PORTO: P8.PREDIOS.append(dict(n=0, tipo='passagem', nome='Casa de passagem do Porto', x=0, y=1, w=6, h=7, portas=[(-1, 4), (6, 4)]))
 P = ZJ.planta(P8, FIGURAS=[('rabelo', 66, 29), ('lousa', 30, 3), ('lousa', 31, 9), ('lousa', 31, 3), ('lousa', 30, 4), ('lousa', 11, 3), ('lousa', 12, 3), ('lousa', 28, 10), ('banco', 60 + 2, 43), ('candeeiro', 61, 43), ('poco', 21, 19 + 1), ('meda', 78, 51), ('meda', 60, 59), ('cruzeiro', 49, 43 - 7)] + [('moita_mata', 38, y) for y in range(0, 14, 2)],
-              CASTANHEIROS=[(82, 7), (22, 40), (76, 54), (42, 60), (86, 34)], SEM_MARGEM=[(27, 34, 30, 34)], MUROS=[(32, 37, 50, 37), (74, 30, 88, 30)][:1])
+              CASTANHEIROS=[(82, 7), (22, 40), (76, 54), (42, 60), (86, 34)], SEM_MARGEM=[(28, 34, 29, 34)], MUROS=[(32, 37, 50, 37), (74, 30, 88, 30)][:1])
 PLACAS = {1: (87, 10), 2: (71, 20), 3: (55, 43), 4: (27, 37), 5: (20, 17), 6: (27, 4), 7: (8, 3)}
 def ourives(F, q): BR.casa(F, dict(q, tipo='azul'), 0)
 ourives.chave = lambda q: 'casa z azul 0'

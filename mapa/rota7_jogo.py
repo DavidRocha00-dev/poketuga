@@ -27,7 +27,9 @@ def extra(s, F, c, r, aqui):
 def mais(s, t, poe, fecha, predio, res): ZJ.fecha_figuras(P, fecha); fecha(44, 8, 45, 11); fecha(44, 12, 48, 18); fecha(46, 15, 75, 16); fecha(78, 15, 95, 16); fecha(33, 32, 33, 32)
 Z = ZJ.Zona('rota7', P, CX, CY, CAB, AREA, None, entram=CASAS, placas=PLACAS, passagens=[(95, 12, 'L'), (95, 13, 'L')], mais=mais, desenhos={'solar': tormes, 'casa': barqueiro, 'extra': extra})
 ZONAS = [Z]
-def novas(pk): return {**ZT.tons(pk, .3, (.94, .8, .66)), ('slope', 'slope_pl'): (rota3_tex.rocha, rota3_tex.PAL_ROCHA, 0), ('road01', 'road01'): (ZT.paralelo, ZT.PAL_PARALELO, 0), ('beach_sub', 'beach_sub_pl'): (ZT.carril, ZT.PAL_CARRIL, 0), ('pond_un', 'beach_sub_pl'): (ZT.carril, ZT.PAL_CARRIL, 0)}
+def novas(pk):
+    t = ZT.tons(pk, .3, (.94, .8, .66), mais={'road01_r': lambda c: c}); g_, c, tr = t[('road01_r', 'road01_r')]; t[('road01_r', 'road01_r')] = (g_, ZT.bordo(ZT.PAL_PARALELO)(c), tr)
+    return {**t, ('slope', 'slope_pl'): (rota3_tex.rocha, rota3_tex.PAL_ROCHA, 0), ('road01', 'road01'): (ZT.paralelo, ZT.PAL_PARALELO, 0), ('beach_sub', 'beach_sub_pl'): (ZT.carril, ZT.PAL_CARRIL, 0), ('pond_un', 'beach_sub_pl'): (ZT.carril, ZT.PAL_CARRIL, 0)}
 TEXTURAS = [novas]
 g = GU.Guiao(GUI, TXT, 'rota7', 'Rota 7: placas, gente, casa do barqueiro e casa de passagem'); f = g.fala
 PL = {1: g.placa('Rota 7\\nPeso da Régua - Entre-os-Rios'), 2: g.placa('Linha do Douro\\nCuidado com o comboio!'), 3: g.placa('Serra do Marão\\nVinhas em socalcos'), 4: g.placa('Casa de Tormes\\nSanta Cruz do Douro, Baião'), 5: g.placa('Anta da Aboboreira\\nNão subir às pedras'), 6: g.placa('Barqueiro do Douro\\nEntra e descansa'), 7: g.placa('Entre-os-Rios\\nPela casa de passagem')}

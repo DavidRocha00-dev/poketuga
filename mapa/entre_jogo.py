@@ -65,6 +65,7 @@ for nome, g in GRUPOS.items():
         for x in range(x0, x1 + 1): reservado.add((x + dx, y + dy))
 
 # ---------- marcos da planta aprovada: capela, chafariz da praca, cais com o barco rabelo ----------
+PORTOES = [(0, 2, 2), (61, 63, 61)]                                        # estradas do Porto e da Regua: x0, x1 e coluna do guarda
 CAPELA = (31, 4); CHAFARIZ = (30, 9); CAIS = (23, 21, 31)                 # canto da pegada 5x5 (largura impar: a porta fica centrada num mosaico, o 33); canto 2x2; x0, linha da margem, x1
 ret('calcada', 32, 9, 34, 10)                                             # caminho da capela para a rua principal
 for x in range(31, 36):
@@ -110,6 +111,12 @@ def marcos(xo):
          F.caixa(x + 1.38, z - .34, x + 2.62, z + .02, .2, base=3.7); F.caixa_de(PORTA, F.MADEIRA, x + 1.86, z - .24, x + 2.14, z - .06, .34, base=3.3)
          F.caixa(x + 1.93, z - .22, x + 2.07, z - .08, .55, base=3.9); F.caixa(x + 1.76, z - .22, x + 2.24, z - .08, .12, base=4.16)
          F.tampo(GRANITO, x - .5, z, x + 4.5, z + .22, .07, uv=(0, 256, 0, 52))
+    for a, b, m in PORTOES:                                                # muros de granito que so deixam passar no mosaico do guarda
+        if xo <= a < xo + 32:
+            with volume.Solto(F, 'portao', (a + b + 1) / 2, 12, 'portao %d' % (a > 30)) as F_:
+                for z in (10, 13): volume.bloco3(F_, 3, a + .05, b + .95, z + .3, z + .72, 0, .6); volume.sombra(F_, a + .05, z + .3, b + .95, z + .72, .1, .2)
+                F_.caixa(m + .28, 12.05, m + .72, 13.35, .6)
+                for z in (10.5, 11.98, 13.5): F_.caixa(m + .2, z - .28, m + .8, z + .28, .95); F_.piramide(m + .2, z - .28, m + .8, z + .28, .95, 1.25)
     if xo <= CHAFARIZ[0] < xo + 32:
         with volume.Solto(F, 'chafariz', CHAFARIZ[0] + 1, CHAFARIZ[1] + 1, 'chafariz'):
             F.chafariz(*CHAFARIZ)
@@ -172,6 +179,9 @@ for x in (0, 1):
 # O telhado do laboratorio tapa pouco mais de tres linhas a norte dele: a rua passa mais acima e as tres linhas atras do predio (x 35 a 42) ficam fechadas, para ninguem andar escondido.
 for y in (14, 15, 16):
     for x in range(35, 43): perm[y][x] = 0x8000; T[y][x] = 'vinha'      # quintal com vinha atras do laboratorio: o que esta fechado ve-se fechado
+for a_, b_, m_ in PORTOES:
+    for x in range(a_, b_ + 1): perm[10][x] = perm[13][x] = 0x8000
+    perm[12][m_] = 0x8000
 for x, y in [(32, 17), (32, 18), (32, 19), (32, 20), (33, 17)]: perm[y][x] = 0      # relva limpa ao lado do laboratorio (ferramentas/fechados.py)
 for x in list(range(0, 17)) + list(range(30, 64)):
     if T[27][x] == 'erva': perm[27][x] = 0x8000                              # debaixo das copas
@@ -292,14 +302,14 @@ n = struct.unpack_from('<I', ev, q)[0]; q += 4; out += struct.pack('<I', n + len
 for i in range(n):                                # placas
     r = bytearray(ev[q:q + 20]); q += 20; x, y = struct.unpack_from('<ii', r, 4); nx, ny = mover(x, y); struct.pack_into('<ii', r, 4, nx, ny); out += r; rel.append(('placa', x - X0G, y - Y0G, nx - X0G, ny - Y0G))
 for (x, y, guiao) in LER: out += struct.pack('<HHiiiHH', guiao, 0, X0G + x, Y0G + y, 0, 4, 0)
-n = struct.unpack_from('<I', ev, q)[0]; q += 4; out += struct.pack('<I', n + 4)
+n = struct.unpack_from('<I', ev, q)[0]; q += 4; out += struct.pack('<I', n + 2)
 for i in range(n):                                # personagens
     r = bytearray(ev[q:q + 32]); q += 32; x, y = struct.unpack_from('<HH', r, 24); lx, ly = x - X0G, y - Y0G
     na_porta = (po(lx, ly) & 0xFF) in (0x69, 0x6d) or bool(po(lx, ly) & 0x8000) or (lx, ly) in FIXOS
     nx, ny = mover(x, y, precisa_livre=not na_porta, grupo='casa' if (lx, ly) in CENA_CASA else None)
     struct.pack_into('<HH', r, 24, nx, ny); out += r; rel.append(('pessoa', lx, ly, nx - X0G, ny - Y0G))
 N_GENTE = n
-for k, (x, y, guiao, vira) in enumerate(((2, 11, 19, 3), (61, 11, 20, 2), (2, 12, 19, 3), (61, 12, 20, 2))):      # guardas das duas estradas fechadas (SPRITE_POLICEMAN = 34)
+for k, (x, y, guiao, vira) in enumerate(((2, 11, 19, 3), (61, 11, 20, 2))):      # um por portao, na unica passagem aberta (ver PORTOES). guardas das duas estradas fechadas (SPRITE_POLICEMAN = 34)
     out += struct.pack('<14HI', 100 + k, 34, 14 + vira, 0, 165, guiao, vira, 0, 0, 0, 0, 0, X0G + x, Y0G + y, 0); rel.append(('pessoa', x, y, x, y))
 n = struct.unpack_from('<I', ev, q)[0]; q += 4; out += struct.pack('<I', n + 4); N_PORTAS = n
 for i in range(n):                                # portas
