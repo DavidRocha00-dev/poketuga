@@ -19,7 +19,7 @@ class Zona:
     def __init__(s, nome, PV, cx, cy, cab, area, texturas, desenhos=None, entram=(), placas=None, passagens=(), fechados=(), chao=None, mais=None, texto_mapa=None):
         s.nome, s.PV, s.CX, s.CY, s.CAB, s.AREA, s.texturas = nome, PV, cx, cy, cab, area, texturas; s.W, s.H = PV.W, PV.H; s.GX, s.GY = 32 * cx, 32 * cy
         s.EW, s.EH = s.W + 2 * M, s.H + 2 * M; s.BLOCOS = [(c, r) for r in range(s.H // 32) for c in range(s.W // 32)]
-        s.VIZ = [(c, r) for r in range(-1, s.H // 32 + 1) for c in range(-1, s.W // 32 + 1) if (c, r) not in s.BLOCOS]
+        s.VIZ = [(c, r) for r in range(-1, s.H // 32 + 1) for c in range(-1, s.W // 32 + 1) if (c, r) not in s.BLOCOS and (c, r) not in getattr(PV, 'SEM_VIZ', [])]
         s.desenhos, s.ENTRAM, s.PLACAS, s.passagens, s.fechados, s.chao, s.mais = desenhos or {}, list(entram), placas or {}, list(passagens), list(fechados), chao or {}, mais
         s.g = PV.grelha(); s._niveis()
     # ---------- alturas ----------
@@ -111,6 +111,7 @@ class Zona:
                 ox, oy, ks = (20, 7, (4, 5)) if q['tipo'] == 'centro' else (11, 7, (2, 3)); res[(px, py)] = po5(ox, oy)
                 for k in ks: predio(reg(k), px - ox, py - oy, px, py, h)
             elif q['nome'] in s.ENTRAM: res[(px, py)] = po5(3, 15); predio(reg(7), px - 3, py - 15, px, py, h)
+            elif q['nome'] in getattr(PV, 'PORTA_FALSA', ()): predio(reg(7), px - 3, py - 15, px, py, h)      # mesma porta, mas fechada
         for (x, y, lado) in s.passagens: res[(x, y)] = VIRADA[lado]
         for q in getattr(PV, 'ESCADA', []):
             for y in range(q[1], q[3] + 1):

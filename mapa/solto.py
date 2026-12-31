@@ -22,13 +22,14 @@ def visivel(vs):
 def lista_curta(quads):
     """lista de desenho com vertices de 10 bits (coordenadas ja multiplas de 64): 4 bytes por vertice em vez de 4 a 8."""
     from genmapa import tiras, _empacotar
-    fitas, soltos = tiras(quads); soltos.sort(key=lambda q: [v[5] for v in q]); cmds = []; nrm = None
+    fitas, soltos = tiras(quads); soltos.sort(key=lambda q: ([v[5] for v in q], [v[3:5] for v in q])); cmds = []; nrm = uv = None
     for tipo, grupos in ((1, [[v for q in soltos for v in q]] if soltos else []), (3, fitas)):
         for g in grupos:
             cmds.append((0x40, [tipo]))
             for x, y, z, s, t, n in g:
                 if n != nrm: cmds.append((0x21, [(n[0] & 1023) | ((n[1] & 1023) << 10) | ((n[2] & 1023) << 20)])); nrm = n
-                cmds.append((0x22, [((t & 0xFFFF) << 16) | (s & 0xFFFF)])); cmds.append((0x24, [((x >> 6) & 1023) | (((y >> 6) & 1023) << 10) | (((z >> 6) & 1023) << 20)]))
+                if (s, t) != uv: cmds.append((0x22, [((t & 0xFFFF) << 16) | (s & 0xFFFF)])); uv = (s, t)      # cor lisa: uma so coordenada de textura para muitas faces
+                cmds.append((0x24, [((x >> 6) & 1023) | (((y >> 6) & 1023) << 10) | (((z >> 6) & 1023) << 20)]))
             cmds.append((0x41, []))
     return _empacotar(cmds)
 def modelo(nome, mats, quads, no):

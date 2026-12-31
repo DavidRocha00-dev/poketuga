@@ -9,14 +9,25 @@ CAB, CAB_CENTRO, CAB_LOJA, CAB_GIN, CAB_LESTE, CAB_SUL = 77, 226, 227, 138, 376,
 GIN, LELLO, BOLHAO, MAJ, CAVES, RIB, SB = 'Ginásio do Porto (Aço): ponte de ferro em obras', 'Livraria Lello', 'Mercado do Bolhão', 'Café Majestic', 'Caves do vinho do Porto', 'Casas da Ribeira', 'Estação de São Bento'
 CASAS = {'a': 228, 'b': 229, 'c': 230, 'd': 231, 'e': 240, LELLO: 379, MAJ: 380, RIB: 381, CAVES: 383, BOLHAO: 386}; CAB_SB = 387
 EV = {CAB: 74, CAB_CENTRO: 212, CAB_LOJA: 213, CAB_GIN: 134, 228: 214, 229: 215, 230: 216, 231: 217, 240: 226, 379: 336, 380: 337, 381: 338, 383: 340, 386: 343, CAB_SB: 344, CAB_SUL: 346}
-PRACA = lambda x, y: y <= 44 and (x >= 36 or y >= 27 and x >= 28)          # onde o chao e todo empedrado
-ALIADOS = [(43, 11, 44, 26), (50, 11, 51, 26), (42, 28, 53, 30)]; LAJES = [(34, 53, 81, 55), (14, 48, 30, 50), (16, 51, 30, 55), (34, 66, 78, 68), (34, 75, 78, 76), (60, 48, 61, 52)]
+PRACA = lambda x, y: y <= 44 and (x >= 36 or y >= 27 and x >= 28) or 48 <= y <= 55 and 14 <= x <= 81 or 66 <= y <= 76 and 32 <= x <= 79          # onde o chao e todo empedrado
+ALIADOS = [(43, 11, 44, 26), (50, 11, 51, 26), (42, 28, 53, 30)]; LAJES = [(34, 53, 81, 55), (14, 48, 30, 50), (16, 51, 30, 55), (34, 66, 78, 68), (34, 75, 78, 76), (60, 48, 61, 52), (63, 43, 82, 44), (32, 42, 58, 43), (64, 31, 79, 32), (66, 18, 78, 19), (80, 18, 104, 19), (94, 43, 113, 44), (36, 9, 58, 10)]      # e passeios largos de laje a frente dos predios grandes
+BOSQUE = [(28, 20, 31, 25), (14, 16, 17, 19), (60, 2, 65, 7), (112, 4, 117, 11), (92, 4, 97, 11), (30, 30, 33, 33)]
 VERDES = [(110, 2, 117, 12), (92, 2, 98, 17), (59, 2, 65, 9)]
 def grelha():
     g = PP.grelha()
+    for a, b, c, d in PP.JARDINS:
+        if a in (64, 80, 60, 2):                                              # canteiros a menos: pouco verde, e mais folga na memoria
+            for y in range(b, d + 1):
+                for x in range(a, c + 1): g[y][x] = 'erva' if g[y][x] == 'jardim' else g[y][x]
     for y in range(PP.H):
         for x in range(PP.W):
             if g[y][x] == 'erva' and PRACA(x, y) and x < 120 and not any(a <= x <= c and b <= y <= d for a, b, c, d in VERDES): g[y][x] = 'calcada'
+    for y in (45, 46, 47):
+        for x in range(8): g[y][x] = 'penhasco'                               # a escarpa continua ate ao mar
+    for a, b, c, d in BOSQUE:
+        for y in range(b, d + 1):
+            for x in range(a, c + 1):
+                if g[y][x] in ('erva', 'calcada'): g[y][x] = 'arvore'
     return g
 for q in PP.PREDIOS:
     if q['tipo'] == 'clerigos': q['portas'] = [(22, 27)]
@@ -24,7 +35,7 @@ for q in PP.PREDIOS:
 CAND = [(42, 16), (52, 16), (42, 24), (52, 24), (41, 32), (55, 32), (64, 33), (78, 33), (88, 33), (100, 33), (112, 33), (60, 20), (76, 20), (90, 20), (104, 20), (64, 45 - 1), (92, 45 - 1), (112, 45 - 1), (39, 52), (47, 52), (76, 52), (26, 51), (18, 51), (36, 69), (50, 69), (64, 69), (40, 77), (60, 77), (94, 87)]
 FIG = [('rabelo', 40, 66 - 5), ('rabelo', 53, 62), ('rabelo', 67, 61), ('farol', 4, 56), ('eletrico', 22, 53), ('cavaleiro', 47, 29), ('guindaste', 100, 46), ('cruzeiro', 76, 44), ('cubo', 62, 53), ('pipas', 38, 77), ('pipas', 66, 77), ('banco', 39, 20), ('banco', 53, 20), ('banco', 39, 26), ('banco', 53, 26), ('banco', 26, 49), ('banco', 70, 32 + 1)] + [('candeeiro', x, y) for x, y in CAND]
 ZJ.FIGURAS.update(eletrico=PE.eletrico, farol=PE.farol, cavaleiro=PE.cavaleiro, guindaste=PE.guindaste, cubo=PE.cubo); ZJ.TAMANHO.update(eletrico=(5, 2), farol=(1, 2), cubo=(2, 2))
-P = ZJ.planta(PP, grelha=grelha, FIGURAS=FIG, ENCHE_RUA=True, POUPA=('rota8',), CAIS=[(34, 55, 81, 55), (16, 55, 30, 55)], CHAO_PREDIO=lambda x, y: 'calcada' if PRACA(x, y) else 'erva')
+P = ZJ.planta(PP, grelha=grelha, FIGURAS=FIG, ENCHE_RUA=True, PORTA_FALSA=('f', 'g', 'h', 'i'), JARDINS=[(8, 30, 14, 35) if q[0] == 8 else q for q in PP.JARDINS if q[0] not in (64, 80, 60, 2)], POUPA=('rota8',), CAIS=[(34, 55, 81, 55), (16, 55, 30, 55)], CHAO_PREDIO=lambda x, y: 'calcada' if PRACA(x, y) else 'erva')
 PLACAS = {1: (120, 35), 2: (105, 43), 3: (42, 20), 4: (65, 30), 5: (59, 53), 6: (14, 51), 7: (83, 42), 8: (50, 74), 9: (86, 83), 10: (19, 27), 11: (108, 16), 12: (15, 12), 13: (48, 41), 14: (97, 87)}
 def estacao(F, q): ED.estacao(F, dict(q, y=q['y'] - .97), porta=False)
 def chave(f, k): f.chave = k; return f
@@ -45,6 +56,15 @@ def extra(s, F, c, r, aqui):
             u0, u1, w0, w1 = max(a, x0), min(a1 + 1, x0 + 32), max(b, y0), min(b1 + 1, y0 + 32)
             if u0 >= u1 or w0 >= w1: continue
             e = lambda v, lim, d: v + d if v == lim else v; h = s.nivel(a, b) + .03
+            K = .1                                                            # lancil de granito a toda a volta, para a pedra nao acabar a direito
+            for x in range(u0, u1, 8):
+                X = min(x + 8, u1)
+                for z in ((b + .2 - K) if w0 == b else None, (b1 + .8) if w1 == b1 + 1 else None):
+                    if z is not None: F.tampo(TOPO, e(x, a, .1), z, e(X, a1 + 1, -.1), z + K, h + .02, uv=(0, (X - x) * 256, 0, 26))
+            for z in range(w0, w1, 8):
+                Z_ = min(z + 8, w1)
+                for x in ((a + .2 - K) if u0 == a else None, (a1 + .8) if u1 == a1 + 1 else None):
+                    if x is not None: F.tampo(TOPO, x, e(z, b, .1), x + K, e(Z_, b1 + 1, -.1), h + .02, uv=(0, 26, 0, (Z_ - z) * 256))
             for x in range(u0, u1, 8):
                 for z in range(w0, w1, 8):
                     p, q, m, n = e(x, a, .2), e(min(x + 8, u1), a1 + 1, -.2), e(z, b, .2), e(min(z + 8, w1), b1 + 1, -.2); F.tampo(mat, p, m, q, n, h, uv=(int((p - x) * 256), int((q - x) * 256), int((m - z) * 256), int((n - z) * 256)))
@@ -64,10 +84,23 @@ def portuguesa():
             if (x % 4 == 0 and (y // 4) % 2 == 0 or x % 4 == 2 and (y // 4) % 2) and not preto: c = 7 if h(x, y, 1) % 3 == 0 else 3
             g[y][x] = c
     return g
-PAL_GRAN = ZT.molha(ZT.PAL_PARALELO, (.74, .75, .8)); PAL_LAJE = ZT.molha(ZT.PAL_GASTA, (1.18, 1.12, 1.04))
+PAL_GRAN = ZT.molha(ZT.PAL_PARALELO, (.74, .75, .8)); PAL_LAJE = [(168, 164, 160), (156, 152, 150), (180, 176, 170), (144, 140, 140), (194, 190, 182), (112, 108, 112), (98, 94, 102), (162, 154, 146)] + [(0, 0, 0)] * 8
+def lajeado():
+    """lajes de granito retangulares, em fiadas desencontradas, com juntas finas. 32x32, repete."""
+    h = rota3_tex._h; g = [[0] * 32 for _ in range(32)]
+    for y in range(32):
+        f, dy = y // 8, y % 8
+        for x in range(32):
+            u = (x + (0, 6, 11, 3)[f]) % 32; k, dx = u // 16, u % 16; c = (0, 1, 2, 7, 0)[h(k, f, 4) % 5]
+            if h(x, y, 6) % 13 == 0: c = 3
+            if dy == 7: c = 5 if h(x, f, 2) % 6 else 6
+            elif dx == 15: c = 5
+            elif dy == 0: c = 4
+            g[y][x] = c
+    return g
 def novas(pk):
     t = ZT.tons(pk, .12, (.98, .94, .9), mais={'road01_r': lambda c: c}); g_, c, tr = t[('road01_r', 'road01_r')]; t[('road01_r', 'road01_r')] = (g_, ZT.bordo(PAL_GRAN)(c), tr)
-    return {**t, ('road01', 'road01'): (ZT.paralelo, PAL_GRAN, 0), ('beach_sub', 'beach_sub_pl'): (ZT.pedra_gasta, PAL_LAJE, 0), ('pond_edge', 'pond_edge'): (portuguesa, PAL_CP, 0), ('slope', 'slope_pl'): (rota3_tex.rocha, ZT.molha(rota3_tex.PAL_ROCHA, (.96, .93, .9)), 0)}
+    return {**t, ('road01', 'road01'): (ZT.paralelo, PAL_GRAN, 0), ('beach_sub', 'beach_sub_pl'): (lajeado, PAL_LAJE, 0), ('pond_edge', 'pond_edge'): (portuguesa, PAL_CP, 0), ('slope', 'slope_pl'): (rota3_tex.rocha, ZT.molha(rota3_tex.PAL_ROCHA, (.96, .93, .9)), 0)}
 TEXTURAS = [novas]
 # ---------- textos ----------
 g = GU.Guiao(GUI, TXT, 'porto', 'Porto e Gaia: ruas, casas e casa de passagem'); f = g.fala

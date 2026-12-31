@@ -56,7 +56,7 @@ def texturas(p2, p106):
             solto.desenho(ROC, R3T.rocha(), R3T.PAL_ROCHA, 0), solto.desenho(MET, R3T.metal(), R3T.PAL_METAL + [(0, 0, 0)] * (16 - len(R3T.PAL_METAL)), 0), d(p2, 'wall01_g', PED, 'wall01_g'), d(p2, 'wall01_d', LAJE, 'wall01_d'),
             d(p2, 'cliff01gs', TER, 'cliff01'), d(p2, 'beach_sub', TEL, 'beach_sub_pl'), d(p2, 'r_climb', FOL, 'r_climb_pl'), d(p2, 'pond_edge', POR, 'pond_edge'), d(p2, 'pond_un', JAN, 'beach_sub_pl')]
 # ---------- modelos soltos ----------
-PRIMEIRO = 340; MODELOS, NOMES, CHAVES, NO = [], [], {}, [None]
+LISAS = {'porto'}; PRIMEIRO = 340; MODELOS, NOMES, CHAVES, NO = [], [], {}, [None]
 # O jogo tem tabelas por numero de modelo com perto de 550 lugares: acima disso estraga a luz e as texturas do chao. A partir do 195.o, os nossos ocupam numeros de predios do HeartGold que nenhuma terra nossa usa.
 NOVOS, LIVRES = 195, [i for i in range(140, 318) if i not in (248, 271)]
 def numero(k): return PRIMEIRO + k if k < NOVOS else LIVRES[k - NOVOS]
@@ -79,6 +79,8 @@ class Solto:
             else: r.setdefault(s.mapa.get(m, m), []).extend(l)
         if not r: return
         assert not set(r) - set(m[0] for m in MATS), (s.nome, set(r) - set(m[0] for m in MATS)); esc = F.esc, F.ox, F.oz; F.escala(); cx, cz = F.X(s.c[0]), F.Z(s.c[1]); F.escala(*esc)
+        if ZONA[0] in LISAS and r.get(MET):                                   # cidades grandes: metal, vidro e cal em cor lisa (menos bytes por face)
+            r[MET] = [(n, [tuple(v[:3]) + (int(sum(w[3] for w in vs) / 4), int(sum(w[4] for w in vs) / 4)) + tuple(v[5:]) for v in vs]) for n, vs in r[MET]]
         if s.chave and s.chave in CHAVES: i = CHAVES[s.chave]
         else:
             m, info = solto.modelo('pt_' + s.nome[:12], MATS, solto.relativo(r, cx, cz, s.h), no_()); i = numero(len(MODELOS)); MODELOS.append(m); TEXS[i] = set(x[1] for x in MATS if r.get(x[0])); NOMES.append((s.nome, info['quads'], info['bytes']))
