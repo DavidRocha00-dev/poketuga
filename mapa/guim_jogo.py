@@ -336,6 +336,11 @@ import braga_jogo as BR, braga_tex
 G.SEM_MARGEM.clear()                                                                         # a excecao do cais de Entre-os-Rios e em coordenadas do bloco: apagava a margem do rio Este
 MATA_SEM = set()
 BRT, brperm, BRARV, BRPRED = BR.preparar(mapas); BRAGA = {}; MOLDE_BRAGA = braga_tex.molde(E.molde_mdl); ORDEM_BRAGA = [(c, r) for r in range(3) for c in range(3)]
+if os.environ.get('SOLTA'):
+    import braga_solto
+    for q_ in ('040', '070'):
+        if not os.path.exists(ORIG + q_): shutil.copy(RAIZ + '0/%s/%s' % (q_[1], q_[2]), ORIG + q_)
+    casa_ = G.narc_ler(open(ORIG + '040', 'rb').read())[22]; SOLTOS, regs_, _ = braga_solto.fazer(BR.PB, casa_[0x48 + 64:0x48 + 108]); BRPRED[(1, 1)] = BRPRED.get((1, 1), b'') + regs_
 for bx, by in BRARV:
     for i in (0, 1):
         for j in (0, 1): BRT[by + j][bx + i] = 'arvore'
@@ -494,7 +499,16 @@ if __name__ == '__main__':
         cx_ = open(ORIG + '043', 'rb').read(); cl = G.narc_ler(cx_); v_ = list(struct.unpack('<%dH' % (len(cl[0]) // 2), cl[0])); assert v_[0] == len(v_) - 1; cl[0] = struct.pack('<%dH' % (len(v_) + 1), v_[0] + 1, *v_[1:], 319); open(RAIZ + '0/4/3', 'wb').write(G.narc_escrever(cx_, cl))
         import nsbtx_junta
         if not os.path.exists(ORIG + '070'): shutil.copy(RAIZ + '0/7/0', ORIG + '070')
-        bx_ = open(ORIG + '070', 'rb').read(); bl = G.narc_ler(bx_); bl[0] = nsbtx_junta.juntar(bl[0], G.narc_ler(open(RAIZ + '0/4/0', 'rb').read())[319]); open(RAIZ + '0/7/0', 'wb').write(G.narc_escrever(bx_, bl))
+        bx_ = open(ORIG + '070', 'rb').read(); bl = G.narc_ler(bx_); bl[0] = nsbtx_junta.juntar(bl[0], G.narc_ler(open(RAIZ + '0/4/0', 'rb').read())[319]); 
+        ox_ = open(ORIG + '040', 'rb').read() if os.path.exists(ORIG + '040') else None
+        if os.environ.get('SOLTA'):
+            import solto
+            ol = G.narc_ler(ox_); assert sorted(SOLTOS) == list(range(len(ol), len(ol) + len(SOLTOS))); ol += [SOLTOS[k_] for k_ in sorted(SOLTOS)]; cl[0] = struct.pack('<%dH' % (len(cl[0]) // 2 + len(SOLTOS)), len(cl[0]) // 2 - 1 + len(SOLTOS), *struct.unpack('<%dH' % (len(cl[0]) // 2), cl[0])[1:], *sorted(SOLTOS)); open(RAIZ + '0/4/3', 'wb').write(G.narc_escrever(cx_, cl))
+            open(RAIZ + '0/4/0', 'wb').write(G.narc_escrever(ox_, ol)); bl[0] = nsbtx_junta.juntar(bl[0], solto.btx(braga_solto.texturas(tl[3])))
+        elif ox_: open(RAIZ + '0/4/0', 'wb').write(ox_)
+        n_ = len(SOLTOS) if os.environ.get('SOLTA') else 0; an_ = open(ORIG + '107', 'rb').read(); open(RAIZ + '1/0/7', 'wb').write(G.narc_escrever(an_, G.narc_ler(an_) + [G.narc_ler(an_)[0]] * n_))
+        import solto; open(RAIZ + '../fielddata/build_model/bm_field_matshp.dat', 'wb').write(solto.matshp(open(ORIG + 'bm_field_matshp.dat', 'rb').read(), n_))
+        open(RAIZ + '0/7/0', 'wb').write(G.narc_escrever(bx_, bl))
         # objetos do chao e bagas: o nome sai sem o artigo ingles ("a Potion" -> "Potion"): comando 843 -> 194 nos guioes 141, 145 e 146
         gd = open(RAIZ + '0/1/2', 'rb').read(); gs = G.narc_ler(gd)
         for k in (141, 145, 146):

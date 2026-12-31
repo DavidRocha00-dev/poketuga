@@ -368,12 +368,13 @@ def formas_do_bloco(c, r):
     F = FB(c, r); x0, y0 = 32 * c, 32 * r; aqui = lambda x, y: x0 <= x < x0 + 32 and y0 <= y < y0 + 32
     for q in PB.PREDIOS:
         if not aqui(q['x'], q['y']): continue
+        if os.environ.get('SOLTA') and q['tipo'] == 'arcada': continue      # ensaio: vai como modelo solto (braga_solto.py)
         if q['tipo'] in FEITIO: FEITIO[q['tipo']](F, q)
         elif q['tipo'] in ('casa', 'azul'): casa(F, q, LCASAS.index(q))
     for k, (x, y) in enumerate(CHAFARIZ):
         if aqui(x, y): F.h0 = nivel(x, y); F.chafariz(x, y); F.h0 = 0
     for j in PB.JARDINS:
-        if aqui(j[0], j[1]): canteiro(F, *j)
+        if aqui(j[0], j[1]) and not (os.environ.get('SOLTA') and j in ((60, 55, 61, 59), (62, 63, 70, 64), (52, 59, 53, 64), (45, 59, 46, 64))): canteiro(F, *j)
     for q in PB.PEDRA:
         if aqui(q[0], q[1]): idolo(F, q[0], q[1])
     F.plano = True                                                       # escadorio, elevador e muros ficam como estavam (o bloco nao aguenta mais faces)
