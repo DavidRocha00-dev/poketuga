@@ -30,7 +30,20 @@ Edifícios que já existem no jogo mas onde ainda não se entra: carregar em A n
 | 24 | Bragança | Domus Municipalis | "A porta não abre." | (36, 14) |
 | 25 | Bragança | Igreja de Santa Maria | "Está fechada." | (43, 14) |
 | 26 | Bragança | Castelo e Torre de Menagem | "A Torre de Menagem está fechada." | (54, 14) |
+| 27 | Miranda do Douro | Ruínas do castelo | "As ruínas do castelo. Explodiu em 1762." | (23, 15) |
+| 28 | Miranda do Douro | Museu da Terra de Miranda | "Está fechado." | (20, 26) |
+| 29 | Miranda do Douro | Câmara Municipal | "A porta não abre." | (28, 26) |
+| 30 | Miranda do Douro | Concatedral | "A porta está fechada." | (25, 43) |
+| 31 | Rota 5 | Santo Cristo de Outeiro | "Está fechado." | (19, 31) |
+| 32 | Rota 6 | Torre de Freixo, com sete lados | "A porta não abre." | (100, 12) |
+| 33 | Rota 6 | Estação do Pinhão, com azulejos | "A linha está em obras." | (49, 39) |
+| 34 | Peso da Régua | Museu do Douro | "Hoje estão a mudar as salas." | (45, 44) |
+| 35 | Peso da Régua | Casa do Douro | "A porta não abre." | (19, 30) |
+| 36 | Peso da Régua | Igreja matriz | "Está fechada." | (36, 30) |
+| 37 | Rota 7 | Casa de Tormes, em Baião | "A porta não abre." | (49, 22) |
 
 Na Rota 3 não há nenhum: abrem as duas casas de passagem, a Casa do Penedo, o abrigo do pastor e a gruta. Na Rota 1 e na Rota 2 não há nenhum: abrem as quatro casas de passagem, a quinta e as termas. Em Braga abrem o Centro, a loja, o ginásio e as seis casas. Em Vila Real abrem o Centro, a loja, o Palácio de Mateus, a casa de passagem da Rota 4 e sete casas.
 
 Na Rota 4 e nas minas de Tresminas não há nenhum: abrem as cinco casas e a casa de passagem. Em Bragança abrem o Centro, a loja, o ginásio, cinco casas e o Museu da Máscara.
+
+Em Miranda abrem o Centro, a loja, as duas casas e a artesã das capas. Na Régua abrem o Centro, a loja, a estação, as três casas e o tanoeiro. Nas Rotas 5, 6, 7 e 8 abrem as casas de descanso, a Casa de Outeiro, o ourives e as casas de passagem. As frases desta parte estão resumidas.

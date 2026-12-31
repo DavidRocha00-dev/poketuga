@@ -115,8 +115,8 @@ def marcos(xo):
         if xo <= a < xo + 32:
             with volume.Solto(F, 'portao', (a + b + 1) / 2, 12, 'portao %d' % (a > 30)) as F_:
                 for z in (10, 13): volume.bloco3(F_, 3, a + .05, b + .95, z + .3, z + .72, 0, .6); volume.sombra(F_, a + .05, z + .3, b + .95, z + .72, .1, .2)
-                F_.caixa(m + .28, 12.05, m + .72, 13.35, .6)
-                for z in (10.5, 11.98, 13.5): F_.caixa(m + .2, z - .28, m + .8, z + .28, .95); F_.piramide(m + .2, z - .28, m + .8, z + .28, .95, 1.25)
+                F_.caixa(m + .28, 12.6, m + .72, 13.35, .6)
+                for z in (10.5, 12.6, 13.5): F_.caixa(m + .2, z - .28, m + .8, z + .28, .95); F_.piramide(m + .2, z - .28, m + .8, z + .28, .95, 1.25)
     if xo <= CHAFARIZ[0] < xo + 32:
         with volume.Solto(F, 'chafariz', CHAFARIZ[0] + 1, CHAFARIZ[1] + 1, 'chafariz'):
             F.chafariz(*CHAFARIZ)
