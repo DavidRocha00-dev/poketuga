@@ -50,6 +50,9 @@ scrdef scr_regua_25
 scrdef scr_regua_26
 scrdef scr_regua_27
 scrdef scr_regua_28
+scrdef scr_regua_29
+scrdef scr_regua_30
+scrdef scr_regua_31
 scrdef_end
 
 .macro placa_regua msg
@@ -119,28 +122,28 @@ scr_regua_22:
 	simple_npc_msg 21
 	end
 scr_regua_23:
-	simple_npc_msg 22
-	end
-scr_regua_24:
 	play_se SEQ_SE_DP_SELECT
 	lockall
 	faceplayer
-	goto_if_set FLAG_GOT_POISON_BARB_FROM_FRIEDA, _regua24_ja
-	npc_msg 23
-	goto_if_no_item_space ITEM_ROSE_INCENSE, 1, _regua24_cheio
+	goto_if_set FLAG_GOT_POISON_BARB_FROM_FRIEDA, _regua23_ja
+	npc_msg 22
+	goto_if_no_item_space ITEM_ROSE_INCENSE, 1, _regua23_cheio
 	callstd std_give_item_verbose
 	setflag FLAG_GOT_POISON_BARB_FROM_FRIEDA
-_regua24_ja:
+_regua23_ja:
+	npc_msg 23
+	wait_button
+	closemsg
+	releaseall
+	end
+_regua23_cheio:
 	npc_msg 24
 	wait_button
 	closemsg
 	releaseall
 	end
-_regua24_cheio:
-	npc_msg 25
-	wait_button
-	closemsg
-	releaseall
+scr_regua_24:
+	simple_npc_msg 25
 	end
 scr_regua_25:
 	simple_npc_msg 26
@@ -153,5 +156,14 @@ scr_regua_27:
 	end
 scr_regua_28:
 	simple_npc_msg 29
+	end
+scr_regua_29:
+	simple_npc_msg 30
+	end
+scr_regua_30:
+	simple_npc_msg 31
+	end
+scr_regua_31:
+	simple_npc_msg 32
 	end
 	.balign 4

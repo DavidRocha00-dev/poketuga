@@ -505,6 +505,7 @@ G.SEM_MARGEM.clear()
 import ato1
 MOLDE_Z = braga_tex.molde(E.molde_mdl, ('sea_rock', 'bridge_b', 'bridge_c')); REAIS = {(z.CX + c, z.CY + r): z for md in ato1.MODULOS for z in md.ZONAS if z.VIZ for c, r in z.BLOCOS}; ATO = []      # ATO: (zona, bloco, ficheiro)
 for q_ in ((R3.CX + c, R3.CY + r) for c, r in R3.BLOCOS): REAIS[q_] = None
+for q_ in [(c, r) for c in (21, 22) for r in range(6, 14)]: REAIS[q_] = None      # Entre-os-Rios, Rota 1 e Guimaraes: as zonas do motor comum nao lhes tocam
 for q_ in ((VR.CX + c, VR.CY + r) for c, r in VR.BLOCOS): REAIS[q_] = None
 for q_ in ((BR.CX + c, BR.CY + r) for c in range(3) for r in range(3)): REAIS[q_] = None
 VISTOS = set((R3.CX + c, R3.CY + r) for c, r in R3.VIZ) | set((VR.CX + c, VR.CY + r) for c, r in VR.VIZ); VISTOS -= set(REAIS)      # o que ja se via das zonas feitas antes fica
@@ -530,9 +531,10 @@ MATAS = [bloco_de_mata(set()), bloco_de_mata(encostados(0, (30, 31), 0)), bloco_
 
 # ---------- matriz ----------
 m0 = E.m0; mw, nl = E.mw, E.nl; p_cab = 5 + nl
-ZONAS_PERTO = {'rota3': R3.CAB, 'vreal': VR.CAB, **{z.nome: z.CAB for md in ato1.MODULOS for z in md.ZONAS if z.VIZ}}      # zonas com o conjunto feito a medida do que se ve
+AREA_ENTRE = max(z.AREA for md in ato1.MODULOS for z in md.ZONAS) + 1
+ZONAS_PERTO = {'entre': 60, 'rota3': R3.CAB, 'vreal': VR.CAB, **{z.nome: z.CAB for md in ato1.MODULOS for z in md.ZONAS if z.VIZ}}      # zonas com o conjunto feito a medida do que se ve
 N_R1 = len(mapas) + len(E.sul); N_GS, N_GN = N_R1 + 1, N_R1 + 2
-CELS = {}
+CELS = {(21 + b_, 12): (E.FICHEIRO[b_], 60) for b_ in (0, 1)}      # Entre-os-Rios ja vem feita de entre_jogo.py
 def cel_m(cx, cy, mapa, alt, cab): CELS[(cx, cy)] = (mapa, cab); struct.pack_into('<H', m0, p_cab + 2 * (cy * mw + cx), cab); E.celula(cx, cy, mapa, alt)
 cel_m(21, 7, N_GS, 0, 67); cel_m(21, 6, N_GN, 0, 67)
 R3_CEL = N_GN + 33
@@ -556,7 +558,8 @@ for k, (z, (c, r), _) in enumerate(ATO):
     if z.VIZ: cel_m(z.CX + c, z.CY + r, ATO_CEL + k, 0, z.CAB if (c, r) in z.BLOCOS else 0)
 for k, (c, r) in enumerate(ORDEM_ROTA2): cel_m(R2.CX + c, R2.CY + r, N_GN + 14 + k, 0, R2.CAB_ROTA)
 for cy in (12, 13):
-    for cx in (20, 23): cel_m(cx, cy, N_GN + 1, 0, 0)      # mata dos dois lados de Entre-os-Rios (eram a Rota 29 e a Rota 27 antigas)
+    for cx in (20, 23):
+        if (cx, cy) not in REAIS and (cx, cy) not in VISTOS: cel_m(cx, cy, N_GN + 1, 0, 0)      # mata dos dois lados de Entre-os-Rios (eram a Rota 29 e a Rota 27 antigas)
 
 # ---------- eventos da cidade (ficheiro 64) nas posicoes novas ----------
 ev = eventos[64]; q = 0; out = bytearray()
@@ -609,6 +612,7 @@ def regressos():
     for k_ in range(540): d[0xF6BE0 + 24 * k_] = d0[0xF6BE0 + 24 * k_]      # selvagens de origem (a copia de teste tira-os e o ficheiro fica de uma montagem para a outra)
     R1.cabecalhos(d); R2.cabecalhos(d); BR.cabecalhos(d); R3.cabecalhos(d); VR.cabecalhos(d)
     for md in ato1.MODULOS: md.cabecalhos(d, MATRIZ_NOVA)
+    d[0xF6BE0 + 24 * 60 + 1] = AREA_ENTRE
     if os.environ.get('SEM_VISTA'):
         for k_ in [30, 31, 32, 33, 35, 37, 74] + [z.CAB for md in ato1.MODULOS for z in md.ZONAS]: d[0xF6BE0 + 24 * k_] = 255        # copia de teste: sem Pokemon selvagens
     assert d[0x2acb6:0x2acbe] in (bytes.fromhex('0f20814301200843'), bytes.fromhex('0f20814302200843')); d[0x2acba] = 2      # opcoes de origem: velocidade do texto 1 (media) -> 2 (rapida)
@@ -643,6 +647,7 @@ if __name__ == '__main__':
         for md in ato1.MODULOS:
             for z, novas_ in zip(md.ZONAS, md.TEXTURAS):
                 assert len(tl) == z.AREA, (z.nome, len(tl)); tl.append(braga_tex.pacote(pk, novas_(pk), ())); al.append(struct.pack('<4H', volume.CONJ[z.nome] if volume.LIGA else 0, z.AREA, 0, 257))
+        assert len(al) == AREA_ENTRE; al.append(struct.pack('<4H', volume.CONJ['entre'] if volume.LIGA else 0, 2, 0, 257))      # Entre-os-Rios: as texturas de sempre, com um conjunto de predios so dela (ve as casas de passagem das Rotas 7 e 8)
         open(RAIZ + '0/4/4', 'wb').write(G.narc_escrever(tx, tl)); open(RAIZ + '0/4/2', 'wb').write(G.narc_escrever(ax, al))
         usados = {z: set() for z in volume.CONJ}; n_ = N_R1 - len(E.sul); ondeb = set(range(n_ + 3 + len(E.sul) + len(MATAS) + len(ROTA) + len(ROTA2), n_ + 3 + len(E.sul) + len(MATAS) + len(ROTA) + len(ROTA2) + len(BRAGA))); iniv = ATO_CEL - len(VR.BLOCOS) - len(VR.VIZ); ini3 = iniv - len(R3.BLOCOS) - len(R3.VIZ)
         for k0_ in list(range(n_, len(mapas2))) + list(E.FICHEIRO):

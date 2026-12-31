@@ -33,7 +33,7 @@ ret('calcada', 24, 9, 31, 13)                                           # praca
 ret('calcada', 20, 13, 21, 20); ret('ponte', 20, 21, 21, 26)            # rua do sul e ponte do Douro
 ret('alta', 24, 17, 29, 20); ret('alta', 50, 15, 57, 20)                # canteiro do professor e erva alta da margem leste
 ret('vinha', 4, 4, 11, 7); ret('vinha', 50, 4, 57, 9); ret('vinha', 24, 4, 27, 7)   # a vinha pequena fecha o desvio pela erva                  # vinhas em filas
-for x0 in (0, 62): ret('erva', x0, 9, x0 + 1, 14)                        # estradas do Porto (oeste) e da Regua (leste): acabam na mata, com guarda e placa
+for x0 in (0, 62): ret('erva', x0, 9, x0 + 1, 10); ret('erva', x0, 13, x0 + 1, 14)      # estradas do Porto (oeste, Rota 8) e da Regua (leste, casa de passagem da Rota 7): abertas, com guardas ate se chegar da Regua
 PONTES = [dict(x0=20, x1=22, y0=21, y1=27, ao_longo='y'), dict(x0=43, x1=49, y0=11, y1=13, ao_longo='x')]
 
 # ---------- predios: grupos do mapa original deslocados (dx, dy em mosaicos da vila inteira) ----------
@@ -114,7 +114,6 @@ def marcos(xo):
         with volume.Solto(F, 'chafariz', CHAFARIZ[0] + 1, CHAFARIZ[1] + 1, 'chafariz'):
             F.chafariz(*CHAFARIZ)
             if getattr(F, 'solto', False): volume.sombra(F, CHAFARIZ[0] + .06, CHAFARIZ[1] + .06, CHAFARIZ[0] + 1.94, CHAFARIZ[1] + 1.94, .1, .22)
-    F.cancela(2.05 if xo == 0 else 61.95, 11, 13)                          # barreiras das estradas do Porto e da Regua
     if xo <= CAIS[0] < xo + 32:
         x0, yb, x1 = CAIS; MAD = F.MADEIRA
         F.caixa(x0, yb + .55, x1 + 1, yb + 1.25, .5, base=-.42); 
@@ -149,13 +148,13 @@ def mata(x0, y0, x1, y1):
 for r in [(0, 0, 28, 2), (30, 0, 42, 2), (48, 0, 62, 2),                       # mata do norte
           (0, 4, 2, 8), (42, 4, 42, 8), (48, 4, 48, 8), (58, 4, 62, 8),            # a norte da rua
           (0, 16, 16, 20), (48, 16, 48, 20), (58, 16, 62, 20),                     # a sul da rua
-          (0, 10, 0, 14), (62, 10, 62, 14),                                        # fecha as estradas do Porto e da Regua
           (0, 28, 16, 30), (30, 28, 62, 30)]: mata(*r)                             # margem sul do Douro: duas linhas abaixo da agua, para as copas nao taparem o rio
 
 # ---------- colisoes ----------
 V = {'erva': 0x0000, 'calcada': 0x0000, 'ponte': 0x0000, 'alta': 0x0002, 'agua': 0x0015, 'arvore': 0x8000, 'vinha': 0x8000}
 perm = [[V[T[y][x]] for x in range(W)] for y in range(32)]
 ocupado = set()
+for y_ in (11, 12): perm[y_][63] = 0x066c; perm[y_][0] = 0x066d                # portas das casas de passagem da Rota 7 (a leste) e da Rota 8 (a oeste)
 for nome, g in GRUPOS.items():
     x0, y0, x1, y1 = g['col']; dx, dy = g['d']
     for y in range(y0, y1 + 1):
@@ -293,18 +292,20 @@ n = struct.unpack_from('<I', ev, q)[0]; q += 4; out += struct.pack('<I', n + len
 for i in range(n):                                # placas
     r = bytearray(ev[q:q + 20]); q += 20; x, y = struct.unpack_from('<ii', r, 4); nx, ny = mover(x, y); struct.pack_into('<ii', r, 4, nx, ny); out += r; rel.append(('placa', x - X0G, y - Y0G, nx - X0G, ny - Y0G))
 for (x, y, guiao) in LER: out += struct.pack('<HHiiiHH', guiao, 0, X0G + x, Y0G + y, 0, 4, 0)
-n = struct.unpack_from('<I', ev, q)[0]; q += 4; out += struct.pack('<I', n + 2)
+n = struct.unpack_from('<I', ev, q)[0]; q += 4; out += struct.pack('<I', n + 4)
 for i in range(n):                                # personagens
     r = bytearray(ev[q:q + 32]); q += 32; x, y = struct.unpack_from('<HH', r, 24); lx, ly = x - X0G, y - Y0G
     na_porta = (po(lx, ly) & 0xFF) in (0x69, 0x6d) or bool(po(lx, ly) & 0x8000) or (lx, ly) in FIXOS
     nx, ny = mover(x, y, precisa_livre=not na_porta, grupo='casa' if (lx, ly) in CENA_CASA else None)
     struct.pack_into('<HH', r, 24, nx, ny); out += r; rel.append(('pessoa', lx, ly, nx - X0G, ny - Y0G))
 N_GENTE = n
-for k, (x, y, guiao, vira) in enumerate(((2, 11, 19, 3), (61, 11, 20, 2))):      # guardas das duas estradas fechadas (SPRITE_POLICEMAN = 34)
-    out += struct.pack('<14HI', 100 + k, 34, 14 + vira, 0, 0, guiao, vira, 0, 0, 0, 0, 0, X0G + x, Y0G + y, 0); rel.append(('pessoa', x, y, x, y))
-n = struct.unpack_from('<I', ev, q)[0]; q += 4; out += struct.pack('<I', n)
+for k, (x, y, guiao, vira) in enumerate(((2, 11, 19, 3), (61, 11, 20, 2), (2, 12, 19, 3), (61, 12, 20, 2))):      # guardas das duas estradas fechadas (SPRITE_POLICEMAN = 34)
+    out += struct.pack('<14HI', 100 + k, 34, 14 + vira, 0, 165, guiao, vira, 0, 0, 0, 0, 0, X0G + x, Y0G + y, 0); rel.append(('pessoa', x, y, x, y))
+n = struct.unpack_from('<I', ev, q)[0]; q += 4; out += struct.pack('<I', n + 4); N_PORTAS = n
 for i in range(n):                                # portas
     r = bytearray(ev[q:q + 12]); q += 12; x, y = struct.unpack_from('<HH', r, 0); nx, ny = mover(x, y); struct.pack_into('<HH', r, 0, nx, ny); out += r; rel.append(('porta', x - X0G, y - Y0G, nx - X0G, ny - Y0G))
+for y in (11, 12): out += struct.pack('<4HI', X0G + 63, Y0G + y, 392, 0, 0); rel.append(('porta', 63, y, 63, y))      # casa de passagem da Rota 7
+for y in (11, 12): out += struct.pack('<4HI', X0G, Y0G + y, 378, 1, 0); rel.append(('porta', 0, y, 0, y))      # casa de passagem da Rota 8
 n = struct.unpack_from('<I', ev, q)[0]; q += 4; out += struct.pack('<I', n + 1)
 for i in range(n):                                # gatilhos: saida oeste na coluna 1; os do mar antigo vao para um canto fechado
     r = bytearray(ev[q:q + 16]); q += 16; x, y, w, h = struct.unpack_from('<4H', r, 2); lx, ly = x - X0G, y - Y0G

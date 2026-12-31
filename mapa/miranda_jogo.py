@@ -7,7 +7,7 @@ from zona_jogo import N, S, O, L, B
 from formas import D as TOPO
 CAB, CAB_CENTRO, CAB_LOJA, CAB_R5, CAB_R6 = 89, 293, 292, 105, 172; CX, CY, AREA = 29, 7, 111; GUI, TXT = 941, 629
 CASAS = {'a': 361, 'b': 363, 'Artesã das capas de honras': 364}; EV = {CAB: 86, CAB_CENTRO: 264, CAB_LOJA: 263, CAB_R5: 102, CAB_R6: 166, 361: 318, 363: 320, 364: 321}
-FIG = [('burro', 8, 35), ('burro', 9, 38), ('candeeiro', 17, 27), ('candeeiro', 32, 27), ('candeeiro', 17, 32), ('candeeiro', 32, 32), ('banco', 20, 27), ('banco', 28, 27), ('poco', 36, 40), ('candeeiro', 37, 45), ('candeeiro', 24, 45), ('candeeiro', 14, 25), ('banco', 37, 42), ('meda', 3, 39), ('cruzeiro', 22, 46)]
+FIG = [('burro', 8, 35), ('burro', 9, 38), ('candeeiro', 17, 27), ('candeeiro', 32, 27), ('candeeiro', 17, 32), ('candeeiro', 32, 32), ('banco', 20, 27), ('banco', 28, 27), ('poco', 36, 40), ('candeeiro', 37, 45), ('candeeiro', 20, 45), ('paus', 25, 30), ('candeeiro', 14, 25), ('banco', 39, 39), ('meda', 3, 39), ('cruzeiro', 33, 46)]
 def altura(x, y):
     """cidade no patamar 1, como o planalto das duas rotas; o Douro corre um patamar abaixo a montante da barragem e dois a jusante."""
     if 42 <= x <= 55 and 52 <= y <= 53: return 1
@@ -20,7 +20,7 @@ def grelha():
             if 42 <= x <= 55 and 52 <= y <= 53: g[y][x] = 'erva'
             if g[y][x] == 'jardim' and y >= 47: g[y][x] = 'erva'
     return g
-P = ZJ.planta(PM, altura=altura, grelha=grelha, FIGURAS=FIG, JARDINS=[q for q in PM.JARDINS if q[1] < 47], VINHA=[(15, 47, 24, 48)], MUROS=[(0, 22, 9, 22), (16, 19, 33, 19)])
+P = ZJ.planta(PM, altura=altura, grelha=grelha, FIGURAS=FIG, JARDINS=[q for q in PM.JARDINS if q[1] < 47], VINHA=[(15, 47, 24, 48)], MUROS=[(0, 22, 9, 22), (16, 19, 33, 19), (41, 28, 41, 44)])
 _g = P.grelha
 def grelha2():
     g = _g(); [g[y].__setitem__(x, 'vinha') for y in (47, 48) for x in range(15, 25)]; return g

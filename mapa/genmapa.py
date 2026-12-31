@@ -157,7 +157,7 @@ def erva_alta(alta, evitar=lambda x, y: False):
         q[mat].append((N_CIMA, [(X0, 1152, Z1, s0, t1), (X1, 1152, Z1, s1, t1), (X1, 1152, Z0, s1, t0), (X0, 1152, Z0, s0, t0)]))
     for (x0, y0, x1, y1) in retangulos([c for c in alta if 0 <= c[0] < 32 and 0 <= c[1] < 32]):
         for ya in range(y0, y1, 6):
-            for xa in range(x0, x1, 6): xb, yb = min(xa + 6, x1), min(ya + 6, y1); quad('egrass', xa, ya, xb, yb, 0, 0, (xb - xa) * 256, (yb - ya) * 256)
+            for xa in range(x0, x1, 6): xb, yb = min(xa + 6, x1), min(ya + 6, y1); fx, fy = (1 / 16 if xb == 32 and (32, ya) in alta else 0), (1 / 16 if yb == 32 and (xa, 32) in alta else 0); quad('egrass', xa, ya, xb + fx, yb + fy, 0, 0, int((xb + fx - xa) * 256), int((yb + fy - ya) * 256))      # 1 texel por cima da costura entre blocos
         # forro 1 texel maior, 64 unidades abaixo: tapa a frincha de um pixel entre o miolo e a orla
         F = 1 / 16; X0, X1, Z0, Z1 = int(mx(x0 - F)), int(mx(x1 + F)), int(mx(y0 + DZ - F)), int(mx(y1 + DZ + F)); L, A = (x1 - x0) * 256 + 16, (y1 - y0) * 256 + 16
         X0, X1 = max(X0, -16384), min(X1, 16384)

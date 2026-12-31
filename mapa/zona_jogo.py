@@ -117,6 +117,7 @@ class Zona:
                 for x in range(q[0], q[2] + 1): res[(x, y)] = 0
         for q in getattr(PV, 'MUROS', []): fecha(*q)
         for q in s.fechados: fecha(*q)
+        for q in getattr(PV, 'JARDINS', []): fecha(*q)
         for q in getattr(PV, 'RESSALTO_OESTE', []): fecha(*q, v=0x8039)
         for q in getattr(PV, 'RESSALTOS', []): fecha(*q[:4], v=0x803b)
         for k, (x, y) in s.PLACAS.items(): fecha(x, y, x, y); predio(reg(0), x - 10, y - 12, x, y, s.nivel(x, y))
@@ -155,17 +156,23 @@ class Zona:
             for i in (0, 1):
                 for j in (0, 1): poe(bx + i, by + j, 'arvore')
         s.T, s.perm, s.ARV = T, perm, ARV
-        s.sem_margem = set((x, y) for y in range(-M, H + M) for x in range(-M, W + M) if (x, y) in s.perto or (x, y) in s.pontes) | set((x, y) for (x, y) in s.lev if any(s.lev.get(q, s.lev[(x, y)]) != s.lev[(x, y)] for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))))
+        cais = set((x, y) for (a, b, a1, b1) in getattr(PV, 'CAIS', []) for y in range(b, b1 + 1) for x in range(a, a1 + 1))
+        s.sem_margem = cais | set((x, y) for y in range(-M, H + M) for x in range(-M, W + M) if (x, y) in s.perto or (x, y) in s.pontes) | set((x, y) for (x, y) in s.lev if any(s.lev.get(q, s.lev[(x, y)]) != s.lev[(x, y)] for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))))
     def _passagem(s, q, predio, r2, r9, fecha, poe, res):
         for y in range(q['y'], q['y'] + q['h']):
-            for x in range(q['x'], q['x'] + q['w']): poe(x, y, 'erva'); res[(x, y)] = 0x8000
+            for x in range(q['x'], q['x'] + q['w']):
+                if s.tipo(x, y) != 'carril': poe(x, y, 'erva')
+                res[(x, y)] = 0x8000
         (xa, ya), (xb, yb) = sorted(q['portas']); h = s.nivel(q['x'], q['y'] + q['h'] // 2)
         if xa == xb:
             ya, yb = min(ya, yb), max(ya, yb); predio(r2[0:48], xa - 18, yb - 5, xa, yb - 3, h)
-            for i in (0, 1): res[(xa + i, yb)] = VIRADA['N']; res[(xa + i, ya)] = VIRADA['S']
+            for i in (0, 1): res[(xa + i, yb)] = VIRADA['N']; res[(xa + i, ya)] = VIRADA['S']; [poe(xa + i, y, 'terra') for y in range(q['y'], q['y'] + 3)]      # a estrada segue ate debaixo do telhado
         else:
             predio(r9[:48], xb - 6, yb - 13, xb - 3, yb, h)
             for i in (0, 1): res[(xa, ya + i)] = VIRADA['L']; res[(xb, yb + i)] = VIRADA['O']
+            for y in range(q['y'] + q['h'], q['y'] + q['h'] + 2):                 # sem mata logo a sul: a sombra da casa caia em cima das copas
+                for x in range(q['x'], q['x'] + q['w']):
+                    if s.tipo(x, y) == 'arvore': poe(x, y, 'erva'); res[(x, y)] = 0x8000
     # ---------- formas ----------
     def escarpas(s, F, c, r):
         x0, y0 = 32 * c, 32 * r; J = R3._h; cel = [q for q in s.perto if x0 <= q[0] < x0 + 32 and y0 <= q[1] < y0 + 32 and s.tipo(*q) == 'penhasco' and q not in s.pontes]
@@ -190,7 +197,7 @@ class Zona:
             for i in range(len(xs) - 1):
                 for j in range(len(zs) - 1):
                     P = [ponto(a, b, q) for a, b in ((xs[i], zs[j]), (xs[i + 1], zs[j]), (xs[i + 1], zs[j + 1]), (xs[i], zs[j + 1]))]; ex = abs(P[1][1] - P[0][1]) + abs(P[2][1] - P[3][1]); sx = 1 if P[0][1] >= P[1][1] else -1; ez = abs(P[3][1] - P[0][1]) + abs(P[2][1] - P[1][1])
-                    uv = [((p[2] * 256, (10 - p[1]) * 220 + sx * p[0] * 90) if ex > ez else (p[0] * 256, (10 - p[1]) * 220 + p[2] * 90)) for p in P]; mu, mv = min(u for u, _ in uv) // 512 * 512, min(v for _, v in uv) // 512 * 512
+                    uv = [((p[2] * 256, (10 - p[1]) * 220 + sx * p[0] * 90) if ex > ez and k != 'z' else (p[0] * 256, (10 - p[1]) * 220 + p[2] * 90)) for p in P]; mu, mv = min(u for u, _ in uv) // 512 * 512, min(v for _, v in uv) // 512 * 512
                     if len(set(P)) > 2:
                         R3.face(F, ROCHA, P, [(u - mu, v - mv) for u, v in uv])
                         if k != 'z' and (abs(P[0][1] - P[2][1]) > .05 or abs(P[1][1] - P[3][1]) > .05): F.junta(ROCHA, (0, 443, 256), [(F.X(p[0]), F.Y(p[1]), F.Z(p[2]), int(u - mu), int(v - mv)) for p, (u, v) in zip(P, uv)], (0, -1, 0))      # tambem por tras: nos cantos a face pode virar costas a camara
@@ -236,6 +243,20 @@ class Zona:
             else: s.ponte(F, q, c, r)
         for q in getattr(PV, 'ESCADA', []):
             if aqui(q[0], q[1]): (R3.escada if s.nivel(q[0], q[3] + 1) < s.nivel(q[0], q[1] - 1) else escada_sul)(F, q[0], q[2] + 1, q[1], q[3] + 1, s.nivel(q[0], q[3] + 1), s.nivel(q[0], q[1] - 1))
+        for (a, b, a1, b1) in getattr(PV, 'CAIS', []):                         # muro de cais em granito, com capeado, virado ao rio (a sul)
+            for x in range(max(a, x0), min(a1 + 1, x0 + 32), 4):
+                if y0 <= b1 < y0 + 32: u = min(x + 4, a1 + 1, x0 + 32); F.sul(GRANITO, x, u, b1 + 1.02, -.9, .05, uv=(0, (u - x) * 256, 0, 243)); F.caixa(x + .02, b1 + .72, u - .02, b1 + 1.12, .16)
+        # rebordo claro na margem sul dos rios: a agua acabava a direito na erva
+        ag = lambda x, y: -M <= x < s.W + M and -M <= y < s.H + M and s.T[y + M][x + M] == 'agua'
+        for z in range(y0, y0 + 32):
+            x = x0
+            while x < x0 + 32:
+                n = 0
+                while x + n < x0 + 32 and ag(x + n, z - 1) and not ag(x + n, z) and (x + n, z) not in s.sem_margem and s.T[z + M][x + n + M] in ('erva', 'alta', 'terra', 'arvore'): n += 1
+                if n:
+                    h = s.nivel(x, z)
+                    for u in range(x, x + n, 8): v = min(u + 8, x + n); F.tampo('cliff01', u, z - .06, v, z + .2, h + .035, uv=(0, (v - u) * 256, 0, 66)); F.tampo(TOPO, u, z - .12, v, z - .04, h + .03, uv=(0, (v - u) * 256, 0, 20))
+                x += n or 1
         def solto(nome, cx, cz, chave=None): return Solto(F, nome, cx, cz, chave, V.BRAGA, h=s.nivel(int(cx), int(cz)))
         s.solto = solto
         for q in PV.PREDIOS:
@@ -295,16 +316,22 @@ class Zona:
 def escada_sul(F, x0, x1, zc, zb, hs, hn):
     """escada que sobe para sul (vista de cima e de tras): so os cobertores, com guardas inclinadas."""
     n = 2 * (zb - zc); d = (hs - hn) / n;
-    for k in range(n): F.tampo(TOPO, x0, zc + .5 * k, x1, zc + .5 * k + .5, hn + d * (k + 1) + .05, uv=(0, int((x1 - x0) * 256), 0, 128)); F.sul(GRANITO, x0, x1, zc + .5 * k + .5, hn + d * (k + 1) - .02, hn + d * (k + 1) + .05, uv=(0, int((x1 - x0) * 256), 14, 44))
+    for k in range(n): F.tampo(TOPO, x0, zc + .5 * k + .08, x1, zc + .5 * k + .5, hn + d * (k + 1) + .05, uv=(20, 230, 40, 110)); F.tampo(GRANITO, x0, zc + .5 * k - .02, x1, zc + .5 * k + .08, hn + d * (k + 1) + .05, uv=(0, int((x1 - x0) * 256), 116, 126)); F.sul(GRANITO, x0, x1, zc + .5 * k + .5, hn + d * (k + 1) - .3, hn + d * (k + 1) + .05, uv=(0, int((x1 - x0) * 256), 116, 127))
     for a, b in ((x0 - .34, x0), (x1, x1 + .34)):
         F.junta(TOPO, (0, 457, -228), [(F.X(a), F.Y(hn + .5), F.Z(zc), 0, 0), (F.X(b), F.Y(hn + .5), F.Z(zc), 90, 0), (F.X(b), F.Y(hs + .5), F.Z(zb), 90, 768), (F.X(a), F.Y(hs + .5), F.Z(zb), 0, 768)], (0, 1, -.5))
         for x, l in ((a, False), (b, True)): F.junta(GRANITO, (256 if l else -256, 443, 0), [(F.X(x), F.Y(hn + .5), F.Z(zc), 0, 0), (F.X(x), F.Y(hs + .5), F.Z(zb), 768, 0), (F.X(x), F.Y(hs - .4), F.Z(zb), 768, 200), (F.X(x), F.Y(hn - .1), F.Z(zc), 0, 200)], (1 if l else -1, 0, 0))
         F.caixa(a - .04, zc - .3, b + .04, zc + .06, .66, base=hn); F.caixa(a - .04, zb - .32, b + .04, zb + .04, .66, base=hs)
 def vinha(F, x, z, n):
     """fila de vinha com esteios de granito."""
-    for k in range(0, n + 1, 4): a = x + min(k, n - .14); V.bloco3(F, SILHAR, a, a + .12, z + .5, z + .62, 0, 1.0)
-    for k in range(0, n, 4): m = min(4, n - k); V.moita(F, x + k + m / 2, z + .55, m / 2 + .03, .3, .55, .35, p=.4, n=10)
-    V.sombra(F, x, z + .2, x + n, z + .8, .08, .1)
+    for k in range(0, n + 1, 4): a = x + min(k, n - .14); V.bloco3(F, SILHAR, a, a + .12, z + .5, z + .62, 0, 1.12)
+    F.caixa_de(V.POR, (60, 180, 80, 210), x, z + .5, x + n, z + .56, .06, base=1.0); UVA = [(52, 868), (60, 868), (60, 878), (52, 878)]
+    i = 0                                                                   # folhagem as ondas e cachos pendurados (poucos poligonos: ha muitas filas a vista ao mesmo tempo)
+    while i < n:
+        m = min(2, n - i); cx = x + i + m / 2; j = R3._h(x + i, z, 3); V.moita(F, cx, z + .52, m / 2 + .06, .3, .62 + .14 * j, .36, n=6, aneis=((.92, 0), (1, .5)))
+        for d in range(m):
+            for e, h in ((.28, .5), (.74, .58 - .08 * j)): u = x + i + d + e; V.f(F, V.FLO, [(u, h + .1, z + .86), (u + .13, h - .02, z + .87), (u, h - .26, z + .87), (u - .13, h - .02, z + .87)], UVA, (0, .5, .85), (0, 0, 1))
+        i += m
+    V.sombra(F, x, z + .3, x + n, z + .8, .1, .15)
 def muro(F, a, b, a1, b1):
     """muro baixo de pedra solta."""
     if a1 - a >= b1 - b: V.bloco3(F, SILHAR, a, a1 + 1, b + .3, b + .75, 0, .55); V.sombra(F, a, b + .3, a1 + 1, b + .75, .1, .2)
@@ -334,8 +361,26 @@ def careto(F, x, y):
     for a, (r0, h0, r1, h1) in enumerate(((.42, .3, .34, .85), (.4, .8, .3, 1.3), (.36, 1.25, .2, 1.75))): V.torno(F, cx, cz, [(r0, h0), (r1, h1)], V.FLO, 8, [(0 + 20 * a, 20), (128 + 20 * a, 20), (128 + 20 * a, 130), (0 + 20 * a, 130)])
     F.caixa_de(V.TEL, (0, 100, 0, 100), cx - .19, cz - .17, cx + .19, cz + .17, .4, base=1.7); F.caixa_de(V.TEL, (0, 40, 0, 40), cx - .04, cz + .15, cx + .04, cz + .36, .1, base=1.86); F.piramide(cx - .22, cz - .2, cx + .22, cz + .2, 2.1, 2.55, V.TEL)
     V.sombra(F, cx - .5, cz - .4, cx + .5, cz + .4, .1, .4)
-FIGURAS = {'careto': careto, 'cruzeiro': cruzeiro, 'berrao': animal, 'porca': animal, 'pombal': ED.pombal, 'burro': ED.burro, 'rabelo': ED.rabelo, 'pipas': ED.pipas, 'meda': ED.meda, 'candeeiro': ED.candeeiro, 'banco': ED.banco, 'poco': ED.poco, 'gravura': ED.gravura, 'cavalo': lambda F, x, y: ED.gravura(F, x, y, 1)}
-TAMANHO = {'pombal': (2, 2), 'meda': (2, 2), 'poco': (2, 2), 'banco': (2, 1)}                      # as outras figuras ocupam um mosaico
+def para_choques(F, x, y, leste=True):
+    """fim da linha: batente de madeira com dois discos e um monte de brita atras. Ocupa a ponta de uma linha com 2 mosaicos de largura."""
+    X = x + (.62 if leste else .12); MD = (60, 180, 80, 210)
+    for z in (y + .35, y + 1.45): F.caixa_de(V.POR, MD, X, z, X + .22, z + .22, .75)
+    F.caixa_de(V.MET, (20, 100, 150, 220), X - .03, y + .2, X + .25, y + 1.8, .3, base=.62); V.sombra(F, X, y + .2, X + .25, y + 1.8, .1, .3)
+def cruz_andre(F, x, y):
+    """cruz de Santo Andre das passagens de nivel sem guarda."""
+    cx, cz = x + .5, y + .55; F.caixa_de(V.MET, (60, 60, 60, 60) if False else (180, 220, 190, 230), cx - .05, cz - .05, cx + .05, cz + .05, 1.5)
+    for s in (-1, 1):
+        a, b = (cx - .5, 1.25), (cx + .5, 1.85); a, b = (a, b) if s > 0 else ((cx - .5, 1.85), (cx + .5, 1.25)); w = .11
+        for m, (t0, t1), mat in ((0, (0, 1), [(8, 8), (60, 8), (60, 60), (8, 60)]), (1, (0, .24), VERM_), (2, (.76, 1), VERM_)):
+            P = lambda t: (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t); p, r = P(t0), P(t1); V.f(F, V.MET, [(p[0], p[1] + w, cz + .07 + .004 * m), (r[0], r[1] + w, cz + .07 + .004 * m), (r[0], r[1] - w, cz + .07 + .004 * m), (p[0], p[1] - w, cz + .07 + .004 * m)], mat, V.LUZ, (0, 0, 1))
+    V.sombra(F, cx - .1, cz - .1, cx + .1, cz + .1, .08, .25)
+VERM_ = [(20, 150), (100, 150), (100, 220), (20, 220)]
+def paus(F, x, y):
+    """dois paus dos pauliteiros, cruzados no chao, com uma fita."""
+    for s in (-1, 1): V.f(F, V.POR, [(x + .5 - .42 * s, .07 + .01 * s, y + .22), (x + .5 - .32 * s, .07 + .01 * s, y + .14), (x + .5 + .42 * s, .07 + .01 * s, y + .82), (x + .5 + .32 * s, .07 + .01 * s, y + .9)], [(60, 80), (180, 80), (180, 210), (60, 210)], (0, 1, 0), (0, 1, 0))
+    V.f(F, V.TEL, [(x + .42, .09, y + .44), (x + .58, .09, y + .44), (x + .58, .09, y + .6), (x + .42, .09, y + .6)], [(0, 0), (40, 0), (40, 40), (0, 40)], (0, 1, 0), (0, 1, 0))
+FIGURAS = {'para_choques': para_choques, 'cruz_andre': cruz_andre, 'paus': paus, 'careto': careto, 'cruzeiro': cruzeiro, 'berrao': animal, 'porca': animal, 'pombal': ED.pombal, 'burro': ED.burro, 'rabelo': ED.rabelo, 'pipas': ED.pipas, 'meda': ED.meda, 'candeeiro': ED.candeeiro, 'banco': ED.banco, 'poco': ED.poco, 'gravura': ED.gravura, 'cavalo': lambda F, x, y: ED.gravura(F, x, y, 1), 'anta': ED.anta, 'lousa': ED.lousa}
+TAMANHO = {'pombal': (2, 2), 'meda': (2, 2), 'poco': (2, 2), 'banco': (2, 1), 'anta': (3, 2), 'para_choques': (1, 2)}                      # as outras figuras ocupam um mosaico
 def fecha_figuras(P, fecha):
     """fecha os mosaicos das figuras e das arvores soltas."""
     for (n, x, y) in getattr(P, 'FIGURAS', []): w, h = TAMANHO.get(n, (1, 1)); fecha(x, y, x + w - 1, y + h - 1)
