@@ -7,9 +7,9 @@ from formas import Forma
 from redondo import uni, i511
 LIGA = os.environ.get('SOLTA', '1') != '0'
 PAR, PED, LAJE, TEL, FOL, POR, JAN, VA, VB, FLO, GRA, MOI, OLI, DEN, SOM = 'v_par', 'v_ped', 'v_laje', 'v_tel', 'v_fol', 'v_por', 'v_jan', 'v_va', 'v_vb', 'v_flo', 'v_gra', 'v_moi', 'v_oli', 'h_dentro', 'h_kage'
-AZU, VID, ROC, MET, TER, OUT = 'v_azu', 'v_vid', 'v_roc', 'v_met', 'v_ter', 'v_out'
+AZU, VID, ROC, MET, TER, OUT, FLA = 'v_azu', 'v_vid', 'v_roc', 'v_met', 'v_ter', 'v_out', 'v_fla'
 REP = lambda n, r=1: (n, n, n + '_pl', 31, r)
-MATS = [REP(PAR), REP(PED), REP(LAJE), REP(TEL), REP(FOL), REP(POR), REP(JAN), REP(AZU), REP(VID), REP(ROC), REP(MET), REP(TER), REP(MOI), REP(OLI), REP(VA, 0), REP(VB, 0), REP(FLO), REP(GRA), REP(OUT), (DEN, 'h_kage', 'h_kage_pl', 16, 1), (SOM, 'h_kage', 'h_kage_pl', 9, 1)]
+MATS = [REP(PAR), REP(PED), REP(LAJE), REP(TEL), REP(FOL), REP(POR), REP(JAN), REP(AZU), REP(VID), REP(ROC), REP(MET), REP(TER), REP(MOI), REP(OLI), REP(VA, 0), REP(VB, 0), REP(FLO), REP(GRA), REP(OUT), REP(FLA), (DEN, 'h_kage', 'h_kage_pl', 16, 1), (SOM, 'h_kage', 'h_kage_pl', 9, 1)]
 COMUNS = {'wall01_g': PED, 'wall01_d': LAJE, 'sea_rock': TEL, 'sea_line02': FOL, 'bridge_b': POR, 'bridge_c': JAN, 'cliff01': TER}
 BRAGA = dict(COMUNS, slope=PAR, egrass_u=AZU, egrass=VID, egrass_ri=VA, egrass_ro=VB); del BRAGA['cliff01']
 ROTA3 = dict(COMUNS, slope=ROC, road01_r=MET)
@@ -37,6 +37,7 @@ def grade():
     return [[0 if c == '.' else int(c) for c in r] for r in d]
 PAL_MOI = [(46, 104, 54), (66, 138, 66), (96, 170, 80), (34, 80, 46), (132, 196, 100)] + [(0, 0, 0)] * 11
 PAL_OUT = [(196, 122, 44), (222, 154, 58), (240, 190, 86), (150, 84, 36), (250, 218, 124)] + [(0, 0, 0)] * 11      # folhagem de outono (castanheiros)
+PAL_FLA = [(244, 190, 208), (250, 214, 226), (255, 236, 242), (218, 142, 170), (255, 248, 250)] + [(0, 0, 0)] * 11      # amendoeiras em flor
 PAL_OLI = [(92, 112, 66), (116, 136, 80), (146, 164, 104), (66, 84, 50), (176, 188, 134)] + [(0, 0, 0)] * 11
 def folhas():
     """folhagem em tufos (16x16, repete): cada tufo com luz em cima e sombra em baixo."""
@@ -51,7 +52,7 @@ def texturas(p2, p106):
     d = lambda p, a, n, c: solto.do_pacote(p, a, n, c)
     import rota3_tex as R3T
     return [solto.desenho(PAR, T.paredes(), T.PAL_PAREDES, 0), solto.desenho(VA, T.vaos_a(), T.PAL_VAOS, 1), solto.desenho(VB, T.vaos_b(), T.PAL_VAOS, 1), solto.desenho(AZU, T.azulejo(), T.PAL_AZUL, 0), solto.desenho(VID, T.vidro(), T.PAL_VIDRO, 0),
-            solto.desenho(FLO, flores(), PAL_F, 1), solto.desenho(GRA, grade(), PAL_G, 1), solto.desenho(MOI, folhas(), PAL_MOI, 0), solto.desenho(OLI, folhas(), PAL_OLI, 0), solto.desenho(OUT, folhas(), PAL_OUT, 0),
+            solto.desenho(FLO, flores(), PAL_F, 1), solto.desenho(GRA, grade(), PAL_G, 1), solto.desenho(MOI, folhas(), PAL_MOI, 0), solto.desenho(OLI, folhas(), PAL_OLI, 0), solto.desenho(OUT, folhas(), PAL_OUT, 0), solto.desenho(FLA, folhas(), PAL_FLA, 0),
             solto.desenho(ROC, R3T.rocha(), R3T.PAL_ROCHA, 0), solto.desenho(MET, R3T.metal(), R3T.PAL_METAL + [(0, 0, 0)] * (16 - len(R3T.PAL_METAL)), 0), d(p2, 'wall01_g', PED, 'wall01_g'), d(p2, 'wall01_d', LAJE, 'wall01_d'),
             d(p2, 'cliff01gs', TER, 'cliff01'), d(p2, 'beach_sub', TEL, 'beach_sub_pl'), d(p2, 'r_climb', FOL, 'r_climb_pl'), d(p2, 'pond_edge', POR, 'pond_edge'), d(p2, 'pond_un', JAN, 'beach_sub_pl')]
 # ---------- modelos soltos ----------

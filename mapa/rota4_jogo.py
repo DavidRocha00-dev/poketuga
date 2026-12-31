@@ -13,7 +13,7 @@ def altura(x, y):
 class Planta4:
     pass
 P = Planta4(); P.__dict__.update({k: getattr(P4, k) for k in dir(P4) if not k.startswith('__')}); P.altura = altura; P.ESCADA = P4.ESCADA; P.PREDIOS = P4.PREDIOS
-P.CASTANHEIROS = P4.CASTANHEIROS; P.ITENS = [(9, 61), (31, 47), (33, 25), (69, 24), (59, 55), (79, 54), (113, 25), (120, 53)]
+P.CASTANHEIROS = [q for q in P4.CASTANHEIROS if q != (116, 54)]; P.MUROS = P4.MUROS + [(48, 47, 48, 50), (48, 57, 48, 57)]; P.ITENS = [(9, 61), (31, 47), (33, 25), (69, 24), (59, 55), (79, 54), (113, 25), (120, 53)]
 BOCAS = [(28, 28), (46, 13)]
 PLACAS = {1: (12, 61), 2: (31, 30), 3: (66, 43), 4: (79, 42), 5: (96, 43), 6: (119, 42), 7: (92, 26), 8: (61, 18)}
 # ---------- desenhos ----------
@@ -32,16 +32,17 @@ def extra(s, F, c, r, aqui):
             with ZJ.Solto(F, 'fragas', x + 1, y + .5, 'fragas da boca', V.ROTA3, h=s.nivel(x, y + 1)): R3.fraga(F, x - .5, y + .5, .6, .6, 1.8, 2, n=7); R3.fraga(F, x + 2.5, y + .5, .6, .6, 1.6, 5, n=7)
     for (a, b, a1, b1) in P4.CORTA:                                      # cratera romana: degraus de rocha a descer para o escuro
         if aqui(a, b):
-            h = s.nivel(a, b); cx, cz = (a + a1 + 1) / 2, (b + b1 + 1) / 2 + .3
+            h = s.nivel(a, b); cx, cz = (a + a1 + 1) / 2 - .4, (b + b1 + 1) / 2 + .1; W, D = 2.95, 1.8; n = 20
             with ZJ.Solto(F, 'corta', cx, cz, None, V.BRAGA, h=h):
-                W, D = (a1 + 1 - a) / 2, (b1 + 1 - b) / 2 - .2; V.disco(F, cx, cz, D * .62, .05, V.MET, 10, ((180, 190), (220, 190), (220, 230), (180, 230)))
-                n = 14
-                for k, (r0, h0, r1, h1) in enumerate(((1.0, 0, .98, .55), (.98, .55, .84, .5), (.84, .5, .66, .06))):
-                    for i in range(n):
-                        t, u = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n; j = lambda i_, q: 1 + (R3._h(i_ % n, q, 3) - .5) * .12
-                        p = lambda an, ra, h_, i_: (cx + W * ra * math.cos(an) * j(i_, 1), h_, cz + D * ra * math.sin(an) * j(i_, 1)); m = (t + u) / 2; f_ = 1 if k < 2 else -1
-                        if (k == 0 and math.sin(m) < -.5) or (k == 2 and math.sin(m) > .75): continue
-                        V.f(F, V.ROC, [p(t, r1, h1, i), p(u, r1, h1, i + 1), p(u, r0, h0, i + 1), p(t, r0, h0, i)], [(i * 100 % 512, 0), (i * 100 % 512 + 100, 0), (i * 100 % 512 + 100, 120), (i * 100 % 512, 120)], [(math.cos(m) * f_, .7, math.sin(m) * f_)] * 4, (math.cos(m) * f_, .7, math.sin(m) * f_))
+                p = lambda k, r_, h_: (cx + W * r_ * math.cos(2 * math.pi * k / n), h_, cz + D * r_ * math.sin(2 * math.pi * k / n))
+                for (r0, h0, r1, h1, mat, dentro) in ((1.0, 0, .97, .5, V.ROC, 0), (.97, .5, .86, .5, V.ROC, 2), (.86, .5, .74, .1, V.ROC, 1), (.74, .1, .6, .1, V.ROC, 2), (.6, .1, .56, .07, V.MET, 2), (.56, .07, .42, .07, V.ROC, 2)):
+                    for k in range(n):
+                        m = 2 * math.pi * (k + .5) / n; d = -1 if dentro == 1 else 1; nm = (0, 1, 0) if dentro == 2 else (math.cos(m) * d, .7, math.sin(m) * d)
+                        if (dentro == 0 and math.sin(m) < -.4) or (dentro == 1 and math.sin(m) > .5): continue
+                        uv = [(180, 190), (220, 190), (220, 230), (180, 230)] if mat == V.MET else [(k * 90 % 512, 0), (k * 90 % 512 + 90, 0), (k * 90 % 512 + 90, 110), (k * 90 % 512, 110)]
+                        V.f(F, mat, [p(k, r1, h1), p(k + 1, r1, h1), p(k + 1, r0, h0), p(k, r0, h0)], uv, [nm] * 4, nm)
+                for r_, h_, mat in ((.43, .075, V.MET),):
+                    for k in range(0, n, 2): V.f(F, mat, [(cx, h_, cz), p(k, r_, h_), p(k + 1, r_, h_), p(k + 2, r_, h_)], [(200, 210)] * 4, (0, 1, 0), (0, 1, 0))
 def mais(s, t, poe, fecha, predio, res):
     for (x, y) in BOCAS:
         for k in range(-1, 3): poe(x + k, y, 'erva'); res[(x + k, y)] = 0x8000
@@ -49,26 +50,29 @@ def mais(s, t, poe, fecha, predio, res):
         s.boca_cel = getattr(s, 'boca_cel', set()) | set((x + k, y) for k in range(-1, 3))
     for q in P4.CORTA: fecha(*q)
     for (_, x, y) in P4.FIGURAS: fecha(x, y, x, y)
-    for (x, y) in P4.CASTANHEIROS: fecha(x, y, x + 1, y + 1)
+    for (x, y) in P.CASTANHEIROS: fecha(x, y, x + 1, y + 1)
 Z = ZJ.Zona('rota4', P, CX, CY, CAB, AREA, None, desenhos={'Casa do Careto, em Podence': casa_careto, 'solar': solar, 'extra': extra}, entram=CASAS, placas=PLACAS, passagens=[(13, 63, 'S'), (14, 63, 'S')], mais=mais)
 # ---------- a mina ----------
 class PlantaMina: pass
+import types
+_o = PM; PM = types.SimpleNamespace(W=128, H=96); D_ = 32                  # a mina fica no meio de um mapa maior, para nao se ver o vazio a volta
+PM.LUZ = [tuple(v + D_ for v in q) for q in _o.LUZ]; PM.FIGURAS = [(n, x + D_, y + D_) for n, x, y in _o.FIGURAS]; PM.PEDREGULHO = [(x + D_, y + D_) for x, y in _o.PEDREGULHO]; PM.ITENS = [(x + D_, y + D_) for x, y in _o.ITENS]; _g = _o.grelha()
+PM.grelha = lambda: [[_g[y - D_][x - D_] if D_ <= x < D_ + _o.W and D_ <= y < D_ + _o.H else 'parede' for x in range(PM.W)] for y in range(PM.H)]
 Q = PlantaMina(); Q.W, Q.H = PM.W, PM.H; gm = PM.grelha(); Q.PREDIOS = []; Q.grelha = lambda: [['penhasco' if v == 'parede' else 'erva' if v == 'chao' else v for v in l] for l in gm]; Q.altura = lambda x, y: 0
 def _dura(x, y): return not (0 <= x < PM.W and 0 <= y < PM.H) or gm[y][x] == 'parede'
 def paredes(s, F, c, r, aqui):
     """paredes de rocha com 1,9 de altura: topo escuro, faces viradas a sul, leste e oeste. So onde ha chao por perto."""
-    x0 = 32 * c
+    x0, y0 = 32 * c, 32 * r
     def alto(x, y): return min(1.9, next((d for d in range(6) if not _dura(x, y - 1 - d)), 6) * .95 + .05)      # logo a sul do chao a parede e rasa, para nao tapar quem passa
-    for a, b, a1, b1 in G.retangulos([(x - x0, y) for y in range(32) for x in range(x0, x0 + 32) if _dura(x, y)]):
-        for z in range(b, b1, 8):
-            for x in range(a, a1, 8): u, v = min(x + 8, a1), min(z + 8, b1); F.tampo(SLOT1, x + x0, z, u + x0, v, .03, uv=(0, (u - x) * 256, 0, (v - z) * 256))
-    for h_ in sorted(set(alto(x, y) for y in range(32) for x in range(x0, x0 + 32) if _dura(x, y))):
-        for a, b, a1, b1 in G.retangulos([(x - x0, y) for y in range(32) for x in range(x0, x0 + 32) if _dura(x, y) and alto(x, y) == h_]):
+    dur = [(x, y) for y in range(y0, y0 + 32) for x in range(x0, x0 + 32) if _dura(x, y)]
+    def placas(cs, h_):
+        for a, b, a1, b1 in G.retangulos([(x - x0, y - y0) for x, y in cs]):
             for z in range(b, b1, 8):
-                for x in range(a, a1, 8): u, v = min(x + 8, a1), min(z + 8, b1); F.tampo(SLOT1, x + x0, z, u + x0, v, h_, uv=(x % 2 * 256, x % 2 * 256 + (u - x) * 256, z % 2 * 256, z % 2 * 256 + (v - z) * 256))
-    for y in range(32):
-        for x in range(x0, x0 + 32):
-            if not _dura(x, y): continue
+                for x in range(a, a1, 8): u, v = min(x + 8, a1), min(z + 8, b1); F.tampo(SLOT1, x + x0, z + y0, u + x0, v + y0, h_, uv=(x % 2 * 256, x % 2 * 256 + (u - x) * 256, z % 2 * 256, z % 2 * 256 + (v - z) * 256))
+    placas(dur, .03)
+    for h_ in sorted(set(alto(*q) for q in dur)):
+        placas([q for q in dur if alto(*q) == h_], h_)
+    for (x, y) in dur:
             H_ = alto(x, y)
             if not _dura(x, y + 1):
                 m = x % 2 * 256; j = lambda k: (R3._h(k, y, 5) - .5) * .12 if k % 32 and _dura(k - 1, y) and _dura(k, y) and not _dura(k - 1, y + 1) and not _dura(k, y + 1) else 0
@@ -78,14 +82,21 @@ def paredes(s, F, c, r, aqui):
                 if _dura(x + d, y): continue
                 X = x + (d > 0); q = [(X, H_, y), (X, H_, y + 1), (X + d * .16, -.06, y + 1), (X + d * .16, -.06, y)]; q = q if d > 0 else q[::-1]; m = y % 2 * 256
                 F.junta(ROCHA, (330 * d, 390, 0), [(F.X(a), F.Y(h), F.Z(w), int((w - y) * 256) + m, int((H_ - h) * 250)) for a, h, w in q], (d, .2, 0))
-    for (a, b, a1, b1) in PM.LUZ:
-        if aqui(a, b): F.tampo(SLOT2, a, b, a1 + 1, b1 + 1, .04, uv=(0, (a1 + 1 - a) * 256, 0, (b1 + 1 - b) * 256))
+    for (a, b, a1, b1) in PM.LUZ:                                         # mancha de luz arredondada, com orla de meia-luz
+        if aqui(a, b):
+            a, b, a1, b1 = a - .2, b - .1, a1 + 1.2, b1 + 1.1
+            for mat, g_, h_ in ((SLOT3, 0, .035), (SLOT2, .45, .05)):
+                for u, v in ((0, 1.1), (.35, .55), (.75, .2), (1.3, 0)): F.tampo(mat, a + g_ + u, b + g_ + v, a1 - g_ - u, b1 - g_ - v, h_ + u * .004, uv=(0, int((a1 - a - 2 * g_ - 2 * u) * 256), 0, int((b1 - b - 2 * g_ - 2 * v) * 256)))
     for (n, x, y) in PM.FIGURAS:
         if aqui(x, y):
-            if n == 'pilar': F.caixa_de(ROCHA, (0, 256, 0, 480), x - .02, y, x + 1.02, y + .95, 1.9)
+            if n == 'pilar':
+                if (n, x - 1, y) not in PM.FIGURAS: F.caixa(x, y + .1, x + 2, y + .95, 2.1); F.caixa(x - .12, y, x + 2.12, y + 1.08, .3); F.caixa(x - .1, y + .02, x + 2.1, y + 1.05, .24, base=1.95)
             else: R3.fraga(F, x + .5, y + .5, .5, .42, .8, x % 7, n=7)
 def mais_mina(s, t, poe, fecha, predio, res):
-    for x in (8, 9, 54, 55): res[(x, 30)] = ZJ.VIRADA['S']
+    for y in range(D_, D_ + 32):
+        for x in range(D_, D_ + 64):
+            if gm[y][x] == 'chao' and not (x <= 46 and y >= 54) and not any(a - 1 <= x <= a1 + 1 and b - 1 <= y <= b1 + 1 for a, b, a1, b1 in PM.LUZ): res[(x, y)] = 8      # chao de gruta: ha Pokemon selvagens
+    for x in (40, 41, 86, 87): res[(x, 62)] = ZJ.VIRADA['S']
     for (_, x, y) in PM.FIGURAS: fecha(x, y, x, y)
     for (x, y) in PM.PEDREGULHO: fecha(x, y, x, y)
 M = ZJ.Zona('mina', Q, 0, 0, CAB_MINA, AREA_MINA, None, desenhos={'extra': paredes}, mais=mais_mina); M.escarpas = lambda F, c, r: None; M.VIZ = []
@@ -99,12 +110,13 @@ def chao_mina():
 PAL_TOPO = [(70, 62, 60), (62, 54, 54), (80, 70, 66), (52, 46, 48)] + [(0, 0, 0)] * 12
 def topo_mina(): return [[(0, 0, 0, 1, 0, 2, 0, 3)[int(R3._h(x // 2, y // 2, 4) * 8) % 8] for x in range(32)] for y in range(32)]
 PAL_LUZ = [(206, 190, 152), (220, 206, 168), (190, 172, 136)] + [(0, 0, 0)] * 13
+PAL_MEIA = [(168, 150, 122), (176, 158, 130), (158, 140, 114)] + [(0, 0, 0)] * 13
 def luz(): return [[(0, 0, 1, 0, 2)[int(R3._h(x // 2, y // 2, 6) * 5) % 5] for x in range(32)] for y in range(32)]
 def novas(pk): return {('slope', 'slope_pl'): (rota3_tex.rocha, rota3_tex.PAL_ROCHA, 0)}
 def margem(pk):
     import aplicar
     t, tex, pal = aplicar.ler(pk, 0, 'pond_line', 'pond_line'); gr = aplicar.ler_grelha(pk, t, tex); c = [tuple(int(v * k) for v, k in zip(q, (.72, .74, .8))) for q in t.colors(pal, 16)]; return {('pond_line', 'pond_line'): (lambda: gr, c, 1)}
-def novas_mina(pk): return {('slope', 'slope_pl'): (rota3_tex.rocha, [tuple(int(v * .82) for v in c) for c in rota3_tex.PAL_ROCHA], 0), ('grass01gs', 'grass01'): (chao_mina, PAL_CHAO, 0), ('beach_sub', 'beach_sub_pl'): (topo_mina, PAL_TOPO, 0), ('pond_edge', 'pond_edge'): (luz, PAL_LUZ, 0), **margem(pk)}
+def novas_mina(pk): return {('slope', 'slope_pl'): (rota3_tex.rocha, [tuple(int(v * .82) for v in c) for c in rota3_tex.PAL_ROCHA], 0), ('grass01gs', 'grass01'): (chao_mina, PAL_CHAO, 0), ('beach_sub', 'beach_sub_pl'): (topo_mina, PAL_TOPO[:4] + PAL_MEIA[:3] + [(0, 0, 0)] * 9, 0), ('pond_edge', 'pond_edge'): (luz, PAL_LUZ, 0), ('pond_un', 'beach_sub_pl'): (lambda: [[v + 4 for v in l] for l in luz()], PAL_TOPO[:4] + PAL_MEIA[:3] + [(0, 0, 0)] * 9, 0), **margem(pk)}
 # ---------- guioes, textos, treinadores ----------
 g = GU.Guiao(GUI, TXT, 'rota4', 'Rota 4, minas de Tresminas e casas')
 PL = {1: g.placa('Rota 4\\nVila Real - Bragança'), 2: g.placa('Minas de Tresminas\\nEntrada da galeria romana'), 3: g.placa('Murça\\nTerra da Porca'), 4: g.placa('Mirandela\\nPonte Velha, sobre o Tua'), 5: g.placa('Podence\\nTerra dos caretos'), 6: g.placa('Bragança\\nPela casa de passagem'), 7: g.placa('Albufeira do Azibo\\nPraia fluvial'), 8: g.placa('Tresminas\\nEscadas para o vale')}
@@ -145,8 +157,8 @@ def eventos():
     for k, p in enumerate(ent): c = CASAS[p['nome']]; ev[EV[c]] = R1.ficheiro([], [pessoa(0, F_[c], CASA[c], 5, 5, S)], [porta(4, 8, CAB, 8 + k)], [])
     mt = lambda i, fig, n, x, y, v, vi: pessoa(i, fig, 3000 + n - 1, x, y, v, treinador=1, vista=vi); mi = lambda i, n, b, p: GU.item(i, n, b, *p, R1)
     MI = [(7043 + 1, 1084), (7063, 1144), (7065, 1286), (7070, 1148), (7074, 1152), (7072, 1150)]
-    ev[EV[CAB_MINA]] = R1.ficheiro([placa(T_PEDRA, 21, 13), placa(T_PEDRA, 22, 13), placa(T_LUZ, 29, 7), placa(T_LUZ, 30, 7)], [pessoa(0, 333, MINEIRO, 7, 24, L), mt(1, 332, 43, 37, 7, S, 2), mt(2, 333, 55, 49, 25, N, 2)] + [mi(3 + i, n, b, PM.ITENS[i]) for i, (n, b) in enumerate(MI)],
-                                   [porta(8, 30, CAB, 2), porta(9, 30, CAB, 3), porta(54, 30, CAB, 4), porta(55, 30, CAB, 5)], [])
+    ev[EV[CAB_MINA]] = R1.ficheiro([placa(T_PEDRA, 53, 45), placa(T_PEDRA, 54, 45), placa(T_LUZ, 61, 39), placa(T_LUZ, 62, 39)], [pessoa(0, 333, MINEIRO, 39, 56, L), mt(1, 332, 43, 69, 39, S, 2), mt(2, 333, 55, 81, 57, N, 2)] + [mi(3 + i, n, b, PM.ITENS[i]) for i, (n, b) in enumerate(MI)],
+                                   [porta(40, 62, CAB, 2), porta(41, 62, CAB, 3), porta(86, 62, CAB, 4), porta(87, 62, CAB, 5)], [])
     ev[EV[CAB_PASS]] = R1.ficheiro([], [pessoa(0, 0x149, PASS[0], 6, 4, S), pessoa(1, 319, PASS[1], 3, 8, L)], [porta(1, 7, CAB, 6), porta(10, 7, 78, 0)], [])
     return ev
 ZONAS, TEXTURAS = [Z, M], [novas, novas_mina]

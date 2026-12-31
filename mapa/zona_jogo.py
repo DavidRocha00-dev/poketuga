@@ -2,7 +2,7 @@
 Cada zona tem um ficheiro proprio (rota4_jogo.py, braganca_jogo.py...) com os edificios, a gente e os numeros do jogo."""
 import struct, sys, os, math
 sys.path.insert(0, '/home/claude/plantas')
-import genmapa as G, formas, rota1_jogo as R1, rota3_jogo as R3, braga_jogo as BR, relevo, volume as V, vreal_jogo as VR
+import edificios as ED, genmapa as G, formas, rota1_jogo as R1, rota3_jogo as R3, braga_jogo as BR, relevo, volume as V, vreal_jogo as VR
 from rota2_jogo import ler
 from formas import G as GRANITO, D as TOPO
 from braga_jogo import FB, SILHAR
@@ -96,7 +96,7 @@ class Zona:
                 k = t(x, y)
                 if k in CHAO_IGUAL or k in s.chao:
                     s.extra.setdefault(k, set()).add((x, y)); poe(x, y, s.chao.get(k) or CHAO_IGUAL[k])
-                    if k in ('jardim', 'vinha', 'sebe', 'ruina'): res[(x, y)] = 0x8000
+                    if k in ('jardim', 'vinha', 'sebe', 'ruina', 'carril'): res[(x, y)] = 0x8000
                 elif k == 'queda': s.extra.setdefault(k, set()).add((x, y)); poe(x, y, 'agua'); res[(x, y)] = 0x8000
                 elif k == 'penhasco': res[(x, y)] = 0x8000
                 elif k == 'calcada' and s.chao.get('calcada'): pass
@@ -191,7 +191,9 @@ class Zona:
                 for j in range(len(zs) - 1):
                     P = [ponto(a, b, q) for a, b in ((xs[i], zs[j]), (xs[i + 1], zs[j]), (xs[i + 1], zs[j + 1]), (xs[i], zs[j + 1]))]; ex = abs(P[1][1] - P[0][1]) + abs(P[2][1] - P[3][1]); sx = 1 if P[0][1] >= P[1][1] else -1; ez = abs(P[3][1] - P[0][1]) + abs(P[2][1] - P[1][1])
                     uv = [((p[2] * 256, (10 - p[1]) * 220 + sx * p[0] * 90) if ex > ez else (p[0] * 256, (10 - p[1]) * 220 + p[2] * 90)) for p in P]; mu, mv = min(u for u, _ in uv) // 512 * 512, min(v for _, v in uv) // 512 * 512
-                    if len(set(P)) > 2: R3.face(F, ROCHA, P, [(u - mu, v - mv) for u, v in uv])
+                    if len(set(P)) > 2:
+                        R3.face(F, ROCHA, P, [(u - mu, v - mv) for u, v in uv])
+                        if k != 'z' and (abs(P[0][1] - P[2][1]) > .05 or abs(P[1][1] - P[3][1]) > .05): F.junta(ROCHA, (0, 443, 256), [(F.X(p[0]), F.Y(p[1]), F.Z(p[2]), int(u - mu), int(v - mv)) for p, (u, v) in zip(P, uv)], (0, -1, 0))      # tambem por tras: nos cantos a face pode virar costas a camara
         # rocha ate ao fundo da agua, onde a escarpa cai no rio
         agua = lambda x, y: s.T[y + M][x + M] == 'agua' if -M <= x < s.W + M and -M <= y < s.H + M else False
         for (x, y) in list(cel) + [q for q in s.pontes if x0 <= q[0] < x0 + 32 and y0 <= q[1] < y0 + 32 and not agua(*q)]:
@@ -263,6 +265,12 @@ class Zona:
         for (x, y) in getattr(PV, 'CASTANHEIROS', []):
             if aqui(x, y):
                 with solto('castanheiro', x + 1.0, y + 1.0, 'castanheiro'): castanheiro(F, x, y)
+        for (x, y) in getattr(PV, 'AMENDOEIRAS', []):
+            if aqui(x, y):
+                with solto('amendoeira', x + 1.0, y + 1.0, 'amendoeira'): ED.amendoeira(F, x, y)
+        for (a, b, a1, b1) in getattr(PV, 'CARRIL', []):                       # linha de comboio: tambem por cima das passagens de nivel
+            for x in range(max(a, x0), min(a1 + 1, x0 + 32), 4):
+                if aqui(x, b): u = min(x + 4, a1 + 1, x0 + 32); F.tampo(SLOT3, x, b, u, b1 + 1, s.nivel(x, b) + .05, uv=(0, (u - x) * 256, 0, (b1 + 1 - b) * 256))
         for (a, b, a1, b1) in getattr(PV, 'MUROS', []):
             if aqui(a, b):
                 with solto('muro', (a + a1 + 1) / 2, (b + b1 + 1) / 2, 'muro %d %d' % (a1 - a, b1 - b)): (s.desenhos.get('muro') or muro)(F, a, b, a1, b1)
@@ -312,13 +320,10 @@ def animal(F, x, y, k=1.0, chifre=False):
     V.moita(F, cx - .52, cz + .02, .22, .2, .42, .78, mat=V.PED, n=8, aneis=((.7, 0), (1, .4), (.5, 1)))
     for a in (-.34, .34): F.caixa(cx + a - .09, cz - .18, cx + a + .09, cz + .2, .2, base=.48)
     V.sombra(F, cx - .62, cz - .3, cx + .62, cz + .3, .12, .3)
-def pombal(F, x, y):
-    """pombal redondo de cal, com telhado de uma agua."""
-    cx, cz = x + 1, y + 1; V.torno(F, cx, cz, [(1.0, 0), (1.0, 1.7)], V.PED, 10); V.torno(F, cx, cz, [(1.12, 1.7), (1.12, 1.85), (.5, 2.3), (.08, 2.45)], V.PED, 10); V.sombra(F, x, y, x + 2, y + 2, .2, .5)
 def careto(F, x, y):
     """careto de Podence em tamanho de estatua: franjas de cor, chocalhos a cintura e mascara vermelha de nariz comprido."""
     cx, cz = x + .5, y + .6; F.caixa(cx - .5, cz - .4, cx + .5, cz + .4, .3)
     for a, (r0, h0, r1, h1) in enumerate(((.42, .3, .34, .85), (.4, .8, .3, 1.3), (.36, 1.25, .2, 1.75))): V.torno(F, cx, cz, [(r0, h0), (r1, h1)], V.FLO, 8, [(0 + 20 * a, 20), (128 + 20 * a, 20), (128 + 20 * a, 130), (0 + 20 * a, 130)])
     F.caixa_de(V.TEL, (0, 100, 0, 100), cx - .19, cz - .17, cx + .19, cz + .17, .4, base=1.7); F.caixa_de(V.TEL, (0, 40, 0, 40), cx - .04, cz + .15, cx + .04, cz + .36, .1, base=1.86); F.piramide(cx - .22, cz - .2, cx + .22, cz + .2, 2.1, 2.55, V.TEL)
     V.sombra(F, cx - .5, cz - .4, cx + .5, cz + .4, .1, .4)
-FIGURAS = {'careto': careto, 'cruzeiro': cruzeiro, 'berrao': animal, 'porca': animal, 'pombal': pombal}
+FIGURAS = {'careto': careto, 'cruzeiro': cruzeiro, 'berrao': animal, 'porca': animal, 'pombal': ED.pombal, 'burro': ED.burro, 'rabelo': ED.rabelo, 'pipas': ED.pipas}

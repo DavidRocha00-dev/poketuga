@@ -31,7 +31,7 @@ def _gente():
         n = struct.unpack_from('<I', ev, 0)[0]; q = 4 + 20 * n; m = struct.unpack_from('<I', ev, q)[0]
         for i in range(m): GENTE.add(struct.unpack_from('<HH', ev, q + 4 + 32 * i + 24))
 _gente()
-def livre(q, erva=True): return MUNDO.get(q, 0x8000) in ((0, 2) if erva else (0,)) and q not in GENTE
+def livre(q, erva=True): return MUNDO.get(q, 0x8000) in ((0, 2, 8) if erva else (0,)) and q not in GENTE
 class Jogo(Melon):
     """joga no melonDS (o motor do Delta)."""
     def __init__(s, rom, estado=None, registo=True):
