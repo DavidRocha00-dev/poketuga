@@ -17,7 +17,7 @@ def grelha():
 MUROS = [(2, y, 25, y) for y in (5, 9)] + [(33, y, 49, y) for y in (4, 8)] + [(2, y, 7, y) for y in (14, 18, 22)] + [(12, 34, 26, 34), (31, 34, 44, 34)]
 FIG = [('rabelo', 12, 55), ('rabelo', 22, 55), ('rabelo', 31, 56), ('pipas', 47, 51), ('pipas', 9, 51), ('pipas', 40, 15), ('pipas', 27, 52), ('candeeiro', 13, 46), ('candeeiro', 25, 46), ('candeeiro', 37, 46), ('candeeiro', 48, 46), ('candeeiro', 14, 53), ('candeeiro', 24, 53), ('candeeiro', 35, 53), ('candeeiro', 45, 53), ('banco', 18, 53), ('banco', 30, 53), ('banco', 41, 32 + 14), ('cruzeiro', 42, 27 - 3), ('banco', 22, 46)]
 P = ZJ.planta(PR, grelha=grelha, MUROS=MUROS, FIGURAS=FIG, VINHA=[q for q in PR.VINHA if q[1] != 35] + [(8, 35, 26, 35)], AMENDOEIRAS=[(4, 27), (3, 33)])
-PLACAS = {1: (27, 11), 2: (14, 43), 3: (39, 43), 4: (13, 29), 5: (31, 49), 6: (42, 49), 7: (7, 43 + 3), 8: (39, 16), 9: (32, 29)}
+PLACAS = {1: (27, 11), 2: (14, 43), 3: (39, 43), 4: (13, 29), 5: (31, 49), 6: (42, 49), 7: (13, 43), 8: (39, 16), 9: (32, 29)}
 def casa(F, q): BR.casa(F, q, 1)
 casa.chave = lambda q: 'casa z casa 1'
 def casa_t(F, q): ED.casa_pedra(F, q, 1)
