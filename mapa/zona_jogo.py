@@ -52,7 +52,7 @@ class Zona:
                     for dx in range(-5, 6):
                         v = lev.get((x + dx, y + dy))
                         if v is not None: l.setdefault(v, []).append((x + dx, y + dy))
-                s.perto[(x, y)] = l; m = {v: min(abs(a - x) + abs(b - y) for a, b in q) for v, q in l.items()}; p = sorted(m, key=lambda v: m[v])[:2]; s.baixo[(x, y)] = min(p) if p else 0
+                s.perto[(x, y)] = l; m = {v: min(abs(a - x) + abs(b - y) for a, b in q) for v, q in l.items()}; p = sorted(m, key=lambda v: m[v])[:2]; s.baixo[(x, y)] = min(l) if l else 0
         ys = range(-M, s.H + M); xs = range(-M, s.W + M); nv = s.nivel
         s.CORTES_X = [x for x in xs if any(nv(x, y) != nv(x - 1, y) for y in ys)]; s.CORTES_Z = [y for y in ys if any(nv(x, y) != nv(x, y - 1) for x in xs)]
     def nivel(s, x, y):
@@ -64,7 +64,7 @@ class Zona:
         if not d: return 0
         h = min(d)                                                       # um degrau de cada vez: assim tres patamares juntos dao uma rocha sem rasgoes
         for k in range(min(d), max(d)):
-            c, b = min(v for q, v in d.items() if q > k), min(v for q, v in d.items() if q <= k); h += 1 - (1 - R3._perf(c / (c + b) * 2.95)) * max(0, min(1, (3.5 - b) * 2)) if c + b else 0      # a mais de 3 mosaicos do patamar de baixo ja nao se desce
+            c, b = min(v for q, v in d.items() if q > k), min(v for q, v in d.items() if q <= k); h += 1 - (1 - R3._perf(min(1, c / (c + b) * (1 + max(0, c - 3))) * 2.95)) * max(0, min(1, (3.5 - b) * 2)) if c + b else 0      # a mais de 3 mosaicos do patamar de baixo ja nao se desce
         return B * h
     def bdhc(s, c, r):
         """chapas planas por patamar (retangulos) e uma rampa por escada."""

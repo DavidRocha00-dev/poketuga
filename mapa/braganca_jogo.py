@@ -9,7 +9,7 @@ from braga_jogo import CAL, SILHAR, JN, JCASA, SINO, ROSA, ARCO, PVERM, PVERDE, 
 CAB, CAB_CENTRO, CAB_LOJA, CAB_GIN, CAB_PASS = 78, 81, 79, 80, 103; CX, CY, AREA = 28, 1, 110
 CASAS = {'a': 83, 'b': 84, 'c': 85, 'd': 86, 'e': 133, 'Museu da Máscara e do Traje': 295}; GIN = 'Ginásio de Bragança (Fantasma), oficina de máscaras'
 EV = {CAB: 75, CAB_CENTRO: 78, CAB_LOJA: 76, CAB_GIN: 77, CAB_PASS: 100, 83: 80, 84: 81, 85: 82, 86: 83, 133: 129, 295: 266}; GUI, TXT, GUI_G, TXT_G = 920, 612, 922, 614
-NEGRO = (160, 240, 170, 240)
+NEGRO = (160, 240, 170, 240); VERM = [(20, 150), (100, 150), (100, 220), (20, 220)]
 class Planta: pass
 P = Planta(); P.__dict__.update({k: getattr(PB, k) for k in dir(PB) if not k.startswith('__')})
 def grelha():
@@ -20,7 +20,7 @@ def grelha():
             if g[y][x] == 'agua' and x < 2: g[y][x] = 'arvore'
             if g[y][x] == 'calcada' and not (x >= 32 and y <= 28) and not (12 <= x <= 25 and 30 <= y <= 39): g[y][x] = 'terra'
     return g
-P.grelha = grelha; P.JARDINS = [(34, 26, 38, 26) if q == (38, 26, 42, 26) else (51, 26, 55, 26) if q == (47, 26, 51, 26) else q for q in PB.JARDINS]; P.MUROS = [(32, 28, 39, 28), (50, 28, 63, 28)]
+P.grelha = grelha; P.JARDINS = [(34, 26, 38, 26) if q == (38, 26, 42, 26) else (51, 26, 55, 26) if q == (47, 26, 51, 26) else q for q in PB.JARDINS]; P.MUROS = [(32, 28, 39, 28), (50, 28, 74, 28)]
 PLACAS = {1: (3, 42), 2: (12, 36), 3: (43, 33), 4: (46, 25), 5: (27, 53), 6: (22, 21), 7: (35, 16)}
 # ---------- edificios ----------
 def se(F, q):
@@ -101,12 +101,12 @@ def oficina(F, q):
     for u in (a + .75, b - 1.75): F.vao(JN, u, u + 1.0, zf, .8, 1.9)
     V.porta_casa(F, m, zf); F.caixa_de(V.POR, (60, 180, 80, 210), m - 1.35, zf, m + 1.35, zf + .2, .22, base=1.62)
     F.caixa(m - 1.6, zf - 1.2, m + 1.6, zf + .1, 2.1, base=2.6, topo=False); F.telhado_ns(m - 1.8, zf - 2.0, m + 1.8, zf + .2, 4.65, 5.7, empena=False); F.empena_sul(m - 1.6, m + 1.6, zf + .12, 4.65, 5.65)      # empena que segura a mascara
-    AMA = [(20, 20), (100, 20), (100, 100), (20, 100)]; zm = zf + .16
-    V.torno(F, m, zm - .7, [(.5, 1.95), (.92, 2.35), (1.12, 2.95), (1.12, 3.6), (.95, 4.1), (.55, 4.45), (.1, 4.55)], V.TEL, 16, [(0, 0), (120, 0), (120, 120), (0, 120)])      # cara vermelha, bojuda
+    AMA = [(196, 40), (204, 40), (204, 48), (196, 48)]; zm = zf + .16
+    V.torno(F, m, zm - .7, [(.5, 1.95), (.92, 2.35), (1.12, 2.95), (1.12, 3.6), (.95, 4.1), (.55, 4.45), (.1, 4.55)], V.MET, 16, VERM)      # cara vermelha, bojuda
     for s in (-1, 1):
         V.moita(F, m + s * .42, zm + .3, .27, .12, .36, 3.28, mat=V.TER, n=8, aneis=((.7, 0), (1, .5), (.7, 1))); F.sul(V.MET, m + s * .42 - .14, m + s * .42 + .14, zm + .47, 3.34, 3.56, uv=NEGRO)
-        V.torno(F, m + s * 1.0, zm - .35, [(.2, 4.0), (.17, 4.5)], V.TER, 7, AMA); V.torno(F, m + s * 1.18, zm - .35, [(.17, 4.45), (.12, 4.95)], V.TER, 7, AMA); V.torno(F, m + s * 1.1, zm - .35, [(.12, 4.9), (.02, 5.35)], V.TER, 7, AMA)
-    F.caixa_de(V.TEL, (0, 60, 0, 60), m - .13, zm + .3, m + .13, zm + .75, .62, base=2.75); V.moita(F, m, zm + .28, .52, .14, .3, 2.3, mat=V.TER, n=10, aneis=((.8, 0), (1, .5), (.8, 1))); F.sul(V.MET, m - .4, m + .4, zm + .46, 2.38, 2.52, uv=NEGRO)
+        V.torno(F, m + s * .78, zm + .12, [(.24, 3.9), (.22, 4.35)], V.OUT, 7, AMA); V.torno(F, m + s * 1.06, zm + .12, [(.23, 4.2), (.2, 4.75)], V.OUT, 7, AMA); V.torno(F, m + s * 1.12, zm + .12, [(.19, 4.65), (.12, 5.15), (.02, 5.6)], V.OUT, 7, AMA)
+    F.caixa_de(V.MET, (30, 90, 155, 210), m - .13, zm + .3, m + .13, zm + .75, .62, base=2.75); V.moita(F, m, zm + .28, .52, .14, .3, 2.3, mat=V.TER, n=10, aneis=((.8, 0), (1, .5), (.8, 1))); F.sul(V.MET, m - .4, m + .4, zm + .46, 2.38, 2.52, uv=NEGRO)
     for u in (a + .5, a + 1.4, b - 1.4, b - .5): V.torno(F, u, zf + .24, [(.17, 2.18), (.13, 2.42), (.05, 2.55)], V.PED, 7)
     V.sombra(F, a, zf - 4.0, b, zf + .2, .25, .8)
 def porta_vila(F, q):

@@ -13,7 +13,7 @@ def altura(x, y):
 class Planta4:
     pass
 P = Planta4(); P.__dict__.update({k: getattr(P4, k) for k in dir(P4) if not k.startswith('__')}); P.altura = altura; P.ESCADA = P4.ESCADA; P.PREDIOS = P4.PREDIOS
-P.CASTANHEIROS = [q for q in P4.CASTANHEIROS if q != (116, 54)]; P.MUROS = P4.MUROS + [(48, 47, 48, 50), (48, 57, 48, 57)]; P.ITENS = [(9, 61), (31, 47), (33, 25), (69, 24), (59, 55), (79, 54), (113, 25), (120, 53)]
+P.CASTANHEIROS = [q for q in P4.CASTANHEIROS if q != (116, 54)]; P.MUROS = P4.MUROS + [(48, 46, 48, 50), (48, 57, 48, 57)]; P.ITENS = [(9, 61), (31, 47), (33, 25), (69, 24), (59, 55), (79, 54), (113, 25), (120, 53)]
 BOCAS = [(28, 28), (46, 13)]
 PLACAS = {1: (12, 61), 2: (31, 30), 3: (66, 43), 4: (79, 42), 5: (96, 43), 6: (119, 42), 7: (92, 26), 8: (61, 18)}
 # ---------- desenhos ----------
