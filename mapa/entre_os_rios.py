@@ -9,7 +9,8 @@ import aplicar, cores
 BASE = '/home/claude/hg/hg-engine/base/root/a/'
 def localizar(rom, narc, n):
     d = open(BASE + narc, 'rb').read(); s, e = narc_files(d)[n]; blob = d[s:e]
-    pos = rom.find(blob); assert pos >= 0 and rom.find(blob, pos + 1) < 0, (narc, n)
+    iguais = [i for i, (a, b) in enumerate(narc_files(d)) if d[a:b] == blob]; pos = -1      # pacotes iguais (duas zonas com as mesmas pecas): cada um tem o seu lugar, pela ordem
+    for _ in range(iguais.index(n) + 1): pos = rom.find(blob, pos + 1); assert pos >= 0, (narc, n)
     return pos
 def paleta(rom, pos, nome, regra, n=16):
     """regra(i, cor) -> cor nova ou None."""

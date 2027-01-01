@@ -229,11 +229,14 @@ def igreja_cal(F, q, azul=False):
     c = (t0 + t1) / 2; F.vao(SINO, c - .5, c + .5, zf + .08, 3.3, 4.4); F.vao(RELOGIO, c - .38, c + .38, zf + .08, 2.2, 2.95); F.vao(JCASA, c - .4, c + .4, zf + .08, .8, 1.5)
     for h_ in (3.06, 4.5): V.moldura(F, t0 - .05, t1 + .05, zf + .1, h_, h_ + .18, .13)
     F.piramide(t0 + .15, zf - 1.95, t1 - .15, zf - .05, 4.7, 6.2); V.sombra(F, a, zf - 5, t1, zf + .15, .22, .8)
+def _laje(F, cx, cz):
+    """laje grande da anta: um penedo achatado, todo fechado (o material antigo tinha frestas)."""
+    r, R3.ROCHA = R3.ROCHA, V.ROC; R3.fraga(F, cx, cz, 1.55, .85, .55, 1, base=1.3, n=11); R3.ROCHA = r; F.tampo(V.ROC, cx - 1.15, cz - .5, cx + 1.15, cz + .42, 1.72, uv=(0, 512, 0, 240))      # forro: as faces de cima deixavam um ou dois pixeis abertos
 def anta(F, x, y):
     """anta: esteios de granito encostados uns aos outros e uma laje enorme por cima. 3 x 2 mosaicos."""
     cx, cz = x + 1.5, y + 1.0
     for a, b, w, h in ((-.95, .5, .3, 1.35), (-.75, -.2, .34, 1.5), (0, -.5, .36, 1.5), (.75, -.2, .34, 1.5), (.95, .52, .3, 1.3)): V.torno(F, cx + a, cz + b, [(w * 1.15, 0), (w, .5), (w * .75, h)], V.PED, 7)
-    F.sul(V.MET, cx - .75, cx + .75, cz + .18, 0, 1.32, uv=NEGRO); V.moita(F, cx + .05, cz - .02, 1.5, .78, .5, 1.36, mat=V.PED, n=12, aneis=((.88, 0), (1, .4), (.82, .85))); V.torno(F, cx + 1.45, cz + .75, [(.2, 0), (.16, .3), (.05, .36)], V.PED, 6); V.sombra(F, cx - 1.25, cz - .6, cx + 1.3, cz + .8, .2, .5)
+    F.sul(V.MET, cx - .78, cx + .78, cz + .5, 0, 1.36, uv=NEGRO); _laje(F, cx + .05, cz - .02); V.torno(F, cx + 1.45, cz + .75, [(.2, 0), (.16, .3), (.05, .36)], V.PED, 6); V.sombra(F, cx - 1.25, cz - .6, cx + 1.3, cz + .8, .2, .5)
 def tunel(F, x, y):
     """encosta de rocha que sai da mata e tapa a linha: o comboio passa-lhe por dentro."""
     for a, b, r, z, h, k in ((.7, 1.2, 1.0, 1.3, 2.3, 1), (2.1, 1.0, 1.1, 1.2, 2.9, 4), (.75, 3.2, .95, 1.4, 3.3, 2), (2.2, 3.0, 1.2, 1.5, 3.8, 5), (.8, 5.2, .9, 1.3, 2.6, 7), (2.1, 5.4, 1.0, 1.1, 2.9, 3), (3.3, 1.5, 1.0, 1.1, 2.4, 6), (1.0, -.7, .95, 1.2, 1.9, 3), (1.1, -2.3, .85, 1.1, 1.4, 5), (1.0, -3.7, .7, .8, .9, 2)): R3.fraga(F, x + a, y + b, r, z, h, k, n=8)

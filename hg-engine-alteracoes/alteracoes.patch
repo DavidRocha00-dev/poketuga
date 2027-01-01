@@ -1,5 +1,5 @@
 diff --git a/bytereplacement b/bytereplacement
-index cf30b50c1..37b8f2a6a 100644
+index cf30b50c1..0c79624e4 100644
 --- a/bytereplacement
 +++ b/bytereplacement
 @@ -570,3 +570,137 @@ arm9 020701AC 08 E0
@@ -12,7 +12,7 @@ index cf30b50c1..37b8f2a6a 100644
 +0074 022276D2 0C
 +
 +# >>> mapa da regiao (feito por mapa/mapa_regiao.py)
-+0101 021F7372 84 00 19 03 11 00 0A 00 00 00 00 00 1C 1A 01 01
++0101 021F7372 84 00 19 03 11 00 0A 00 00 00 00 00 23 1A 01 01
 +0101 021F7382 3C 00 15 0E 12 00 0B 00 00 00 00 00 02 15 02 01
 +0101 021F7392 43 00 15 08 21 00 0C 00 00 00 00 00 05 15 01 02
 +0101 021F73A2 49 00 12 05 33 44 0D 00 00 00 00 00 09 15 05 05
@@ -22,17 +22,17 @@ index cf30b50c1..37b8f2a6a 100644
 +0101 021F73E2 57 00 1A 0C 22 00 11 00 00 00 00 00 1C 15 02 02
 +0101 021F73F2 4D 00 0E 0D 34 44 12 00 00 00 00 00 22 15 06 05
 +0101 021F7402 4B 00 0E 12 12 00 13 00 00 00 00 00 02 1A 02 01
-+0101 021F7412 21 00 15 0A 42 40 14 00 00 00 00 00 04 1A 02 04
-+0101 021F7422 22 00 13 08 22 00 15 00 00 00 00 00 06 1A 02 02
-+0101 021F7432 23 00 15 05 23 04 16 00 00 00 00 00 08 1A 03 02
-+0101 021F7442 28 00 18 03 24 04 17 00 00 00 00 00 0B 1A 04 02
-+0101 021F7452 2A 00 1C 05 42 40 18 00 00 00 00 00 0F 1A 02 04
-+0101 021F7462 2B 00 19 0A 24 04 19 00 00 00 00 00 11 1A 04 02
-+0101 021F7472 2C 00 17 0D 23 04 1A 00 00 00 00 00 15 1A 03 02
-+0101 021F7482 2E 00 12 0E 23 04 1B 00 00 00 00 00 18 1A 03 02
-+0101 021F7492 24 00 0F 10 21 00 1C 00 00 00 00 00 1B 1A 01 02
-+0101 021F74A2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
-+0101 021F74B2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
++0101 021F7412 4C 00 13 12 12 00 14 00 00 00 00 00 06 1A 02 01
++0101 021F7422 21 00 15 0A 42 40 15 00 00 00 00 00 08 1A 02 04
++0101 021F7432 22 00 13 08 22 00 16 00 00 00 00 00 0A 1A 02 02
++0101 021F7442 23 00 15 05 23 04 17 00 00 00 00 00 0C 1A 03 02
++0101 021F7452 28 00 18 03 24 04 18 00 00 00 00 00 0F 1A 04 02
++0101 021F7462 2A 00 1C 05 42 40 19 00 00 00 00 00 13 1A 02 04
++0101 021F7472 2B 00 19 0A 24 04 1A 00 00 00 00 00 15 1A 04 02
++0101 021F7482 2C 00 17 0D 23 04 1B 00 00 00 00 00 19 1A 03 02
++0101 021F7492 2E 00 12 0E 23 04 1C 00 00 00 00 00 1C 1A 03 02
++0101 021F74A2 24 00 0F 10 21 00 1D 00 00 00 00 00 1F 1A 01 02
++0101 021F74B2 25 00 10 12 13 04 1E 00 00 00 00 00 20 1A 03 01
 +0101 021F74C2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
 +0101 021F74D2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
 +0101 021F74E2 00 00 FF FF 00 00 0A 00 00 00 00 00 00 00 00 00
@@ -126,7 +126,7 @@ index cf30b50c1..37b8f2a6a 100644
 +0101 021F7A64 04 15 21 21 00 00 49 00 49 00 0D 00 12 03 06 15
 +0101 021F7A74 33 33 00 00 4A 00 4A 00 0E 00 18 03 0E 15 22 22
 +0101 021F7A84 00 00 4B 00 4B 00 0F 00 0E 10 00 1A 12 12 00 00
-+0101 021F7A94 4C 00 4C 00 10 FF C8 C8 23 18 23 45 11 00 4D 00
++0101 021F7A94 4C 00 4C 00 10 00 13 10 04 1A 12 12 00 00 4D 00
 +0101 021F7AA4 4D 00 11 00 0E 0B 1E 15 34 34 00 00 4E 00 4E 00
 +0101 021F7AB4 12 00 1C 01 12 15 22 22 00 00 57 00 57 00 13 00
 +0101 021F7AC4 1A 0A 1A 15 22 22 00 00 59 00 59 00 15 00 1D 07
@@ -141,7 +141,7 @@ index cf30b50c1..37b8f2a6a 100644
 +0100 021E5C50 FF
 +0101 021EA7BC FF
 diff --git a/data/Encounters.c b/data/Encounters.c
-index eb1fc309c..7b08e24d3 100644
+index eb1fc309c..361bf473e 100644
 --- a/data/Encounters.c
 +++ b/data/Encounters.c
 @@ -108,11 +108,11 @@ const EncounterData __data[] =
@@ -372,17 +372,17 @@ index eb1fc309c..7b08e24d3 100644
                  SPECIES_RATTATA,
                  SPECIES_SPINARAK,
 -                SPECIES_RATTATA,
--                SPECIES_HOOTHOOT,
                  SPECIES_HOOTHOOT,
-                 SPECIES_RATTATA,
+-                SPECIES_HOOTHOOT,
 -                SPECIES_RATTATA,
--                SPECIES_HOOTHOOT,
--                SPECIES_HOOTHOOT,
--                SPECIES_HOOTHOOT,
+                 SPECIES_RATTATA,
 +                SPECIES_BELLSPROUT,
 +                SPECIES_NIDORAN_F,
 +                SPECIES_NIDORAN_M,
                  SPECIES_HOOTHOOT,
+-                SPECIES_HOOTHOOT,
+-                SPECIES_HOOTHOOT,
+-                SPECIES_HOOTHOOT,
 +                SPECIES_ZUBAT,
 +                SPECIES_ZUBAT,
              },
@@ -764,13 +764,10 @@ index eb1fc309c..7b08e24d3 100644
          .landSlots = {
              .levels = {
 -                6, 7, 6, 7, 6, 6, 6, 6, 8, 4, 8, 4
-+                10, 11, 10, 11, 11, 12, 11, 12, 13, 11, 13, 12
++                26, 26, 26, 27, 27, 27, 26, 28, 27, 28, 28, 29
              },
              .speciesMorning = {
-+                SPECIES_MARILL,
-+                SPECIES_PIDGEY,
-+                SPECIES_WOOPER,
-                 SPECIES_HOPPIP,
+-                SPECIES_HOPPIP,
 -                SPECIES_RATTATA,
 -                SPECIES_HOPPIP,
 -                SPECIES_RATTATA,
@@ -782,19 +779,21 @@ index eb1fc309c..7b08e24d3 100644
 -                SPECIES_ZUBAT,
 -                SPECIES_HOPPIP,
 -                SPECIES_ZUBAT,
-+                SPECIES_YANMA,
-+                SPECIES_PSYDUCK,
-+                SPECIES_PIDGEY,
++                SPECIES_PIDGEOTTO,
++                SPECIES_GLOOM,
++                SPECIES_LOMBRE,
++                SPECIES_FURRET,
++                SPECIES_NUZLEAF,
 +                SPECIES_MARILL,
-+                SPECIES_NATU,
-+                SPECIES_YANMA,
-+                SPECIES_NATU,
-+                SPECIES_DRATINI,
++                SPECIES_PIDGEOTTO,
++                SPECIES_LOMBRE,
++                SPECIES_WEEPINBELL,
++                SPECIES_NUZLEAF,
++                SPECIES_ROSELIA,
++                SPECIES_SCYTHER,
              },
              .speciesDay = {
-+                SPECIES_MARILL,
-+                SPECIES_PIDGEY,
-                 SPECIES_HOPPIP,
+-                SPECIES_HOPPIP,
 -                SPECIES_RATTATA,
 -                SPECIES_HOPPIP,
 -                SPECIES_RATTATA,
@@ -806,18 +805,30 @@ index eb1fc309c..7b08e24d3 100644
 -                SPECIES_RATTATA,
 -                SPECIES_HOPPIP,
 -                SPECIES_RATTATA,
-+                SPECIES_PSYDUCK,
-+                SPECIES_YANMA,
-+                SPECIES_ODDISH,
-+                SPECIES_PIDGEY,
++                SPECIES_PIDGEOTTO,
++                SPECIES_GLOOM,
++                SPECIES_LOMBRE,
++                SPECIES_FURRET,
++                SPECIES_NUZLEAF,
 +                SPECIES_MARILL,
-+                SPECIES_NATU,
-+                SPECIES_YANMA,
-+                SPECIES_NATU,
-+                SPECIES_DRATINI,
++                SPECIES_PIDGEOTTO,
++                SPECIES_LOMBRE,
++                SPECIES_WEEPINBELL,
++                SPECIES_NUZLEAF,
++                SPECIES_ROSELIA,
++                SPECIES_SCYTHER,
              },
              .speciesNight = {
-+                SPECIES_WOOPER,
++                SPECIES_NOCTOWL,
++                SPECIES_GLOOM,
++                SPECIES_LOMBRE,
++                SPECIES_POLIWHIRL,
++                SPECIES_NUZLEAF,
++                SPECIES_VENONAT,
++                SPECIES_NOCTOWL,
++                SPECIES_LOMBRE,
++                SPECIES_VENOMOTH,
++                SPECIES_NUZLEAF,
                  SPECIES_ZUBAT,
 -                SPECIES_RATTATA,
 -                SPECIES_ZUBAT,
@@ -829,16 +840,8 @@ index eb1fc309c..7b08e24d3 100644
 -                SPECIES_ZUBAT,
 -                SPECIES_ZUBAT,
 -                SPECIES_ZUBAT,
-+                SPECIES_HOOTHOOT,
-+                SPECIES_WOOPER,
-                 SPECIES_ZUBAT,
-+                SPECIES_PSYDUCK,
-+                SPECIES_HOOTHOOT,
-+                SPECIES_MARILL,
-+                SPECIES_WOOPER,
-+                SPECIES_NATU,
-+                SPECIES_NATU,
-+                SPECIES_DRATINI,
+-                SPECIES_ZUBAT,
++                SPECIES_GOLBAT,
              },
          },
          .hoennSoundSpecies = {
@@ -851,11 +854,11 @@ index eb1fc309c..7b08e24d3 100644
 -            { 0, 0, SPECIES_NONE },
 -            { 0, 0, SPECIES_NONE },
 -            { 0, 0, SPECIES_NONE },
-+            { 12, 15, SPECIES_MARILL },
-+            { 12, 15, SPECIES_PSYDUCK },
-+            { 13, 16, SPECIES_WOOPER },
-+            { 14, 16, SPECIES_MARILL },
-+            { 14, 17, SPECIES_DRATINI },
++            { 25, 28, SPECIES_POLIWAG },
++            { 25, 28, SPECIES_MARILL },
++            { 26, 29, SPECIES_POLIWHIRL },
++            { 26, 29, SPECIES_PSYDUCK },
++            { 27, 30, SPECIES_GOLDUCK },
          },
          .rockSmashSlots = {
              { 0, 0, SPECIES_NONE },
@@ -867,11 +870,11 @@ index eb1fc309c..7b08e24d3 100644
 -            { 0, 0, SPECIES_NONE },
 -            { 0, 0, SPECIES_NONE },
 -            { 0, 0, SPECIES_NONE },
-+            { 9, 11, SPECIES_MAGIKARP },
-+            { 9, 11, SPECIES_MAGIKARP },
-+            { 10, 12, SPECIES_GOLDEEN },
-+            { 10, 12, SPECIES_MAGIKARP },
-+            { 10, 12, SPECIES_GOLDEEN },
++            { 11, 15, SPECIES_MAGIKARP },
++            { 11, 15, SPECIES_POLIWAG },
++            { 12, 15, SPECIES_GOLDEEN },
++            { 12, 16, SPECIES_BARBOACH },
++            { 13, 16, SPECIES_POLIWAG },
          },
          .goodRodSlots = {
 -            { 0, 0, SPECIES_NONE },
@@ -879,11 +882,11 @@ index eb1fc309c..7b08e24d3 100644
 -            { 0, 0, SPECIES_NONE },
 -            { 0, 0, SPECIES_NONE },
 -            { 0, 0, SPECIES_NONE },
-+            { 18, 20, SPECIES_GOLDEEN },
-+            { 18, 20, SPECIES_MAGIKARP },
-+            { 18, 20, SPECIES_GOLDEEN },
-+            { 20, 20, SPECIES_POLIWAG },
-+            { 20, 20, SPECIES_DRATINI },
++            { 22, 25, SPECIES_GOLDEEN },
++            { 22, 25, SPECIES_POLIWAG },
++            { 22, 25, SPECIES_CARVANHA },
++            { 23, 26, SPECIES_POLIWHIRL },
++            { 23, 26, SPECIES_CORPHISH },
          },
          .superRodSlots = {
 -            { 0, 0, SPECIES_NONE },
@@ -891,11 +894,11 @@ index eb1fc309c..7b08e24d3 100644
 -            { 0, 0, SPECIES_NONE },
 -            { 0, 0, SPECIES_NONE },
 -            { 0, 0, SPECIES_NONE },
-+            { 35, 40, SPECIES_GOLDEEN },
 +            { 35, 40, SPECIES_SEAKING },
 +            { 35, 40, SPECIES_POLIWHIRL },
-+            { 40, 40, SPECIES_GYARADOS },
-+            { 40, 40, SPECIES_DRAGONAIR },
++            { 35, 40, SPECIES_SHARPEDO },
++            { 38, 40, SPECIES_GYARADOS },
++            { 40, 40, SPECIES_CRAWDAUNT },
          },
          .landSwarm = SPECIES_HOPPIP,
          .surfSwarm = SPECIES_NONE,
@@ -1067,6 +1070,20 @@ index eb1fc309c..7b08e24d3 100644
 -                SPECIES_NONE,
 -                SPECIES_NONE,
 -                SPECIES_NONE,
+-            },
+-            .speciesDay = {
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
 +                SPECIES_LEDYBA,
 +                SPECIES_PIDGEOTTO,
 +                SPECIES_SENTRET,
@@ -1079,20 +1096,8 @@ index eb1fc309c..7b08e24d3 100644
 +                SPECIES_NATU,
 +                SPECIES_STANTLER,
 +                SPECIES_GIRAFARIG,
-             },
-             .speciesDay = {
--                SPECIES_NONE,
--                SPECIES_NONE,
--                SPECIES_NONE,
--                SPECIES_NONE,
--                SPECIES_NONE,
--                SPECIES_NONE,
--                SPECIES_NONE,
--                SPECIES_NONE,
--                SPECIES_NONE,
--                SPECIES_NONE,
--                SPECIES_NONE,
--                SPECIES_NONE,
++            },
++            .speciesDay = {
 +                SPECIES_PIDGEOTTO,
 +                SPECIES_SENTRET,
 +                SPECIES_FURRET,
@@ -1284,7 +1289,7 @@ index eb1fc309c..7b08e24d3 100644
              },
          },
          .hoennSoundSpecies = {
-@@ -3869,95 +3869,95 @@ const EncounterData __data[] =
+@@ -3869,36 +3869,36 @@ const EncounterData __data[] =
              SPECIES_SHINX,
          },
          .surfSlots = {
@@ -1341,47 +1346,37 @@ index eb1fc309c..7b08e24d3 100644
          },
          .landSwarm = SPECIES_SNUBBULL,
          .surfSwarm = SPECIES_NONE,
-         .nightFish = SPECIES_NONE,
-         .fishSwarm = SPECIES_NONE,
-     },
--
--    [ENCDATA_R39_ROUTE_39] = {
--        .rateWalk = 25,
+@@ -3908,56 +3908,56 @@ const EncounterData __data[] =
+ 
+     [ENCDATA_R39_ROUTE_39] = {
+         .rateWalk = 25,
 -        .rateSurf = 0,
--        .rateRockSmash = 0,
++        .rateSurf = 15,
+         .rateRockSmash = 0,
 -        .rateOldRod = 0,
 -        .rateGoodRod = 0,
 -        .rateSuperRod = 0,
--        .landSlots = {
--            .levels = {
--                16, 17, 16, 17, 16, 16, 16, 16, 15, 15, 15, 15
--            },
--            .speciesMorning = {
--                SPECIES_RATTATA,
--                SPECIES_RATICATE,
--                SPECIES_RATTATA,
--                SPECIES_RATICATE,
--                SPECIES_MAGNEMITE,
--                SPECIES_MAGNEMITE,
--                SPECIES_FARFETCHD,
--                SPECIES_FARFETCHD,
--                SPECIES_MILTANK,
--                SPECIES_TAUROS,
--                SPECIES_MILTANK,
--                SPECIES_TAUROS,
-+
-+    [ENCDATA_R39_ROUTE_39] = {
-+        .rateWalk = 25,
-+        .rateSurf = 15,
-+        .rateRockSmash = 0,
 +        .rateOldRod = 35,
 +        .rateGoodRod = 50,
 +        .rateSuperRod = 75,
-+        .landSlots = {
-+            .levels = {
+         .landSlots = {
+             .levels = {
+-                16, 17, 16, 17, 16, 16, 16, 16, 15, 15, 15, 15
 +                17, 17, 17, 18, 18, 18, 17, 19, 18, 19, 19, 20
-+            },
-+            .speciesMorning = {
+             },
+             .speciesMorning = {
+-                SPECIES_RATTATA,
+-                SPECIES_RATICATE,
+-                SPECIES_RATTATA,
+-                SPECIES_RATICATE,
+-                SPECIES_MAGNEMITE,
+-                SPECIES_MAGNEMITE,
+-                SPECIES_FARFETCHD,
+-                SPECIES_FARFETCHD,
+-                SPECIES_MILTANK,
+-                SPECIES_TAUROS,
+-                SPECIES_MILTANK,
+-                SPECIES_TAUROS,
 +                SPECIES_PIDGEOTTO,
 +                SPECIES_SKIPLOOM,
 +                SPECIES_SPEAROW,
@@ -1511,31 +1506,39 @@ index eb1fc309c..7b08e24d3 100644
  
      [ENCDATA_T26_OLIVINE_CITY] = {
 -        .rateWalk = 0,
-+        .rateWalk = 25,
-         .rateSurf = 15,
-         .rateRockSmash = 0,
+-        .rateSurf = 15,
+-        .rateRockSmash = 0,
 -        .rateOldRod = 25,
-+        .rateOldRod = 35,
-         .rateGoodRod = 50,
-         .rateSuperRod = 75,
-         .landSlots = {
-             .levels = {
+-        .rateGoodRod = 50,
+-        .rateSuperRod = 75,
+-        .landSlots = {
+-            .levels = {
 -                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+-            },
+-            .speciesMorning = {
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
++        .rateWalk = 25,
++        .rateSurf = 15,
++        .rateRockSmash = 0,
++        .rateOldRod = 35,
++        .rateGoodRod = 50,
++        .rateSuperRod = 75,
++        .landSlots = {
++            .levels = {
 +                21, 21, 21, 22, 22, 22, 21, 23, 22, 23, 23, 24
-             },
-             .speciesMorning = {
--                SPECIES_NONE,
--                SPECIES_NONE,
--                SPECIES_NONE,
--                SPECIES_NONE,
--                SPECIES_NONE,
--                SPECIES_NONE,
--                SPECIES_NONE,
--                SPECIES_NONE,
--                SPECIES_NONE,
--                SPECIES_NONE,
--                SPECIES_NONE,
--                SPECIES_NONE,
++            },
++            .speciesMorning = {
 +                SPECIES_PIDGEOTTO,
 +                SPECIES_WINGULL,
 +                SPECIES_FURRET,
@@ -1660,6 +1663,163 @@ index eb1fc309c..7b08e24d3 100644
          },
          .landSwarm = SPECIES_NONE,
          .surfSwarm = SPECIES_TENTACOOL,
+@@ -4507,57 +4507,57 @@ const EncounterData __data[] =
+     },
+ 
+     [ENCDATA_UNUSED_045_UNKNOWN_045] = {
+-        .rateWalk = 0,
+-        .rateSurf = 0,
++        .rateWalk = 25,
++        .rateSurf = 15,
+         .rateRockSmash = 0,
+-        .rateOldRod = 0,
+-        .rateGoodRod = 0,
+-        .rateSuperRod = 0,
++        .rateOldRod = 35,
++        .rateGoodRod = 50,
++        .rateSuperRod = 75,
+         .landSlots = {
+             .levels = {
+-                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
++                27, 27, 27, 28, 28, 28, 27, 29, 28, 29, 29, 30
+             },
+             .speciesMorning = {
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
++                SPECIES_PIDGEOTTO,
++                SPECIES_FURRET,
++                SPECIES_NUZLEAF,
++                SPECIES_SNUBBULL,
++                SPECIES_ROSELIA,
++                SPECIES_PIDGEOTTO,
++                SPECIES_STANTLER,
++                SPECIES_GLOOM,
++                SPECIES_NUZLEAF,
++                SPECIES_STANTLER,
++                SPECIES_ROSELIA,
++                SPECIES_PINSIR,
+             },
+             .speciesDay = {
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
++                SPECIES_PIDGEOTTO,
++                SPECIES_FURRET,
++                SPECIES_NUZLEAF,
++                SPECIES_SNUBBULL,
++                SPECIES_ROSELIA,
++                SPECIES_PIDGEOTTO,
++                SPECIES_STANTLER,
++                SPECIES_GLOOM,
++                SPECIES_NUZLEAF,
++                SPECIES_STANTLER,
++                SPECIES_ROSELIA,
++                SPECIES_PINSIR,
+             },
+             .speciesNight = {
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
+-                SPECIES_NONE,
++                SPECIES_NOCTOWL,
++                SPECIES_VENONAT,
++                SPECIES_NUZLEAF,
++                SPECIES_DUSKULL,
++                SPECIES_GLOOM,
++                SPECIES_NOCTOWL,
++                SPECIES_DUSKULL,
++                SPECIES_VENOMOTH,
++                SPECIES_STANTLER,
++                SPECIES_DUSKULL,
++                SPECIES_NOCTOWL,
++                SPECIES_VENOMOTH,
+             },
+         },
+         .hoennSoundSpecies = {
+@@ -4569,36 +4569,36 @@ const EncounterData __data[] =
+             SPECIES_NONE,
+         },
+         .surfSlots = {
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
++            { 26, 29, SPECIES_PSYDUCK },
++            { 26, 29, SPECIES_MARILL },
++            { 27, 30, SPECIES_PSYDUCK },
++            { 27, 30, SPECIES_GOLDUCK },
++            { 28, 31, SPECIES_GOLDUCK },
+         },
+         .rockSmashSlots = {
+             { 0, 0, SPECIES_NONE },
+             { 0, 0, SPECIES_NONE },
+         },
+         .oldRodSlots = {
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
++            { 11, 15, SPECIES_MAGIKARP },
++            { 11, 15, SPECIES_GOLDEEN },
++            { 12, 15, SPECIES_GOLDEEN },
++            { 12, 16, SPECIES_BARBOACH },
++            { 13, 16, SPECIES_GOLDEEN },
+         },
+         .goodRodSlots = {
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
++            { 22, 25, SPECIES_GOLDEEN },
++            { 22, 25, SPECIES_MAGIKARP },
++            { 22, 25, SPECIES_BARBOACH },
++            { 23, 26, SPECIES_CORPHISH },
++            { 23, 26, SPECIES_SEAKING },
+         },
+         .superRodSlots = {
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
+-            { 0, 0, SPECIES_NONE },
++            { 35, 40, SPECIES_SEAKING },
++            { 35, 40, SPECIES_WHISCASH },
++            { 35, 40, SPECIES_GOLDEEN },
++            { 38, 40, SPECIES_GYARADOS },
++            { 40, 40, SPECIES_MILOTIC },
+         },
+         .landSwarm = SPECIES_NONE,
+         .surfSwarm = SPECIES_NONE,
 @@ -5107,57 +5107,57 @@ const EncounterData __data[] =
      },
  
@@ -2894,7 +3054,7 @@ index 1cee48421..3d2c482f8 100644
          .shadowSize = 3,
      },
 diff --git a/data/Trainers.c b/data/Trainers.c
-index 73b4afe6a..fdf9e8d8c 100644
+index 73b4afe6a..db4b481c5 100644
 --- a/data/Trainers.c
 +++ b/data/Trainers.c
 @@ -658,7 +658,7 @@ const TrainerData sTrainerData[] = {
@@ -2962,22 +3122,22 @@ index 73b4afe6a..fdf9e8d8c 100644
          .party = {
              {
 -                .ivs = 0,
+-                .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 5,
+-                .species = SPECIES_MAGIKARP,
+-                .ballSeal = 0,
+-            },
+-            {
+-                .ivs = 0,
+-                .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 5,
+-                .species = SPECIES_MAGIKARP,
+-                .ballSeal = 0,
+-            },
+-            {
+-                .ivs = 0,
 +                .ivs = 20,
                  .abilitySlot = TRAINER_POKEMON_ABILITY_1,
--                .level = 5,
--                .species = SPECIES_MAGIKARP,
--                .ballSeal = 0,
--            },
--            {
--                .ivs = 0,
--                .abilitySlot = TRAINER_POKEMON_ABILITY_1,
--                .level = 5,
--                .species = SPECIES_MAGIKARP,
--                .ballSeal = 0,
--            },
--            {
--                .ivs = 0,
--                .abilitySlot = TRAINER_POKEMON_ABILITY_1,
 -                .level = 15,
 -                .species = SPECIES_MAGIKARP,
 +                .level = 25,
@@ -4034,15 +4194,15 @@ index 73b4afe6a..fdf9e8d8c 100644
          .party = {
              {
 -                .ivs = 0,
--                .abilitySlot = TRAINER_POKEMON_ABILITY_1,
++                .ivs = 20,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
 -                .level = 3,
 -                .species = SPECIES_BELLSPROUT,
 -                .ballSeal = 0,
 -            },
 -            {
 -                .ivs = 0,
-+                .ivs = 20,
-                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .abilitySlot = TRAINER_POKEMON_ABILITY_1,
 -                .level = 3,
 -                .species = SPECIES_BELLSPROUT,
 +                .level = 14,
@@ -4239,7 +4399,64 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -2430,35 +2416,42 @@ const TrainerData sTrainerData[] = {
+@@ -2392,7 +2378,7 @@ const TrainerData sTrainerData[] = {
+     },
+ 
+     [57] = {
+-        .name = "Ralph",
++        .name = "Gaspar",
+         .data = {
+             .trainerType = TRAINER_DATA_TYPE_NOTHING,
+             .trainerClass = TRAINERCLASS_FISHERMAN,
+@@ -2402,63 +2388,80 @@ const TrainerData sTrainerData[] = {
+         },
+         .party = {
+             {
+-                .ivs = 0,
++                .ivs = 20,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 10,
+-                .species = SPECIES_GOLDEEN,
++                .level = 26,
++                .species = SPECIES_POLIWHIRL,
++                .ballSeal = 0,
++            },
++            {
++                .ivs = 20,
++                .abilitySlot = TRAINER_POKEMON_ABILITY_1,
++                .level = 25,
++                .species = SPECIES_CARVANHA,
++                .ballSeal = 0,
++            },
++            {
++                .ivs = 20,
++                .abilitySlot = TRAINER_POKEMON_ABILITY_1,
++                .level = 27,
++                .species = SPECIES_SEAKING,
+                 .ballSeal = 0,
+             },
+         },
+         .text = {
+             {
+                 .type = TRMSG_INTRO,
+-                .text = "I’m really good at fishing, but I’m even\\nbetter at Pokémon!\\r",
++                .text = "Chiu! Assustas os peixes!\\rAgora vais ter de combater, para\\ncompensar.\\r",
+             },
+             {
+                 .type = TRMSG_LOSE,
+-                .text = "Tch! I tried to rush things...\\n",
++                .text = "Os peixes fugiram e tu ganhaste. Que\\ndia!\\n",
+             },
+             {
+                 .type = TRMSG_AFTER,
+-                .text = "Fishing is a lifelong passion.\\nPokémon are lifelong friends!\\n",
+-            },
+-            {
+-                .type = TRMSG_PHONE_REMATCH_INTRO,
+-                .text = "Oh look, a kid challenger!\\nThis old man ain’t losing today!\\r",
++                .text = "Na Pateira pesca-se melhor ao nascer\\ndo sol.\\n",
+             },
+         },
      },
  
      [58] = {
@@ -4290,7 +4507,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -2516,7 +2509,7 @@ const TrainerData sTrainerData[] = {
+@@ -2516,7 +2519,7 @@ const TrainerData sTrainerData[] = {
      },
  
      [60] = {
@@ -4299,7 +4516,7 @@ index 73b4afe6a..fdf9e8d8c 100644
          .data = {
              .trainerType = TRAINER_DATA_TYPE_NOTHING,
              .trainerClass = TRAINERCLASS_FISHERMAN,
-@@ -2528,30 +2521,30 @@ const TrainerData sTrainerData[] = {
+@@ -2528,130 +2531,119 @@ const TrainerData sTrainerData[] = {
              {
                  .ivs = 0,
                  .abilitySlot = TRAINER_POKEMON_ABILITY_1,
@@ -4309,11 +4526,10 @@ index 73b4afe6a..fdf9e8d8c 100644
                  .ballSeal = 0,
              },
              {
--                .ivs = 0,
+                 .ivs = 0,
 -                .abilitySlot = TRAINER_POKEMON_ABILITY_2,
 -                .level = 8,
 -                .species = SPECIES_POLIWAG,
-+                .ivs = 0,
 +                .abilitySlot = TRAINER_POKEMON_ABILITY_1,
 +                .level = 6,
 +                .species = SPECIES_MAGIKARP,
@@ -4338,7 +4554,62 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -2602,56 +2595,49 @@ const TrainerData sTrainerData[] = {
+ 
+     [61] = {
+-        .name = "Anthony",
++        .name = "Casimiro",
+         .data = {
+             .trainerType = TRAINER_DATA_TYPE_NOTHING,
+             .trainerClass = TRAINERCLASS_HIKER,
+             .items = { ITEM_NONE, ITEM_NONE, ITEM_NONE, ITEM_NONE },
+-            .aiFlags = F_PRIORITIZE_SUPER_EFFECTIVE | F_PRIORITIZE_DAMAGE,
++            .aiFlags = F_PRIORITIZE_SUPER_EFFECTIVE,
+             .battleType = SINGLE_BATTLE,
+         },
+         .party = {
+             {
+-                .ivs = 0,
++                .ivs = 20,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 11,
+-                .species = SPECIES_GEODUDE,
++                .level = 27,
++                .species = SPECIES_GRAVELER,
+                 .ballSeal = 0,
+             },
+             {
+-                .ivs = 0,
+-                .abilitySlot = TRAINER_POKEMON_ABILITY_2,
+-                .level = 11,
+-                .species = SPECIES_MACHOP,
++                .ivs = 20,
++                .abilitySlot = TRAINER_POKEMON_ABILITY_1,
++                .level = 27,
++                .species = SPECIES_NOSEPASS,
+                 .ballSeal = 0,
+             },
+         },
+         .text = {
+             {
+                 .type = TRMSG_INTRO,
+-                .text = "I came through the cave, but I still\\nhave plenty of energy left.\\r",
++                .text = "Esta anta tem cinco mil anos e eu\\nquase!\\rVamos lá ver quem aguenta mais.\\r",
+             },
+             {
+                 .type = TRMSG_LOSE,
+-                .text = "Whoa! You’ve got more zip than me!\\n",
++                .text = "As pedras ganham sempre. Eu, nem por\\nisso.\\n",
+             },
+             {
+                 .type = TRMSG_AFTER,
+-                .text = "We Hikers are at our best in\\nthe mountains.\\n",
+-            },
+-            {
+-                .type = TRMSG_PHONE_REMATCH_INTRO,
+-                .text = "All righty, then!\\nMy Pokémon and I are raring to go!\\r",
++                .text = "Cuidado nas subidas. Para a serra é\\npior!\\n",
+             },
+         },
      },
  
      [62] = {
@@ -4409,7 +4680,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -2980,55 +2966,48 @@ const TrainerData sTrainerData[] = {
+@@ -2980,55 +2972,48 @@ const TrainerData sTrainerData[] = {
      },
  
      [71] = {
@@ -4476,7 +4747,7 @@ index 73b4afe6a..fdf9e8d8c 100644
          .data = {
              .trainerType = TRAINER_DATA_TYPE_NOTHING,
              .trainerClass = TRAINERCLASS_BIRD_KEEPER_GS,
-@@ -3038,38 +3017,45 @@ const TrainerData sTrainerData[] = {
+@@ -3038,38 +3023,45 @@ const TrainerData sTrainerData[] = {
          },
          .party = {
              {
@@ -4530,7 +4801,7 @@ index 73b4afe6a..fdf9e8d8c 100644
          .data = {
              .trainerType = TRAINER_DATA_TYPE_NOTHING,
              .trainerClass = TRAINERCLASS_BIRD_KEEPER_GS,
-@@ -3079,101 +3065,73 @@ const TrainerData sTrainerData[] = {
+@@ -3079,150 +3071,122 @@ const TrainerData sTrainerData[] = {
          },
          .party = {
              {
@@ -4652,7 +4923,57 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -3220,9 +3178,9 @@ const TrainerData sTrainerData[] = {
+ 
+     [75] = {
+-        .name = "Elliot",
++        .name = "Duarte",
+         .data = {
+             .trainerType = TRAINER_DATA_TYPE_NOTHING,
+             .trainerClass = TRAINERCLASS_CAMPER,
+             .items = { ITEM_NONE, ITEM_NONE, ITEM_NONE, ITEM_NONE },
+-            .aiFlags = F_PRIORITIZE_SUPER_EFFECTIVE | F_EVALUATE_ATTACKS | F_EXPERT_ATTACKS,
++            .aiFlags = F_PRIORITIZE_SUPER_EFFECTIVE,
+             .battleType = SINGLE_BATTLE,
+         },
+         .party = {
+             {
+-                .ivs = 0,
++                .ivs = 20,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 13,
+-                .species = SPECIES_SANDSHREW,
++                .level = 26,
++                .species = SPECIES_NUZLEAF,
+                 .ballSeal = 0,
+             },
+             {
+-                .ivs = 0,
++                .ivs = 20,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 15,
+-                .species = SPECIES_MARILL,
++                .level = 26,
++                .species = SPECIES_LOMBRE,
+                 .ballSeal = 0,
+             },
+         },
+         .text = {
+             {
+                 .type = TRMSG_INTRO,
+-                .text = "I’m gonna show my girlfriend I’m\\nhot stuff!\\r",
++                .text = "Montei a tenda ao pé da lagoa. Os\\nmosquitos agradeceram!\\r",
+             },
+             {
+                 .type = TRMSG_LOSE,
+-                .text = "I wish you would have lost for me...\\n",
++                .text = "Perdi, e ainda por cima estou a\\ncoçar-me.\\n",
+             },
+             {
+                 .type = TRMSG_AFTER,
+-                .text = "I was humiliated in front of\\nmy girlfriend...\\n",
++                .text = "Leva repelente. Do dos mosquitos,\\ntambém.\\n",
+             },
+         },
      },
  
      [76] = {
@@ -4664,7 +4985,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              .trainerClass = TRAINERCLASS_PICNICKER,
              .items = { ITEM_NONE, ITEM_NONE, ITEM_NONE, ITEM_NONE },
              .aiFlags = F_PRIORITIZE_SUPER_EFFECTIVE,
-@@ -3230,26 +3188,32 @@ const TrainerData sTrainerData[] = {
+@@ -3230,32 +3194,38 @@ const TrainerData sTrainerData[] = {
          },
          .party = {
              {
@@ -4704,7 +5025,53 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -3470,49 +3434,42 @@ const TrainerData sTrainerData[] = {
+ 
+     [77] = {
+-        .name = "Kim",
++        .name = "Mafalda",
+         .data = {
+             .trainerType = TRAINER_DATA_TYPE_NOTHING,
+             .trainerClass = TRAINERCLASS_PICNICKER,
+@@ -3265,25 +3235,32 @@ const TrainerData sTrainerData[] = {
+         },
+         .party = {
+             {
+-                .ivs = 0,
++                .ivs = 20,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 15,
+-                .species = SPECIES_VULPIX,
++                .level = 27,
++                .species = SPECIES_GLOOM,
++                .ballSeal = 0,
++            },
++            {
++                .ivs = 20,
++                .abilitySlot = TRAINER_POKEMON_ABILITY_1,
++                .level = 28,
++                .species = SPECIES_ROSELIA,
+                 .ballSeal = 0,
+             },
+         },
+         .text = {
+             {
+                 .type = TRMSG_INTRO,
+-                .text = "Are you going to the Gym? Me, too!\\r",
++                .text = "Trouxe vitela de Lafões para o\\nlanche!\\rQuem ganhar fica com a maior fatia.\\r",
+             },
+             {
+                 .type = TRMSG_LOSE,
+-                .text = "Oh. I couldn’t win...\\n",
++                .text = "Pronto, a fatia é tua.\\n",
+             },
+             {
+                 .type = TRMSG_AFTER,
+-                .text = "The Gym Badges are pretty.\\nI collect them.\\n",
++                .text = "Isto come-se com arroz de forno.\\n",
+             },
+         },
+     },
+@@ -3470,49 +3447,42 @@ const TrainerData sTrainerData[] = {
      },
  
      [82] = {
@@ -4767,7 +5134,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -3545,28 +3502,42 @@ const TrainerData sTrainerData[] = {
+@@ -3545,28 +3515,42 @@ const TrainerData sTrainerData[] = {
      },
  
      [84] = {
@@ -4819,7 +5186,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -3664,110 +3635,117 @@ const TrainerData sTrainerData[] = {
+@@ -3664,110 +3648,117 @@ const TrainerData sTrainerData[] = {
      },
  
      [87] = {
@@ -4977,7 +5344,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -3942,9 +3920,9 @@ const TrainerData sTrainerData[] = {
+@@ -3942,9 +3933,9 @@ const TrainerData sTrainerData[] = {
      },
  
      [94] = {
@@ -4989,7 +5356,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              .trainerClass = TRAINERCLASS_SWIMMER_F,
              .items = { ITEM_NONE, ITEM_NONE, ITEM_NONE, ITEM_NONE },
              .aiFlags = F_PRIORITIZE_SUPER_EFFECTIVE,
-@@ -3952,34 +3930,32 @@ const TrainerData sTrainerData[] = {
+@@ -3952,34 +3943,32 @@ const TrainerData sTrainerData[] = {
          },
          .party = {
              {
@@ -5034,7 +5401,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -4823,7 +4799,7 @@ const TrainerData sTrainerData[] = {
+@@ -4823,7 +4812,7 @@ const TrainerData sTrainerData[] = {
          .text = {
              {
                  .type = TRMSG_INTRO,
@@ -5043,7 +5410,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
              {
                  .type = TRMSG_LOSE,
-@@ -4835,7 +4811,7 @@ const TrainerData sTrainerData[] = {
+@@ -4835,7 +4824,7 @@ const TrainerData sTrainerData[] = {
              },
              {
                  .type = TRMSG_PHONE_REMATCH_INTRO,
@@ -5052,7 +5419,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -5140,9 +5116,9 @@ const TrainerData sTrainerData[] = {
+@@ -5140,9 +5129,9 @@ const TrainerData sTrainerData[] = {
      },
  
      [122] = {
@@ -5064,17 +5431,16 @@ index 73b4afe6a..fdf9e8d8c 100644
              .trainerClass = TRAINERCLASS_FISHERMAN,
              .items = { ITEM_NONE, ITEM_NONE, ITEM_NONE, ITEM_NONE },
              .aiFlags = F_PRIORITIZE_SUPER_EFFECTIVE,
-@@ -5150,42 +5126,39 @@ const TrainerData sTrainerData[] = {
+@@ -5150,42 +5139,39 @@ const TrainerData sTrainerData[] = {
          },
          .party = {
              {
 -                .ivs = 0,
--                .abilitySlot = TRAINER_POKEMON_ABILITY_1,
++                .ivs = 20,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
 -                .level = 10,
 -                .species = SPECIES_MAGIKARP,
 -                .moves = { MOVE_SPLASH, MOVE_TACKLE, MOVE_NONE, MOVE_NONE },
-+                .ivs = 20,
-+                .abilitySlot = TRAINER_POKEMON_ABILITY_1,
 +                .level = 23,
 +                .species = SPECIES_GOLDEEN,
                  .ballSeal = 0,
@@ -5120,7 +5486,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -5324,7 +5297,7 @@ const TrainerData sTrainerData[] = {
+@@ -5324,7 +5310,7 @@ const TrainerData sTrainerData[] = {
      },
  
      [126] = {
@@ -5129,7 +5495,7 @@ index 73b4afe6a..fdf9e8d8c 100644
          .data = {
              .trainerType = TRAINER_DATA_TYPE_NOTHING,
              .trainerClass = TRAINERCLASS_FISHERMAN,
-@@ -5334,25 +5307,39 @@ const TrainerData sTrainerData[] = {
+@@ -5334,25 +5320,39 @@ const TrainerData sTrainerData[] = {
          },
          .party = {
              {
@@ -5175,7 +5541,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -6385,7 +6372,7 @@ const TrainerData sTrainerData[] = {
+@@ -6385,7 +6385,7 @@ const TrainerData sTrainerData[] = {
      },
  
      [152] = {
@@ -5184,7 +5550,7 @@ index 73b4afe6a..fdf9e8d8c 100644
          .data = {
              .trainerType = TRAINER_DATA_TYPE_NOTHING,
              .trainerClass = TRAINERCLASS_PICNICKER,
-@@ -6395,25 +6382,32 @@ const TrainerData sTrainerData[] = {
+@@ -6395,25 +6395,32 @@ const TrainerData sTrainerData[] = {
          },
          .party = {
              {
@@ -5223,7 +5589,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -6562,71 +6556,83 @@ const TrainerData sTrainerData[] = {
+@@ -6562,71 +6569,83 @@ const TrainerData sTrainerData[] = {
      },
  
      [156] = {
@@ -5331,7 +5697,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -6665,49 +6671,42 @@ const TrainerData sTrainerData[] = {
+@@ -6665,49 +6684,42 @@ const TrainerData sTrainerData[] = {
      },
  
      [159] = {
@@ -5394,7 +5760,65 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -10201,10 +10200,10 @@ const TrainerData sTrainerData[] = {
+@@ -8808,7 +8820,7 @@ const TrainerData sTrainerData[] = {
+     },
+ 
+     [217] = {
+-        .name = "Denis",
++        .name = "Bernardo",
+         .data = {
+             .trainerType = TRAINER_DATA_TYPE_NOTHING,
+             .trainerClass = TRAINERCLASS_BIRD_KEEPER_GS,
+@@ -8818,39 +8830,32 @@ const TrainerData sTrainerData[] = {
+         },
+         .party = {
+             {
+-                .ivs = 50,
+-                .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 18,
+-                .species = SPECIES_SPEAROW,
+-                .ballSeal = 0,
+-            },
+-            {
+-                .ivs = 50,
++                .ivs = 20,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 20,
+-                .species = SPECIES_FEAROW,
++                .level = 28,
++                .species = SPECIES_SWELLOW,
+                 .ballSeal = 0,
+             },
+             {
+-                .ivs = 50,
++                .ivs = 20,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 18,
+-                .species = SPECIES_SPEAROW,
++                .level = 28,
++                .species = SPECIES_NOCTOWL,
+                 .ballSeal = 0,
+             },
+         },
+         .text = {
+             {
+                 .type = TRMSG_INTRO,
+-                .text = "We’re pretty high up here. My bird\\nPokémon are in prime form.\\r",
++                .text = "Os meus pássaros já avistaram Viseu.\\rE já te avistaram a ti!\\r",
+             },
+             {
+                 .type = TRMSG_LOSE,
+-                .text = "Oops...\\nThey crashed...\\n",
++                .text = "Asas caídas, hoje.\\n",
+             },
+             {
+                 .type = TRMSG_AFTER,
+-                .text = "My bird Pokémon trained in Cianwood.\\nSince I’ve lost, maybe we’ll go across\\fthe sea.\\n",
++                .text = "É já ali! Vê-se a Sé lá no alto.\\n",
+             },
+         },
+     },
+@@ -10201,10 +10206,10 @@ const TrainerData sTrainerData[] = {
      },
  
      [249] = {
@@ -5407,7 +5831,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              .items = { ITEM_NONE, ITEM_NONE, ITEM_NONE, ITEM_NONE },
              .aiFlags = F_PRIORITIZE_SUPER_EFFECTIVE,
              .battleType = SINGLE_BATTLE,
-@@ -10221,22 +10220,22 @@ const TrainerData sTrainerData[] = {
+@@ -10221,22 +10226,22 @@ const TrainerData sTrainerData[] = {
                  .ivs = 0,
                  .abilitySlot = TRAINER_POKEMON_ABILITY_1,
                  .level = 3,
@@ -5434,7 +5858,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -10289,44 +10288,49 @@ const TrainerData sTrainerData[] = {
+@@ -10289,44 +10294,49 @@ const TrainerData sTrainerData[] = {
      },
  
      [251] = {
@@ -5499,7 +5923,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -12870,7 +12874,7 @@ const TrainerData sTrainerData[] = {
+@@ -12870,7 +12880,7 @@ const TrainerData sTrainerData[] = {
      },
  
      [300] = {
@@ -5508,7 +5932,7 @@ index 73b4afe6a..fdf9e8d8c 100644
          .data = {
              .trainerType = TRAINER_DATA_TYPE_NOTHING,
              .trainerClass = TRAINERCLASS_BIRD_KEEPER_GS,
-@@ -12880,16 +12884,23 @@ const TrainerData sTrainerData[] = {
+@@ -12880,16 +12890,23 @@ const TrainerData sTrainerData[] = {
          },
          .party = {
              {
@@ -5537,7 +5961,7 @@ index 73b4afe6a..fdf9e8d8c 100644
                  .species = SPECIES_FEAROW,
                  .ballSeal = 0,
              },
-@@ -12897,15 +12908,15 @@ const TrainerData sTrainerData[] = {
+@@ -12897,15 +12914,15 @@ const TrainerData sTrainerData[] = {
          .text = {
              {
                  .type = TRMSG_INTRO,
@@ -5556,7 +5980,55 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -13693,7 +13704,7 @@ const TrainerData sTrainerData[] = {
+@@ -13273,7 +13290,7 @@ const TrainerData sTrainerData[] = {
+     },
+ 
+     [310] = {
+-        .name = "Harris",
++        .name = "Rodrigo",
+         .data = {
+             .trainerType = TRAINER_DATA_TYPE_NOTHING,
+             .trainerClass = TRAINERCLASS_BIKER,
+@@ -13283,25 +13300,32 @@ const TrainerData sTrainerData[] = {
+         },
+         .party = {
+             {
+-                .ivs = 0,
++                .ivs = 20,
+                 .abilitySlot = TRAINER_POKEMON_ABILITY_1,
+-                .level = 45,
+-                .species = SPECIES_FLAREON,
++                .level = 27,
++                .species = SPECIES_MIGHTYENA,
++                .ballSeal = 0,
++            },
++            {
++                .ivs = 20,
++                .abilitySlot = TRAINER_POKEMON_ABILITY_1,
++                .level = 27,
++                .species = SPECIES_MACHOKE,
+                 .ballSeal = 0,
+             },
+         },
+         .text = {
+             {
+                 .type = TRMSG_INTRO,
+-                .text = "The cops shut down our Underground\\nPath! That really annoys me!\\r",
++                .text = "A ecopista é para andar devagar.\\rMas ninguém disse nada sobre\\ncombater depressa!\\r",
+             },
+             {
+                 .type = TRMSG_LOSE,
+-                .text = "F-forgive me!\\n",
++                .text = "Furei!\\n",
+             },
+             {
+                 .type = TRMSG_AFTER,
+-                .text = "Wiped out by some punk from Johto...\\n",
++                .text = "Vou a pé. Faz bem às pernas.\\n",
+             },
+         },
+     },
+@@ -13693,7 +13717,7 @@ const TrainerData sTrainerData[] = {
      },
  
      [320] = {
@@ -5565,7 +6037,7 @@ index 73b4afe6a..fdf9e8d8c 100644
          .data = {
              .trainerType = TRAINER_DATA_TYPE_NOTHING,
              .trainerClass = TRAINERCLASS_FISHERMAN,
-@@ -13703,32 +13714,39 @@ const TrainerData sTrainerData[] = {
+@@ -13703,32 +13727,39 @@ const TrainerData sTrainerData[] = {
          },
          .party = {
              {
@@ -5614,7 +6086,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -13782,7 +13800,7 @@ const TrainerData sTrainerData[] = {
+@@ -13782,7 +13813,7 @@ const TrainerData sTrainerData[] = {
      },
  
      [322] = {
@@ -5623,7 +6095,7 @@ index 73b4afe6a..fdf9e8d8c 100644
          .data = {
              .trainerType = TRAINER_DATA_TYPE_NOTHING,
              .trainerClass = TRAINERCLASS_FISHERMAN,
-@@ -13792,39 +13810,39 @@ const TrainerData sTrainerData[] = {
+@@ -13792,39 +13823,39 @@ const TrainerData sTrainerData[] = {
          },
          .party = {
              {
@@ -5675,7 +6147,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -14754,7 +14772,7 @@ const TrainerData sTrainerData[] = {
+@@ -14754,7 +14785,7 @@ const TrainerData sTrainerData[] = {
      },
  
      [349] = {
@@ -5684,7 +6156,7 @@ index 73b4afe6a..fdf9e8d8c 100644
          .data = {
              .trainerType = TRAINER_DATA_TYPE_NOTHING,
              .trainerClass = TRAINERCLASS_POKEFAN_M,
-@@ -14764,66 +14782,38 @@ const TrainerData sTrainerData[] = {
+@@ -14764,66 +14795,38 @@ const TrainerData sTrainerData[] = {
          },
          .party = {
              {
@@ -5761,7 +6233,7 @@ index 73b4afe6a..fdf9e8d8c 100644
          .data = {
              .trainerType = TRAINER_DATA_TYPE_NOTHING,
              .trainerClass = TRAINERCLASS_POKEFAN_M,
-@@ -14833,39 +14823,32 @@ const TrainerData sTrainerData[] = {
+@@ -14833,39 +14836,32 @@ const TrainerData sTrainerData[] = {
          },
          .party = {
              {
@@ -5810,7 +6282,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -15143,42 +15126,42 @@ const TrainerData sTrainerData[] = {
+@@ -15143,42 +15139,42 @@ const TrainerData sTrainerData[] = {
      },
  
      [357] = {
@@ -5865,7 +6337,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -15467,49 +15450,42 @@ const TrainerData sTrainerData[] = {
+@@ -15467,49 +15463,42 @@ const TrainerData sTrainerData[] = {
      },
  
      [365] = {
@@ -5927,7 +6399,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -17309,9 +17285,9 @@ const TrainerData sTrainerData[] = {
+@@ -17309,9 +17298,9 @@ const TrainerData sTrainerData[] = {
      },
  
      [410] = {
@@ -5939,7 +6411,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              .trainerClass = TRAINERCLASS_SAILOR,
              .items = { ITEM_NONE, ITEM_NONE, ITEM_NONE, ITEM_NONE },
              .aiFlags = F_PRIORITIZE_SUPER_EFFECTIVE,
-@@ -17319,26 +17295,32 @@ const TrainerData sTrainerData[] = {
+@@ -17319,26 +17308,32 @@ const TrainerData sTrainerData[] = {
          },
          .party = {
              {
@@ -5980,7 +6452,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -22629,127 +22611,124 @@ const TrainerData sTrainerData[] = {
+@@ -22629,127 +22624,124 @@ const TrainerData sTrainerData[] = {
      },
  
      [546] = {
@@ -6148,7 +6620,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -22818,90 +22797,83 @@ const TrainerData sTrainerData[] = {
+@@ -22818,90 +22810,83 @@ const TrainerData sTrainerData[] = {
      },
  
      [550] = {
@@ -6262,7 +6734,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -23043,7 +23015,7 @@ const TrainerData sTrainerData[] = {
+@@ -23043,7 +23028,7 @@ const TrainerData sTrainerData[] = {
      },
  
      [555] = {
@@ -6271,7 +6743,7 @@ index 73b4afe6a..fdf9e8d8c 100644
          .data = {
              .trainerType = TRAINER_DATA_TYPE_NOTHING,
              .trainerClass = TRAINERCLASS_BIRD_KEEPER_GS,
-@@ -23053,38 +23025,38 @@ const TrainerData sTrainerData[] = {
+@@ -23053,38 +23038,38 @@ const TrainerData sTrainerData[] = {
          },
          .party = {
              {
@@ -6320,7 +6792,7 @@ index 73b4afe6a..fdf9e8d8c 100644
          .data = {
              .trainerType = TRAINER_DATA_TYPE_NOTHING,
              .trainerClass = TRAINERCLASS_BIRD_KEEPER_GS,
-@@ -23094,32 +23066,39 @@ const TrainerData sTrainerData[] = {
+@@ -23094,32 +23079,39 @@ const TrainerData sTrainerData[] = {
          },
          .party = {
              {
@@ -6369,7 +6841,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -23188,7 +23167,7 @@ const TrainerData sTrainerData[] = {
+@@ -23188,7 +23180,7 @@ const TrainerData sTrainerData[] = {
      },
  
      [558] = {
@@ -6378,7 +6850,7 @@ index 73b4afe6a..fdf9e8d8c 100644
          .data = {
              .trainerType = TRAINER_DATA_TYPE_NOTHING,
              .trainerClass = TRAINERCLASS_FISHERMAN,
-@@ -23198,43 +23177,25 @@ const TrainerData sTrainerData[] = {
+@@ -23198,43 +23190,25 @@ const TrainerData sTrainerData[] = {
          },
          .party = {
              {
@@ -6428,7 +6900,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -23309,79 +23270,82 @@ const TrainerData sTrainerData[] = {
+@@ -23309,79 +23283,82 @@ const TrainerData sTrainerData[] = {
      },
  
      [560] = {
@@ -6532,7 +7004,7 @@ index 73b4afe6a..fdf9e8d8c 100644
          .data = {
              .trainerType = TRAINER_DATA_TYPE_NOTHING,
              .trainerClass = TRAINERCLASS_PICNICKER,
-@@ -23391,31 +23355,38 @@ const TrainerData sTrainerData[] = {
+@@ -23391,31 +23368,38 @@ const TrainerData sTrainerData[] = {
          },
          .party = {
              {
@@ -6578,7 +7050,7 @@ index 73b4afe6a..fdf9e8d8c 100644
          .data = {
              .trainerType = TRAINER_DATA_TYPE_NOTHING,
              .trainerClass = TRAINERCLASS_PICNICKER,
-@@ -23425,25 +23396,32 @@ const TrainerData sTrainerData[] = {
+@@ -23425,25 +23409,32 @@ const TrainerData sTrainerData[] = {
          },
          .party = {
              {
@@ -6617,7 +7089,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -23532,82 +23510,76 @@ const TrainerData sTrainerData[] = {
+@@ -23532,82 +23523,76 @@ const TrainerData sTrainerData[] = {
      },
  
      [566] = {
@@ -6727,7 +7199,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -23760,7 +23732,7 @@ const TrainerData sTrainerData[] = {
+@@ -23760,7 +23745,7 @@ const TrainerData sTrainerData[] = {
      },
  
      [571] = {
@@ -6736,7 +7208,7 @@ index 73b4afe6a..fdf9e8d8c 100644
          .data = {
              .trainerType = TRAINER_DATA_TYPE_NOTHING,
              .trainerClass = TRAINERCLASS_POKEFAN,
-@@ -23770,32 +23742,32 @@ const TrainerData sTrainerData[] = {
+@@ -23770,32 +23755,32 @@ const TrainerData sTrainerData[] = {
          },
          .party = {
              {
@@ -6778,7 +7250,7 @@ index 73b4afe6a..fdf9e8d8c 100644
              },
          },
      },
-@@ -23836,7 +23808,7 @@ const TrainerData sTrainerData[] = {
+@@ -23836,7 +23821,7 @@ const TrainerData sTrainerData[] = {
      },
  
      [573] = {
@@ -6787,7 +7259,7 @@ index 73b4afe6a..fdf9e8d8c 100644
          .data = {
              .trainerType = TRAINER_DATA_TYPE_NOTHING,
              .trainerClass = TRAINERCLASS_BIKER,
-@@ -23846,32 +23818,39 @@ const TrainerData sTrainerData[] = {
+@@ -23846,32 +23831,39 @@ const TrainerData sTrainerData[] = {
          },
          .party = {
              {

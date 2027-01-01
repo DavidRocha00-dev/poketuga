@@ -10,7 +10,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__)); HG = '/home/claude/hg/hg-engi
 CIDADES = {60: ('Entre-os-Rios', 21, 14, 2, 1, 'A vila onde o Tâmega encontra\\no Douro. É aqui que tudo começa.'), 67: ('Guimarães', 21, 8, 1, 2, 'O berço da nação, à sombra\\ndo castelo.'),
            73: ('Braga', 18, 5, 3, 3, 'Cidade de muitas igrejas, com um\\nescadório que nunca mais acaba.'), 74: ('Vila Real', 24, 5, 2, 2, 'Cidade alta, à beira das escarpas\\ndo Corgo e da serra do Alvão.'),
            78: ('Bragança', 28, 3, 2, 2, 'Lá no alto, dentro das muralhas,\\nos Caretos ainda andam à solta.'), 89: ('Miranda do Douro', 29, 9, 2, 2, 'Terra de fronteira, por cima\\ndas arribas do Douro.'),
-           87: ('Peso da Régua', 26, 12, 2, 2, 'O cais do vinho, no meio\\ndos socalcos.'), 77: ('Porto', 14, 13, 4, 3, 'A cidade das pontes, da Ribeira\\nàs caves de Gaia.'), 75: ('Aveiro', 14, 18, 2, 1, 'Ruas de água, moliceiros, sal\\ne casas às riscas.')}
+           87: ('Peso da Régua', 26, 12, 2, 2, 'O cais do vinho, no meio\\ndos socalcos.'), 77: ('Porto', 14, 13, 4, 3, 'A cidade das pontes, da Ribeira\\nàs caves de Gaia.'), 75: ('Aveiro', 14, 18, 2, 1, 'Ruas de água, moliceiros, sal\\ne casas às riscas.'), 76: ('Viseu', 19, 18, 2, 1, 'A cidade de Viriato, com a Sé\\nno alto e a feira em baixo.')}
 # cabecalho: (retangulo, percurso, frase)
 ROTAS = {33: ((21, 10, 2, 4), [(21.5, 9.5), (21.5, 11.5), (22.5, 11.5), (22.5, 14.5)], 'A primeira caminhada: rio, quinta\\ne muita erva alta.'),
          34: ((19, 8, 2, 2), [(21.5, 9.5), (20.5, 9.5), (20.5, 7.5)], 'Um caminho curto, junto às termas\\ndas Taipas.'),
@@ -20,10 +20,11 @@ ROTAS = {33: ((21, 10, 2, 4), [(21.5, 9.5), (21.5, 11.5), (22.5, 11.5), (22.5, 1
          43: ((25, 10, 4, 2), [(29.5, 10.5), (27.5, 10.5), (27.5, 11.5), (26.5, 11.5), (26.5, 12.5)], 'Das amendoeiras lá de cima\\naté às vinhas do vale.'),
          44: ((23, 13, 3, 2), [(26.5, 13.5), (24.5, 13.5), (24.5, 14.5), (22.5, 14.5)], 'A estrada do Douro, entre\\na linha do comboio e o rio.'),
          46: ((18, 14, 3, 2), [(21.5, 14.5), (20.5, 14.5), (20.5, 15.5), (18.5, 15.5), (18.5, 14.5), (17.5, 14.5)], 'Barragem, lousa e filigrana.\\nO Porto já está perto.'),
-         36: ((15, 16, 1, 2), [(15.5, 15.5), (15.5, 18.5)], 'Sempre à beira do mar, entre\\nbarracas e passadiços.')}
-CELULAS = {36: [(15, 14), (15, 15)], 75: [(14, 16), (15, 16)]}            # segundo mapa do jogo: celulas (coluna, linha) do mapa principal por baixo destes desenhos
+         36: ((15, 16, 1, 2), [(15.5, 15.5), (15.5, 18.5)], 'Sempre à beira do mar, entre\\nbarracas e passadiços.'),
+         37: ((16, 18, 3, 1), [(15.5, 18.5), (19.5, 18.5)], 'O vale do Vouga, da lagoa\\nàs termas.')}
+CELULAS = {36: [(15, 14), (15, 15)], 75: [(14, 16), (15, 16)], 37: [(16, 16), (17, 16), (18, 16)], 76: [(19, 16), (20, 16)]}            # segundo mapa do jogo: celulas (coluna, linha) do mapa principal por baixo destes desenhos
 SITIOS = {132: ('Tresminas', 25, 3, 'Minas de ouro do tempo\\ndos romanos.')}
-VOO = {60: 11, 67: 12, 73: 13, 74: 14, 77: 0, 75: 15, 78: 18, 87: 0, 89: 20}
+VOO = {60: 11, 67: 12, 73: 13, 74: 14, 77: 0, 75: 15, 76: 16, 78: 18, 87: 0, 89: 20}
 TRANSP, OUT, BR = 0, 16, 10; CX, CY = 64, 64
 LARG = 47; ALT = 20
 def rect(im, x0, y0, x1, y1, c): im[int(y0):int(y1), int(x0):int(x1)] = c
@@ -87,7 +88,7 @@ def ponto(im, x, y):
 def base():
     im, D, S = terreno()
     for x, y, k in ((22.2, 2.3, 1.1), (23.2, 9.7, .8), (33.2, 3.6, 1.0), (35.6, 10.4, 1.2), (32.0, 18.7, 1.0), (19.6, 2.4, .8), (38.5, 6.2, .9)): monte(im, x, y, k)
-    for x, y in ((15.6, 4.6), (16.4, 5.3), (15.2, 9.6), (16.1, 10.2), (16.9, 9.4), (17.2, 11.3), (19.3, 12.1), (24.3, 8.0), (25.3, 8.4), (19.0, 18.1), (17.6, 18.4), (26.6, 17.4), (27.5, 17.7), (26.6, 7.6), (32.3, 1.4), (24.9, 12.1), (20.2, 11.4), (15.2, 6.9), (30.6, 14.6), (16.9, 17.5)):
+    for x, y in ((15.6, 4.6), (16.4, 5.3), (15.2, 9.6), (16.1, 10.2), (16.9, 9.4), (17.2, 11.3), (19.3, 12.1), (24.3, 8.0), (25.3, 8.4), (22.4, 17.6), (26.6, 17.4), (27.5, 17.7), (26.6, 7.6), (32.3, 1.4), (24.9, 12.1), (20.2, 11.4), (15.2, 6.9), (30.6, 14.6), (16.9, 17.5)):
         if D[int(y * 8), int(x * 8)] > 5: arvore(im, x, y)
     f = im.shape; m = np.zeros(f, bool); n = np.zeros(f, bool)
     for _, p, _ in ROTAS.values(): m |= faixa(p, 4, f); n |= faixa(p, 2, f)
@@ -160,7 +161,7 @@ def aplica():
     R += CODIGO
     s = open(HG + 'bytereplacement').read(); m = '\n# >>> mapa da regiao (feito por mapa/mapa_regiao.py)\n'; s = s.split(m)[0].rstrip('\n') + '\n'; open(HG + 'bytereplacement', 'w').write(s + m + '\n'.join(R) + '\n')
     t = open('/home/claude/hg/portugal/texto/orig_273.txt', encoding='utf-8', newline='').read().split('\r\n')
-    for k, x in {0: 'Portugal', 1: 'Portugal', 4: 'Para onde queres ir?', 5: 'Voar até {STRVAR_1 4, 0, 0}?', 6: 'Fechar', 7: 'Voar', 8: 'Sair', **FRASES}.items(): t[k] = x
+    for k, x in {0: 'Mapa', 1: 'Mapa', 4: 'Para onde queres ir?', 5: 'Voar até {STRVAR_1 4, 0, 0}?', 6: 'Fechar', 7: 'Voar', 8: 'Sair', **FRASES}.items(): t[k] = x
     open(HG + 'data/text/custom/273.txt', 'w', encoding='utf-8', newline='').write('\r\n'.join(t))
 CODIGO = ['0100 021E5C50 FF',       # todas as celulas sao da mesma regiao (Kanto comecava na coluna 22)
           '0101 021EA7BC FF']       # e nenhuma terra fica escondida por Kanto estar fechado

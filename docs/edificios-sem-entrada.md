@@ -62,6 +62,9 @@ Edifícios que já existem no jogo mas onde ainda não se entra: carregar em A n
 | 56 | Aveiro | Sé de Aveiro | "A porta está fechada." | (44, 58) |
 | 57 | Aveiro | Estação, com azulejos | "Os comboios ainda não andam." | (85, 58) |
 | 58 | Aveiro | Farol da Barra | "Está fechado. O faroleiro dorme de dia." | (16, 59) |
+| 59 | Viseu | Sé de Viseu | "Está fechada até à missa." | (39, 14) |
+| 60 | Viseu | Igreja da Misericórdia | "A porta está fechada." | (68, 14) |
+| 61 | Viseu | Câmara Municipal | "Um papel diz: voltamos em outubro." | (43, 49) |
 
 Na Rota 3 não há nenhum: abrem as duas casas de passagem, a Casa do Penedo, o abrigo do pastor e a gruta. Na Rota 1 e na Rota 2 não há nenhum: abrem as quatro casas de passagem, a quinta e as termas. Em Braga abrem o Centro, a loja, o ginásio e as seis casas. Em Vila Real abrem o Centro, a loja, o Palácio de Mateus, a casa de passagem da Rota 4 e sete casas.
 
@@ -71,4 +74,6 @@ Em Miranda abrem o Centro, a loja, as duas casas e a artesã das capas. Na Régu
 
 No Porto abrem o Centro, a loja, o ginásio, a Estação de São Bento, a Lello, o Majestic, o Bolhão, cinco casas, uma casa da Ribeira, as caves e as casas de passagem.
 
-Na Rota 9 abrem a casa de pescadores de Espinho, a casa de azulejos de Ovar e as duas casas de passagem. Em Aveiro abrem o Centro, a loja, o ginásio, o Museu Arte Nova, a confeitaria, o mercado, a Capela de São Gonçalinho, o Museu de Santa Joana, as cinco casas da Costa Nova e mais oito casas. A casa de passagem da Rota 10 tem a saída fechada.
+Na Rota 9 abrem a casa de pescadores de Espinho, a casa de azulejos de Ovar e as duas casas de passagem. Em Aveiro abrem o Centro, a loja, o ginásio, o Museu Arte Nova, a confeitaria, o mercado, a Capela de São Gonçalinho, o Museu de Santa Joana, as cinco casas da Costa Nova e mais oito casas.
+
+Na Rota 10 abrem a antiga estação do Vouga, as termas e as duas casas de passagem. Em Viseu abrem o Centro, a loja, o Museu Grão Vasco, o oleiro e seis casas. A casa de passagem da Rota 11 tem a saída fechada.

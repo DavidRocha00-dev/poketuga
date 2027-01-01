@@ -18,7 +18,7 @@ PREDIOS = [dict(n=1, tipo='passagem', nome='Casa de passagem da Rota 10', x=0, y
 CALCADA += [(54, 39, 67, 40), (40, 38, 51, 39), (70, 38, 79, 39)]
 CASTANHEIROS = [(88, 36), (93, 30), (86, 23)]
 FIGURAS = [('viriato', 14, 20), ('cruzeiro', 60, 18), ('roda', 64, 57), ('barraca', 72, 55), ('barraca', 78, 55), ('barraca', 72, 60), ('barraca', 78, 60)]
-ITENS = [(11, 24), (74, 22), (93, 35), (30, 48 - 20 + 10), (87, 60)]
+ITENS = [(13, 23), (74, 22), (93, 35), (30, 48 - 20 + 10), (87, 60)]
 PONTOS = [(7, 'Adro da Sé', 44, 18), (10, 'Rossio, com o painel de azulejos', 34, 52), (11, 'Rua Direita', 53, 42), (13, 'Feira de São Mateus, com roda gigante', 68, 60), (14, 'Mata do Fontelo: lago e erva alta', 84, 34), (16, 'Cava de Viriato: muralha de terra com a estátua', 14, 27)]
 INICIO = (6, 51); SAIDA = (89, 19)
 def altura(x, y): return None if (24 <= y <= 26 and 28 <= x <= 77) else 1 if (y <= 23 and 28 <= x <= 77) else 0
