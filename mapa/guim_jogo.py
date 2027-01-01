@@ -512,7 +512,7 @@ for q_ in ((BR.CX + c, BR.CY + r) for c in range(3) for r in range(3)): REAIS[q_
 VISTOS = set((R3.CX + c, R3.CY + r) for c, r in R3.VIZ) | set((VR.CX + c, VR.CY + r) for c, r in VR.VIZ); VISTOS -= set(REAIS)      # o que ja se via das zonas feitas antes fica
 for md in ato1.MODULOS:
     for z in md.ZONAS:
-        volume.ZONA[0] = z.nome; z.preparar(mapas); falta = lambda cx, cy, real, z=z: real or ((cx, cy) not in REAIS and (cx, cy) not in VISTOS)
+        volume.ZONA[0] = z.nome; z.preparar(mapas); falta = lambda cx, cy, real, z=z: real or (cx - z.CX, cy - z.CY) in getattr(z.PV, 'REFAZ', ()) or ((cx, cy) not in REAIS and (cx, cy) not in VISTOS)
         for q_, m_ in z.blocos(gerar_bloco, MOLDE_Z, falta).items():
             ATO.append((z, q_, m_))
             if q_ not in z.BLOCOS: VISTOS.add((z.CX + q_[0], z.CY + q_[1]))
@@ -610,9 +610,9 @@ def regressos():
     for k, (cab_in, cab_out, pos) in enumerate(((63, 60, casa), (69, 67, centro))):
         r = struct.unpack_from('<HBBHHHHHHH', d, o + 18 * k); assert r[0] == cab_in and r[3] == cab_out and r[6] == cab_out, r
         struct.pack_into('<HBBHHHHHHH', d, o + 18 * k, r[0], r[1], r[2], cab_out, pos[0], pos[1], cab_out, pos[0], pos[1], r[9])
-    for (k, cab_in, cab_out, pos) in ((2, 158, 73, (BR.GX + 81, BR.GY + 70)), (3, 166, 74, (VR.GX + 2, VR.GY + 44)), *(md.REGRESSO for md in ato1.MODULOS if hasattr(md, 'REGRESSO'))):
-        r = struct.unpack_from('<HBBHHHHHHH', d, o + 18 * k); assert r[0] == cab_in and r[3] == cab_out, r
-        struct.pack_into('<HBBHHHHHHH', d, o + 18 * k, r[0], r[1], r[2], cab_out, *pos, cab_out, *pos, r[9])
+    for (k, cab_in, cab_out, pos, *velho) in ((2, 158, 73, (BR.GX + 81, BR.GY + 70)), (3, 166, 74, (VR.GX + 2, VR.GY + 44)), *(md.REGRESSO for md in ato1.MODULOS if hasattr(md, 'REGRESSO'))):
+        r = struct.unpack_from('<HBBHHHHHHH', d, o + 18 * k); assert r[0] in (cab_in, *velho) and r[3] == cab_out, r
+        struct.pack_into('<HBBHHHHHHH', d, o + 18 * k, cab_in, r[1], r[2], cab_out, *pos, cab_out, *pos, r[9])
     d0 = open(ORIG + 'arm9.bin', 'rb').read()
     d[0xF6BE0:0xF6BE0 + 24 * 540] = d0[0xF6BE0:0xF6BE0 + 24 * 540]      # cabecalhos de origem: o ficheiro fica de uma montagem para a outra e guardava restos de numeros antigos
     R1.cabecalhos(d); R2.cabecalhos(d); BR.cabecalhos(d); R3.cabecalhos(d); VR.cabecalhos(d)

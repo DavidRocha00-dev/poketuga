@@ -10,7 +10,8 @@ AQUI = os.path.dirname(os.path.abspath(__file__)); HG = '/home/claude/hg/hg-engi
 CIDADES = {60: ('Entre-os-Rios', 21, 14, 2, 1, 'A vila onde o Tâmega encontra\\no Douro. É aqui que tudo começa.'), 67: ('Guimarães', 21, 8, 1, 2, 'O berço da nação, à sombra\\ndo castelo.'),
            73: ('Braga', 18, 5, 3, 3, 'Cidade de muitas igrejas, com um\\nescadório que nunca mais acaba.'), 74: ('Vila Real', 24, 5, 2, 2, 'Cidade alta, à beira das escarpas\\ndo Corgo e da serra do Alvão.'),
            78: ('Bragança', 28, 3, 2, 2, 'Lá no alto, dentro das muralhas,\\nos Caretos ainda andam à solta.'), 89: ('Miranda do Douro', 29, 9, 2, 2, 'Terra de fronteira, por cima\\ndas arribas do Douro.'),
-           87: ('Peso da Régua', 26, 12, 2, 2, 'O cais do vinho, no meio\\ndos socalcos.'), 77: ('Porto', 14, 13, 4, 3, 'A cidade das pontes, da Ribeira\\nàs caves de Gaia.'), 75: ('Aveiro', 14, 18, 2, 1, 'Ruas de água, moliceiros, sal\\ne casas às riscas.'), 76: ('Viseu', 19, 18, 2, 1, 'A cidade de Viriato, com a Sé\\nno alto e a feira em baixo.')}
+           87: ('Peso da Régua', 26, 12, 2, 2, 'O cais do vinho, no meio\\ndos socalcos.'), 77: ('Porto', 14, 13, 4, 3, 'A cidade das pontes, da Ribeira\\nàs caves de Gaia.'), 75: ('Aveiro', 14, 18, 2, 1, 'Ruas de água, moliceiros, sal\\ne casas às riscas.'), 76: ('Viseu', 19, 18, 2, 1, 'A cidade de Viriato, com a Sé\\nno alto e a feira em baixo.'),
+           88: ('Guarda', 23, 17, 2, 2, 'A cidade mais alta de todas,\\ncom neve à volta da Sé.')}
 # cabecalho: (retangulo, percurso, frase)
 ROTAS = {33: ((21, 10, 2, 4), [(21.5, 9.5), (21.5, 11.5), (22.5, 11.5), (22.5, 14.5)], 'A primeira caminhada: rio, quinta\\ne muita erva alta.'),
          34: ((19, 8, 2, 2), [(21.5, 9.5), (20.5, 9.5), (20.5, 7.5)], 'Um caminho curto, junto às termas\\ndas Taipas.'),
@@ -21,8 +22,9 @@ ROTAS = {33: ((21, 10, 2, 4), [(21.5, 9.5), (21.5, 11.5), (22.5, 11.5), (22.5, 1
          44: ((23, 13, 3, 2), [(26.5, 13.5), (24.5, 13.5), (24.5, 14.5), (22.5, 14.5)], 'A estrada do Douro, entre\\na linha do comboio e o rio.'),
          46: ((18, 14, 3, 2), [(21.5, 14.5), (20.5, 14.5), (20.5, 15.5), (18.5, 15.5), (18.5, 14.5), (17.5, 14.5)], 'Barragem, lousa e filigrana.\\nO Porto já está perto.'),
          36: ((15, 16, 1, 2), [(15.5, 15.5), (15.5, 18.5)], 'Sempre à beira do mar, entre\\nbarracas e passadiços.'),
-         37: ((16, 18, 3, 1), [(15.5, 18.5), (19.5, 18.5)], 'O vale do Vouga, da lagoa\\nàs termas.')}
-CELULAS = {36: [(15, 14), (15, 15)], 75: [(14, 16), (15, 16)], 37: [(16, 16), (17, 16), (18, 16)], 76: [(19, 16), (20, 16)]}            # segundo mapa do jogo: celulas (coluna, linha) do mapa principal por baixo destes desenhos
+         37: ((16, 18, 3, 1), [(15.5, 18.5), (19.5, 18.5)], 'O vale do Vouga, da lagoa\\nàs termas.'),
+         38: ((21, 18, 2, 1), [(20.5, 18.5), (23.5, 18.5)], 'Ovelhas, penedos e um castelo\\nno planalto frio.')}
+CELULAS = {36: [(15, 14), (15, 15)], 75: [(14, 16), (15, 16)], 37: [(16, 16), (17, 16), (18, 16)], 76: [(19, 16), (20, 16)], 38: [(21, 16), (22, 16)], 88: [(23, 15), (24, 15), (23, 16), (24, 16)]}            # segundo mapa do jogo: celulas (coluna, linha) do mapa principal por baixo destes desenhos
 SITIOS = {132: ('Tresminas', 25, 3, 'Minas de ouro do tempo\\ndos romanos.')}
 VOO = {60: 11, 67: 12, 73: 13, 74: 14, 77: 0, 75: 15, 76: 16, 78: 18, 87: 0, 89: 20}
 TRANSP, OUT, BR = 0, 16, 10; CX, CY = 64, 64

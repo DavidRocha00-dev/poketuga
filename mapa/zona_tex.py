@@ -77,6 +77,13 @@ PALHA = (212, 204, 118)
 def tons(pk, k, m, alvo=(188, 206, 118), **q):
     """relva seca (k) e terra (m) nas mesmas texturas."""
     return tinge(pk, lambda c: seca(k, alvo)(terra(m)(c)), nomes=RELVA + [('cliff01gs', 'cliff01', 0)], **q)
+def erva_seca(pk, m, mais=0):
+    """erva alta com outro tom (m multiplica vermelho, verde e azul)."""
+    return tinge(pk, lambda c: c if max(c) - min(c) < 24 else tuple(min(255, int(a * b + mais)) for a, b in zip(c, m)), nomes=[(n, n + '_pl', transparente(pk, n)) for n in ('egrass', 'egrass_u', 'egrass_v', 'egrass_ri', 'egrass_ro')])
+def transparente(pk, nome):
+    """1 se a cor 0 desta textura e transparente no pacote."""
+    from nitro import btx_tex0, dict_read
+    t = btx_tex0(pk, 0); _, _, pt = dict_read(pk, t.b + t.texinfo_off, 8); i = next(k for k, x in enumerate(t.tex) if x['name'] == nome); return struct.unpack_from('<H', pk, pt[i] + 2)[0] >> 13 & 1
 def molha(cores, f):
     """rocha com outro tom."""
     return [tuple(min(255, int(v * a)) for v, a in zip(c, f)) for c in cores]

@@ -5,7 +5,7 @@ rom,sav,V,SA=sys.argv[1:5]; os.makedirs(V,exist_ok=True); V+='/'; R=lambda *a: p
 if sav!=M: shutil.copy(sav,M)
 j=Jogo(rom); j.espera(500); j.martela('A',7,158); j.espera(300); j.martela('B',10,34); R(j.achar(ordem='LRUD'),j.local()); n=0
 def vai(z,x,y):
-    for _ in range(6):
+    for _ in range(2 if os.environ.get('CONT') else 6):
         if j.ir((z,x,y),max_parado=14): return True
         r=j.vencer(); R('parou em',j.local(),'combate',r); j.martela('B',10,40)
     return False
@@ -28,4 +28,4 @@ for c in sys.argv[5:]:
         j.espera(200); j.foto(V+'g1.png',True); j.martela('A',6,160); j.espera(900); j.foto(V+'g2.png',True); j.martela('B',6,60); j.espera(200); ok=hashlib.md5(open(M,'rb').read()).hexdigest()!=h; R('gravou',ok); ok and shutil.copy(M,SA)
     else:
         x,y=map(int,a[1].split(',')); k=vai(a[0],x,y); R(a[0],x,y,k,j.local())
-        if not k: j.foto(V+'parou.png'); break
+        if not k and not os.environ.get('CONT'): j.foto(V+'parou.png'); break

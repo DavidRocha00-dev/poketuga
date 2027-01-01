@@ -84,7 +84,7 @@ class Zona:
         for h, cs in cel.items(): pl += [(a + xo, b + yo, a1 + xo, b1 + yo, h) for a, b, a1, b1 in G.retangulos(cs)]
         ra = []
         for q in getattr(s.PV, 'ESCADA', []):
-            if xo <= q[0] < xo + 32 and yo <= q[1] < yo + 32: hc, hb = s.nivel(q[0], q[1] - 1), s.nivel(q[0], q[3] + 1); ra.append((q[0], q[1], q[2] + 1, q[3] + 1, hb, hc))
+            if q[0] < xo + 32 and q[2] >= xo and yo <= q[1] < yo + 32: hc, hb = s.nivel(q[0], q[1] - 1), s.nivel(q[0], q[3] + 1); ra.append((max(q[0], xo), q[1], min(q[2] + 1, xo + 32), q[3] + 1, hb, hc))      # a cavalo em dois blocos: cada um leva a sua parte
         if len(pl) == 1 and not ra and pl[0][4] == 0: return G.alturas_planas(16.0)
         return relevo.bdhc(pl, ra, xo, yo)
     # ---------- chao e colisoes ----------
@@ -139,7 +139,7 @@ class Zona:
             viz = [t(x, q[1] - 1), t(x, q[3] + 1)] if ew else [t(q[0] - 1, y), t(q[2] + 1, y)]; poe(x, y, 'agua' if 'agua' in viz else 'penhasco' if 'penhasco' in viz else 'erva')
         if s.mais: s.mais(s, t, poe, fecha, predio, res)
         for (x, y) in [(x, y) for y in range(-M, H + M) for x in range(-M + 1, W + M - 1) if t(x, y) == 'calcada' and 'arvore' in (t(x + 1, y), t(x - 1, y))]: poe(x, y, 'erva')      # a rua acaba com rebordo antes da mata
-        ARV = []; feito = set(); Lt = lambda x, y: t(x, y) if dentro(x, y) else None; dura = lambda x, y: Lt(x, y) in ('calcada', 'terra') or (x, y) in s.extra.get('jardim', ())
+        ARV = []; feito = set(); Lt = lambda x, y: t(x, y) if dentro(x, y) else None; nv = s.extra.get('neve', ()); dura = lambda x, y: Lt(x, y) in ('calcada', 'terra') and (x, y) not in nv or (x, y) in s.extra.get('jardim', ())
         for by in range(-M, H + M, 2):
             for bx in range(-M, W + M, 2):
                 c = [(bx + i, by + j) for i in (0, 1) for j in (0, 1)]
@@ -148,7 +148,7 @@ class Zona:
                 ARV.append((bx, by)); feito.update(c)
         for y in range(-M, H + M):
             for x in range(-M, W + M):
-                if t(x, y) == 'arvore' and (x, y) not in feito: poe(x, y, 'erva')
+                if t(x, y) == 'arvore' and (x, y) not in feito: poe(x, y, 'terra' if hasattr(PV, 'NEVA') and 'neve' in s.chao and PV.NEVA(x, y) else 'erva')
         if getattr(PV, 'ENCHE_RUA', False):                                   # nesgas de erva sem rebordo possivel (apertadas entre ruas) passam a rua
             muda = True; V4 = (('N', 0, -1), ('S', 0, 1), ('O', -1, 0), ('E', 1, 0))
             while muda:
@@ -166,7 +166,7 @@ class Zona:
         for (bx, by) in ARV:
             for x in (bx, bx + 1):
                 for k in (1, 2):
-                    if by - k >= -M and t(x, by - k) in ('erva', 'alta') and perm[by - k + M][x + M] in (0, 2): perm[by - k + M][x + M] = 0x8000
+                    if by - k >= -M and (t(x, by - k) in ('erva', 'alta') or (x, by - k) in nv) and perm[by - k + M][x + M] in (0, 2): perm[by - k + M][x + M] = 0x8000
         for y in range(-M, H + M):
             for x in range(-M, W + M):
                 if not (0 <= x < W and 0 <= y < H) and perm[y + M][x + M] != 0x15: perm[y + M][x + M] = 0x8000
@@ -319,8 +319,21 @@ class Zona:
         if s.desenhos.get('extra'): s.desenhos['extra'](s, F, c, r, aqui)
         return F.q
     # ---------- blocos ----------
-    def blocos(s, gerar, molde, so=None):
+    def troca(s, mat, c, r):
+        """PV.TROCA: {material: material novo}; PV.NEVA(x, y) diz em que mosaicos da planta se troca (relva e arvores com neve)."""
+        if not hasattr(s.PV, 'TROCA'): return mat
         out = {}
+        for m, qs in mat.items():
+            for n, vs in qs:
+                novo = s.PV.TROCA.get(m)
+                if novo: x, z = sum(v[0] for v in vs) / 4, max(v[2] for v in vs) if max(v[1] for v in vs) - min(v[1] for v in vs) > 600 else sum(v[2] for v in vs) / 4; novo = novo if s.PV.NEVA(32 * c + 16 + x / 1024, 32 * r + 16 + z / 1024) else None
+                if m[:6] == 'egrass' and getattr(s.PV, 'ERVA_NEVE', None):
+                    x, z = sum(v[0] for v in vs) / 4, sum(v[2] for v in vs) / 4
+                    if s.PV.NEVA(32 * c + 16 + x / 1024, 32 * r + 16 + z / 1024): out.setdefault('pond_line', []).extend(s.PV.ERVA_NEVE(m, n, vs)); continue
+                out.setdefault(novo or m, []).append((n, vs))
+        return out
+    def blocos(s, gerar, molde, so=None):
+        out = {}; molde = s.PV.MOLDE(molde) if hasattr(s.PV, 'MOLDE') else molde
         for (c, r) in s.BLOCOS + s.VIZ:
             if so and not so(s.CX + c, s.CY + r, (c, r) in s.BLOCOS): continue
             i0, j0 = 32 * c + M, 32 * r + M; fx = lambda l: l[i0:i0 + 32]; G.SEM_RUA.clear(); G.SEM_RUA.update((x - 32 * c, y - 32 * r) for x, y in getattr(s.PV, 'LAJEADO', ()) if 32 * c <= x < 32 * c + 32 and 32 * r <= y < 32 * r + 32); G.SEM_MARGEM.clear(); G.SEM_MARGEM.update((x - 32 * c, y - 32 * r) for x, y in s.sem_margem)
@@ -328,7 +341,7 @@ class Zona:
             canto = set((x - i0, y - j0) for y in range(j0, j0 + 32) for x in range(i0, i0 + 32) if tt(x, y) == 'erva' and not any(tt(*q) == 'calcada' for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))
                 and any(tt(x + a, y + b) == 'calcada' for a in (-1, 1) for b in (-1, 1)) and all(tt(x + a, y) == 'terra' == tt(x, y + b) for a in (-1, 1) for b in (-1, 1) if tt(x + a, y + b) == 'calcada'))      # so toca na rua em diagonal, com terra dos dois lados: sem rebordo
             out[(c, r)], inf = gerar([fx(q) for q in s.T], [fx(q) for q in s.perm], [(x - 32 * c, y + M) for x, y in s.ARV if 32 * c <= x < 32 * c + 32], [], j0, s.pred.get((c, r), b''), extra=s.formas(c, r),
-                relevo=lambda m: relevo.relevar(m, 32 * c, 32 * r, s.nivel, s.CORTES_X, s.CORTES_Z, s.nivel_agua), alturas=s.bdhc(c, r), molde=molde, sem_borda=canto, forro_rua=True, fora=lambda x, y: s.T[y][x + i0] if 0 <= x + i0 < s.EW else None,
+                relevo=lambda m: s.troca(relevo.relevar(m, 32 * c, 32 * r, s.nivel, s.CORTES_X, s.CORTES_Z, s.nivel_agua), c, r), alturas=s.bdhc(c, r), molde=molde, sem_borda=canto, forro_rua=True, fora=lambda x, y: s.T[y][x + i0] if 0 <= x + i0 < s.EW else None,
                 alta=set((x - i0, y) for y in range(s.EH) for x in range(i0 - 1, i0 + 33) if 0 <= x < s.EW and s.T[y][x] == 'alta'))
             if inf['bytes'] >= 61440: import formas as FM; FM.PERFIL = {}; print('POR MATERIAL', c, r, {k: len(v) for k, v in s.formas(c, r).items()}); [print('  PF', n, k) for k, n in sorted(FM.PERFIL.items(), key=lambda t: -t[1])[:25]]
             print(s.nome, (c, r), inf); assert inf['bytes'] < 61440, ('modelo grande demais para o jogo', s.nome, c, r)

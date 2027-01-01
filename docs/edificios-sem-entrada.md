@@ -65,6 +65,11 @@ Edifícios que já existem no jogo mas onde ainda não se entra: carregar em A n
 | 59 | Viseu | Sé de Viseu | "Está fechada até à missa." | (39, 14) |
 | 60 | Viseu | Igreja da Misericórdia | "A porta está fechada." | (68, 14) |
 | 61 | Viseu | Câmara Municipal | "Um papel diz: voltamos em outubro." | (43, 49) |
+| 62 | Rota 11 | Castelo de Celorico da Beira | "O portão está trancado. Um letreiro diz: a guarda foi chamada à Guarda." | (84, 20) |
+| 63 | Guarda | Sé da Guarda | "Está fechada. As gárgulas ficaram cá fora, ao frio." | (21, 24) |
+| 64 | Guarda | Torre de Menagem | "Fechada por causa do gelo nas escadas." | (46, 12) |
+| 65 | Guarda | Torre dos Ferreiros | "Hoje entra só o vento." | (37, 24) |
+| 66 | Guarda | Sanatório | "Está fechado. Respira-se de graça cá fora." | (55, 57) |
 
 Na Rota 3 não há nenhum: abrem as duas casas de passagem, a Casa do Penedo, o abrigo do pastor e a gruta. Na Rota 1 e na Rota 2 não há nenhum: abrem as quatro casas de passagem, a quinta e as termas. Em Braga abrem o Centro, a loja, o ginásio e as seis casas. Em Vila Real abrem o Centro, a loja, o Palácio de Mateus, a casa de passagem da Rota 4 e sete casas.
 
@@ -76,4 +81,6 @@ No Porto abrem o Centro, a loja, o ginásio, a Estação de São Bento, a Lello,
 
 Na Rota 9 abrem a casa de pescadores de Espinho, a casa de azulejos de Ovar e as duas casas de passagem. Em Aveiro abrem o Centro, a loja, o ginásio, o Museu Arte Nova, a confeitaria, o mercado, a Capela de São Gonçalinho, o Museu de Santa Joana, as cinco casas da Costa Nova e mais oito casas.
 
-Na Rota 10 abrem a antiga estação do Vouga, as termas e as duas casas de passagem. Em Viseu abrem o Centro, a loja, o Museu Grão Vasco, o oleiro e seis casas. A casa de passagem da Rota 11 tem a saída fechada.
+Na Rota 10 abrem a antiga estação do Vouga, as termas e as duas casas de passagem. Em Viseu abrem o Centro, a loja, o Museu Grão Vasco, o oleiro e seis casas.
+
+Na Rota 11 abrem a queijaria (que cura a equipa) e as duas casas de passagem. Na Guarda abrem o Centro, a loja, o ginásio, a Antiga Câmara, a criadora de cães e mais sete casas. A casa de passagem da Serra da Estrela tem a saída fechada.

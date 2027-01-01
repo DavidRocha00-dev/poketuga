@@ -1,5 +1,5 @@
 """Viseu: Se e Misericordia no alto, Porta do Soar, Rua Direita, Rossio com o painel de azulejos, Feira de Sao Mateus, mata do Fontelo e Cava de Viriato. Planta: plantas/viseu.py. Cabecalho 76 (eventos 73, guioes 885, textos 581).
-Centro 185, loja 274 (copia da 227). Casas 275 a 282. Casas de passagem: 273 (Rota 10, em rota10_jogo.py) e 283 para a Rota 11 (fechada por agora)."""
+Centro 185, loja 274 (copia da 227). Casas 275 a 282. Casas de passagem: 273 (Rota 10, em rota10_jogo.py) e 283 para a Rota 11."""
 import struct, sys, os
 sys.path.insert(0, '/home/claude/plantas')
 import viseu as PV, volume as V, rota1_jogo as R1, zona_jogo as ZJ, vreal_jogo as VR, guiao as GU, zona_tex as ZT, rota3_tex, vreal_tex, braga_jogo as BR, edificios as ED, ria_edificios as RE, beira_edificios as BE, rota9_jogo as R9
@@ -96,7 +96,7 @@ CASA = {MUSEU: f('Grão Vasco pintou há quinhentos anos e as cores ainda parece
         'a': f('Moro à entrada da cidade. Vejo passar toda a gente.|Tu vens de Aveiro, não vens? Cheiras a sal.'), 'b': f('O meu filho quer ser treinador de Pokémon.|Eu queria que fosse doutor em Coimbra. Vamos ver.'), 'c': g.da('ITEM_BRIGHT_POWDER', 'FLAG_GOT_BRIGHTPOWDER_FROM_MARY', 'Esta casa tem brasão, frio e fantasmas. Tudo de família!|Encontrei este pó no sótão. Brilha no escuro. Fica com ele, que me assusta.', 'Com esse pó, os golpes dos outros às vezes falham.'),
         'd': f('Vivo ao pé da feira. Um mês por ano não durmo.|Nos outros onze tenho saudades.'), 'e': f('Cá em casa o vinho é do Dão.|Os meus Pokémon só bebem água, coitados.'), 'f': f('Para a Guarda sobe-se, sobe-se e sobe-se.|Quando achares que chegaste, ainda falta metade.')}
 VIS = [f('Fiquei a olhar para o quadro e ele ficou a olhar para mim.|Pestanejei eu primeiro.'), f('Estou a aprender a fazer bilhas.|Esta era para ser uma bilha. Agora é um cinzeiro.')]
-PASS = [f('Boa viagem!'), f('Nevou na estrada da Guarda e anda lá o limpa-neves.|Ainda não se passa. Volta em breve!')]
+PASS = [f('Boa viagem!'), f('O limpa-neves já abriu a estrada da Guarda. Podes passar!|Leva um casaco. Leva dois.')]
 def dados():
     g.gravar(); GU.nomes({'Goldenrod City': 'Viseu'})
     m = 'PIDGEOTTO FURRET NUZLEAF SNUBBULL ROSELIA PIDGEOTTO STANTLER GLOOM NUZLEAF STANTLER ROSELIA PINSIR'.split()
@@ -115,7 +115,7 @@ def eventos():
     for k, (n, c) in enumerate(CASAS.items()):
         gente = {MUSEU: [pessoa(0, 325, CASA[n], 5, 5, S), pessoa(1, 319, VIS[0], 9, 7, N)], OLEIRO: [pessoa(0, 328, CASA[n], 4, 6, S), pessoa(1, 318, VIS[1], 7, 7, O)]}.get(n) or [pessoa(0, F_[n], CASA[n], 5, 5, S)]
         ev[EV[c]] = R1.ficheiro([], gente, [porta(*INT.get(n, (0, (4, 8)))[1], CAB, 4 + k)], [])
-    ev[EV[CAB_LESTE]] = R1.ficheiro([], [pessoa(0, 0x149, PASS[0], 6, 4, S)] + [pessoa(1 + i, 34, PASS[1], 8, 6 + i, O) for i in range(3)], [porta(1, 7, CAB, LE), porta(10, 7, CAB, LE)], [])
+    ev[EV[CAB_LESTE]] = R1.ficheiro([], [pessoa(0, 0x149, PASS[0], 6, 4, S), pessoa(1, 34, PASS[1], 8, 6, O)], [porta(1, 7, CAB, LE), porta(10, 7, 38, 0)], [])
     ev[EV[CAB_LOJA]] = R1.ficheiro([], [pessoa(0, 334, 1, 2, 6, L, mov=0), pessoa(1, 334, 4, 2, 4, L, mov=0)], [porta(4, 11, CAB, 3)], [])
     return ev
 def interiores(evs):
