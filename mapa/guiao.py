@@ -8,7 +8,7 @@ class Guiao:
     def __init__(s, num, texto, nome, titulo):
         s.num, s.texto, s.nome, s.titulo, s.msgs, s.corpo, s.n = num, texto, nome, titulo, [], [], 0
     def m(s, t):
-        s.msgs.append(t if '\\n' in t else fala(t, '')); return len(s.msgs) - 1
+        s.msgs.append(t if '\\n' in t or '\\r' in t or SN in t else fala(t, '')); return len(s.msgs) - 1
     def novo(s, corpo): s.n += 1; s.corpo.append('scr_%s_%d:\n' % (s.nome, s.n) + corpo.replace('@', '_%s%d_' % (s.nome, s.n))); return s.n
     def placa(s, t): return s.novo('\tplaca_%s %d\n' % (s.nome, s.m(t)))
     def fala(s, t):
@@ -22,6 +22,10 @@ class Guiao:
     def cura(s, pergunta, depois, nao):
         a, b, c = s.m(fala(pergunta, '') + SN), s.m(depois), s.m(nao)
         return s.novo('\tplay_se SEQ_SE_DP_SELECT\n\tlockall\n\tfaceplayer\n\tnpc_msg %d\n\ttouchscreen_menu_hide\n\tgetmenuchoice VAR_SPECIAL_RESULT\n\ttouchscreen_menu_show\n\tcompare VAR_SPECIAL_RESULT, 0\n\tgoto_if_ne @nao\n\tclosemsg\n\tfade_screen 6, 1, 0, RGB_BLACK\n\twait_fade\n\tplay_fanfare SEQ_ME_ASA\n\twait_fanfare\n\theal_party\n\tfade_screen 6, 1, 1, RGB_BLACK\n\twait_fade\n\tnpc_msg %d\n' % (a, b) + FIM + '@nao:\n\tnpc_msg %d\n' % c + FIM)
+    def troca(s, num, flag, pergunta, feita, outro, nao, depois):
+        """troca de Pokemon com uma personagem. num: troca do jogo (arquivo a/1/1/2: a 2 da um Voltorb por um Krabby)."""
+        a, b, c, d, e = s.m(fala(pergunta, '') + SN), s.m(feita), s.m(outro), s.m(nao), s.m(depois)
+        return s.novo('\tplay_se SEQ_SE_DP_SELECT\n\tlockall\n\tfaceplayer\n\tgoto_if_set %s, @ja\n\tnpc_msg %d\n\ttouchscreen_menu_hide\n\tgetmenuchoice VAR_SPECIAL_RESULT\n\ttouchscreen_menu_show\n\tcompare VAR_SPECIAL_RESULT, 0\n\tgoto_if_ne @nao\n\tclosemsg\n\tfade_screen 6, 1, 0, RGB_BLACK\n\twait_fade\n\tscrcmd_566\n\tget_party_selection VAR_SPECIAL_RESULT\n\trestore_overworld\n\tfade_screen 6, 1, 1, RGB_BLACK\n\twait_fade\n\tcompare VAR_SPECIAL_RESULT, 255\n\tgoto_if_eq @nao\n\tload_npc_trade %d\n\tcopyvar VAR_SPECIAL_x8004, VAR_SPECIAL_RESULT\n\tget_partymon_species VAR_SPECIAL_x8004, VAR_SPECIAL_x8005\n\tnpc_trade_get_req_species VAR_SPECIAL_RESULT\n\tcompare VAR_SPECIAL_x8005, VAR_SPECIAL_RESULT\n\tgoto_if_ne @outro\n\tnpc_trade_exec VAR_SPECIAL_x8004\n\tnpc_trade_end\n\tsetflag %s\n\tnpc_msg %d\n' % (flag, a, num, flag, b) + FIM + '@outro:\n\tnpc_trade_end\n\tnpc_msg %d\n' % c + FIM + '@nao:\n\tnpc_msg %d\n' % d + FIM + '@ja:\n\tnpc_msg %d\n' % e + FIM)
     def gravar(s):
         cab = open(S_ + 'scr_seq_00230_rota3.s', encoding='utf-8').read().split('// Rota 3')[0]
         t = cab + '// %s (ficheiro %d; textos: arquivo %d). Feito por mapa/guiao.py: nao mexer a mao.\n.data\n\n' % (s.titulo, s.num, s.texto) + ''.join('scrdef scr_%s_%d\n' % (s.nome, i + 1) for i in range(s.n)) + 'scrdef_end\n\n.macro placa_%s msg\n\tscrcmd_055 2, 0\n\tscrcmd_057 3\n\tscrcmd_058\n\ttrainer_tips \\msg, VAR_SPECIAL_RESULT\n\tcallstd std_signpost\n\tend\n.endm\n\n' % s.nome + ''.join(s.corpo) + '\t.balign 4\n'
@@ -39,6 +43,7 @@ def treinadores(T):
     p = HG + 'Trainers.c'; s = open(p, encoding='utf-8').read(); esc = lambda t, f: (fala(t, '') + f).replace('\\', '\\\\')
     for k, (nome, classe, eq, a, b, c, *extra) in T.items():
         if os.environ.get('FRACO'): eq = [('RATTATA', 2)]
+        if os.environ.get('FORTE'): eq = [('GYARADOS', 100)]                     # para provar onde se acorda depois de perder
         i = s.index('\n    [%d] = {' % k); j = s.index('\n    },\n', i) + 8; golpes = any(len(q) > 2 for q in eq)
         mon = ''.join('            {\n                .ivs = %d,\n                .abilitySlot = TRAINER_POKEMON_ABILITY_1,\n                .level = %d,\n                .species = SPECIES_%s,\n%s                .ballSeal = 0,\n            },\n' % (100 if golpes else 20, q[1], q[0], '                .moves = { %s },\n' % ', '.join('MOVE_' + x for x in (list(q[2]) + ['NONE'] * 4)[:4]) if golpes else '') for q in eq)
         txt = ''.join('            {\n                .type = TRMSG_%s,\n                .text = "%s",\n            },\n' % q for q in (('INTRO', esc(a, '\\r')), ('LOSE', esc(b, '\\n')), ('AFTER', esc(c, '\\n'))))

@@ -56,6 +56,12 @@ Edifícios que já existem no jogo mas onde ainda não se entra: carregar em A n
 | 50 | Porto | Armazém de vinho do Porto (do meio) | "Armazém de vinho do Porto. Está trancado." | (57, 74) |
 | 51 | Porto | Armazém de vinho do Porto (de leste) | "Armazém de vinho do Porto. Está trancado." | (70, 74) |
 | 52 | Porto | Mosteiro da Serra do Pilar | "Está fechada." | (104, 87) |
+| 53 | Rota 9 | Capela do Senhor da Pedra | "Está fechada. Diz-se que nenhuma onda lhe entra pela porta." | (13, 28) |
+| 54 | Rota 9 | Castelo de Santa Maria da Feira | "Lá dentro preparam um banquete medieval. Só com convite!" | (44, 75) |
+| 55 | Aveiro | Câmara Municipal | "Hoje já não atendem." | (54, 58) |
+| 56 | Aveiro | Sé de Aveiro | "A porta está fechada." | (44, 58) |
+| 57 | Aveiro | Estação, com azulejos | "Os comboios ainda não andam." | (85, 58) |
+| 58 | Aveiro | Farol da Barra | "Está fechado. O faroleiro dorme de dia." | (16, 59) |
 
 Na Rota 3 não há nenhum: abrem as duas casas de passagem, a Casa do Penedo, o abrigo do pastor e a gruta. Na Rota 1 e na Rota 2 não há nenhum: abrem as quatro casas de passagem, a quinta e as termas. Em Braga abrem o Centro, a loja, o ginásio e as seis casas. Em Vila Real abrem o Centro, a loja, o Palácio de Mateus, a casa de passagem da Rota 4 e sete casas.
 
@@ -63,4 +69,6 @@ Na Rota 4 e nas minas de Tresminas não há nenhum: abrem as cinco casas e a cas
 
 Em Miranda abrem o Centro, a loja, as duas casas e a artesã das capas. Na Régua abrem o Centro, a loja, a estação, as três casas e o tanoeiro. Nas Rotas 5, 6, 7 e 8 abrem as casas de descanso, a Casa de Outeiro, o ourives e as casas de passagem. As frases desta parte estão resumidas.
 
-No Porto abrem o Centro, a loja, o ginásio, a Estação de São Bento, a Lello, o Majestic, o Bolhão, cinco casas, uma casa da Ribeira, as caves e as casas de passagem. A da Rota 9 tem a saída sul fechada.
+No Porto abrem o Centro, a loja, o ginásio, a Estação de São Bento, a Lello, o Majestic, o Bolhão, cinco casas, uma casa da Ribeira, as caves e as casas de passagem.
+
+Na Rota 9 abrem a casa de pescadores de Espinho, a casa de azulejos de Ovar e as duas casas de passagem. Em Aveiro abrem o Centro, a loja, o ginásio, o Museu Arte Nova, a confeitaria, o mercado, a Capela de São Gonçalinho, o Museu de Santa Joana, as cinco casas da Costa Nova e mais oito casas. A casa de passagem da Rota 10 tem a saída fechada.

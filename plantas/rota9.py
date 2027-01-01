@@ -16,5 +16,6 @@ FIGURAS = [('barco', 14, 50), ('barco', 15, 56), ('moliceiro', 26, 152), ('boia'
 ITENS = [(12, 40), (12, 90), (50, 36), (55, 95), (11, 112), (12, 144), (57, 156)]
 PONTOS = [(2, 'Treinador 1', 37, 19), (4, 'Praia: pesca, banhistas e um item', 14, 36), (6, 'Dois treinadores, na lota de Espinho', 53, 50), (8, 'Esporão de pedra: fecha a praia', 18, 93), (9, 'Treinador 4', 57, 84), (10, 'Passadiço sobre a Barrinha de Esmoriz', 40, 104), (11, 'Dunas com erva alta', 23, 106), (13, 'Treinador 5, no pinhal', 25, 134), (14, 'Começa a ria: primeiro moliceiro', 34, 146)]
 CAM += [(18, 130, 19, 131)][:0]
+MATA = [(36, 20, 39, 21), (48, 22, 51, 25), (44, 58, 47, 59), (52, 60, 55, 63), (52, 78, 53, 79), (28, 80, 29, 83), (44, 92, 47, 95), (44, 112, 49, 113), (28, 112, 33, 115), (26, 126, 27, 127), (46, 128, 47, 131), (42, 144, 45, 147), (42, 150, 43, 153)]
 INICIO = (46, 9); SAIDA = (48, 159)
 def grelha(): return base.fazer(globals(), 'arvore')

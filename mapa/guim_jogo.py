@@ -1,3 +1,4 @@
+import mapa_regiao
 import os
 """Guimaraes e a Rota 1 no jogo. Constroi TUDO (Entre-os-Rios incluida, via entre_jogo) e escreve em base/root.
 A planta vem da app: /home/claude/plantas/guim.py (a mesma que foi aprovada).
@@ -535,7 +536,10 @@ AREA_ENTRE = max(z.AREA for md in ato1.MODULOS for z in md.ZONAS) + 1
 ZONAS_PERTO = {'entre': 60, 'braga': BR.CAB, 'rota3': R3.CAB, 'vreal': VR.CAB, **{z.nome: z.CAB for md in ato1.MODULOS for z in md.ZONAS if z.VIZ}}      # zonas com o conjunto feito a medida do que se ve
 N_R1 = len(mapas) + len(E.sul); N_GS, N_GN = N_R1 + 1, N_R1 + 2
 CELS = {(21 + b_, 12): (E.FICHEIRO[b_], 60) for b_ in (0, 1)}      # Entre-os-Rios ja vem feita de entre_jogo.py
-def cel_m(cx, cy, mapa, alt, cab): CELS[(cx, cy)] = (mapa, cab); struct.pack_into('<H', m0, p_cab + 2 * (cy * mw + cx), cab); E.celula(cx, cy, mapa, alt)
+CENTRO_L, CENTRO_A = 20, 39; CENTRO = {}                # segundo mapa do jogo: do Centro para sul. O do Norte acaba na linha 16; nas nossas contas as linhas do Centro levam + 100
+def cel_m(cx, cy, mapa, alt, cab):
+    if cy >= 100: CELS[(cx, cy)] = (mapa, cab); CENTRO[(cx, cy - 100)] = (mapa, alt, cab); return
+    CELS[(cx, cy)] = (mapa, cab); struct.pack_into('<H', m0, p_cab + 2 * (cy * mw + cx), cab); E.celula(cx, cy, mapa, alt)
 cel_m(21, 7, N_GS, 0, 67); cel_m(21, 6, N_GN, 0, 67)
 R3_CEL = N_GN + 33
 for (cx, cy), k in {(20, 5): 0, (21, 5): 0, (22, 5): 0, (20, 6): 1, (20, 7): 2, (22, 6): 3, (22, 7): 4}.items(): cel_m(cx, cy, N_GN + 1 + k, 0, 0)       # a volta de Guimaraes: mata nossa
@@ -597,6 +601,7 @@ out += struct.pack('<I', n) + b''.join(gat); assert q == len(ev)
 N_MATRIZES = len(E.matrizes); MATRIZ_DADOS = {}; MATRIZ_NOVA = {}
 for z in [z for md in ato1.MODULOS for z in md.ZONAS if not z.VIZ]:
     d_ = {q_: ATO_CEL + k for k, (z2, q_, _) in enumerate(ATO) if z2 is z}; w_, h_ = z.W // 32, z.H // 32; MATRIZ_NOVA[z.nome] = N_MATRIZES + len(MATRIZ_DADOS); MATRIZ_DADOS[z.nome] = (w_, h_, [d_[(c, r)] for r in range(h_) for c in range(w_)])
+MATRIZ_NOVA['centro'] = N_MATRIZES + len(MATRIZ_DADOS)
 def regressos():
     p = BASE + 'arm9.bin'
     if not os.path.exists(ORIG + 'arm9.bin'): shutil.copy(p, ORIG + 'arm9.bin')
@@ -635,14 +640,19 @@ if __name__ == '__main__':
         pm_ = bytearray(m_[i_:i_ + q_[0]]); struct.pack_into('<H', pm_, 2 * (3 * 32 + 7), 0); mapas2[621] = struct.pack('<4I', q_[0], 0, q_[2], q_[3]) + m_[16:i_] + bytes(pm_) + m_[i_ + q_[0] + q_[1]:]
         eventos2 = list(eventos); eventos2[57] = bytes(E.out); eventos2[64] = bytes(out)
         for k, v_ in {**R1.eventos(ROTA_PLACAS), **R2.eventos(), **R3.eventos(), **BR.eventos(), **BR.interiores(eventos), **VR.eventos(), **VR.interiores(eventos), **{k: v for md in ato1.MODULOS for k, v in {**md.eventos(), **(md.interiores(eventos) if hasattr(md, 'interiores') else {})}.items()}}.items(): eventos2[k] = v_
-        matrizes2 = list(E.matrizes); matrizes2[0] = bytes(m0); assert len(matrizes2) == N_MATRIZES
+        matrizes2 = list(E.matrizes)
+        for cab_, cels_ in mapa_regiao.CELULAS.items():                       # terras do segundo mapa: o mapa da regiao procura-as nestas celulas livres do mapa principal
+            for x_, y_ in cels_: struct.pack_into('<H', m0, 5 + m0[4] + 2 * (y_ * m0[0] + x_), cab_)
+        matrizes2[0] = bytes(m0); assert len(matrizes2) == N_MATRIZES
         for nm_, (w_, h_, ms_) in MATRIZ_DADOS.items(): matrizes2.append(struct.pack('<5B', w_, h_, 0, 0, len(nm_)) + nm_.encode() + struct.pack('<%dH' % len(ms_), *ms_))
+        cc_ = [CENTRO.get((x, y), (N_GN + 1, 0, 0)) for y in range(CENTRO_A) for x in range(CENTRO_L)]; assert len(matrizes2) == MATRIZ_NOVA['centro'] and len(cc_) <= 799
+        matrizes2.append(struct.pack('<5B', CENTRO_L, CENTRO_A, 1, 1, 6) + b'centro' + struct.pack('<%dH' % len(cc_), *[q[2] for q in cc_]) + bytes(q[1] for q in cc_) + struct.pack('<%dH' % len(cc_), *[q[0] for q in cc_]))
         open(RAIZ + '0/6/5', 'wb').write(G.narc_escrever(E.MAPAS, mapas2)); open(RAIZ + '0/3/2', 'wb').write(G.narc_escrever(E.EVENTOS, eventos2)); open(RAIZ + '0/4/1', 'wb').write(G.narc_escrever(E.MATRIZES, matrizes2))
         # pacote de texturas de Braga (area 3): o mesmo que o das outras terras, ja com as cores de Portugal, mais as texturas proprias
         import entre_os_rios as EO, aplicar
         for q_ in ('0/4/2', '0/4/4'):
             if not os.path.exists(ORIG + q_.replace('/', '')): shutil.copy(RAIZ + q_, ORIG + q_.replace('/', ''))
-        tx = open(ORIG + '044', 'rb').read(); tl = G.narc_ler(tx); pk = bytearray(tl[2]); aplicar.calcada_completa(pk, 0); EO.granito_e_terra(pk, 0); EO.telhas_e_pormenores(pk, 0); EO.remate_da_terra(pk, 0)
+        tx = open(ORIG + '044', 'rb').read(); tl = G.narc_ler(tx); [md.emblema(tl) for md in ato1.MODULOS if hasattr(md, 'emblema')]; pk = bytearray(tl[2]); aplicar.calcada_completa(pk, 0); EO.granito_e_terra(pk, 0); EO.telhas_e_pormenores(pk, 0); EO.remate_da_terra(pk, 0)
         tl[3] = braga_tex.pacote(pk); assert len(tl) == R3.AREA; tl.append(braga_tex.pacote(pk, R3_NOVAS, ())); assert len(tl) == VR.AREA; tl.append(braga_tex.pacote(pk, vreal_tex.novas(pk), ())); open(RAIZ + '0/4/4', 'wb').write(G.narc_escrever(tx, tl))
         ax = open(ORIG + '042', 'rb').read(); al = G.narc_ler(ax); al[3] = struct.pack('<4H', volume.CONJ['braga'] if volume.LIGA else 0, 3, 0, 257); assert len(al) == R3.AREA; al.append(struct.pack('<4H', volume.CONJ['rota3'] if volume.LIGA else 0, R3.AREA, 0, 257)); al.append(struct.pack('<4H', volume.CONJ['vreal'] if volume.LIGA else 0, VR.AREA, 0, 257)); open(RAIZ + '0/4/2', 'wb').write(G.narc_escrever(ax, al))
         # predios: a queda de agua do HeartGold (319) e os nossos edificios soltos (volume.py)

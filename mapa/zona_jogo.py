@@ -17,7 +17,7 @@ class Solto(V.Solto):
     def __exit__(s, *a): super().__exit__(*a); s.F.h0 = s.h_ant
 class Zona:
     def __init__(s, nome, PV, cx, cy, cab, area, texturas, desenhos=None, entram=(), placas=None, passagens=(), fechados=(), chao=None, mais=None, texto_mapa=None):
-        s.nome, s.PV, s.CX, s.CY, s.CAB, s.AREA, s.texturas = nome, PV, cx, cy, cab, area, texturas; s.W, s.H = PV.W, PV.H; s.GX, s.GY = 32 * cx, 32 * cy
+        s.nome, s.PV, s.CX, s.CY, s.CAB, s.AREA, s.texturas = nome, PV, cx, cy, cab, area, texturas; s.W, s.H = PV.W, PV.H; s.GX, s.GY = 32 * cx, 32 * (cy % 100)      # linhas 100 em diante: segundo mapa do jogo (o Centro), ver guim_jogo.py
         s.EW, s.EH = s.W + 2 * M, s.H + 2 * M; s.BLOCOS = [(c, r) for r in range(s.H // 32) for c in range(s.W // 32)]
         s.VIZ = [(c, r) for r in range(-1, s.H // 32 + 1) for c in range(-1, s.W // 32 + 1) if (c, r) not in s.BLOCOS and (c, r) not in getattr(PV, 'SEM_VIZ', [])]
         s.desenhos, s.ENTRAM, s.PLACAS, s.passagens, s.fechados, s.chao, s.mais = desenhos or {}, list(entram), placas or {}, list(passagens), list(fechados), chao or {}, mais

@@ -3,3 +3,5 @@ import os, rota4_jogo, braganca_jogo, miranda_jogo, rota5_jogo, rota6_jogo, regu
 MODULOS = [rota4_jogo, braganca_jogo, miranda_jogo, rota5_jogo, rota6_jogo, regua_jogo, rota7_jogo, rota8_jogo]
 if os.environ.get('PORTO', '1'):
     import porto_jogo; MODULOS.append(porto_jogo)
+import rota9_jogo; MODULOS.append(rota9_jogo)               # Ato 2: segundo mapa do jogo (linhas 100 em diante)
+if os.environ.get('AVEIRO', '1'): import aveiro_jogo; MODULOS.append(aveiro_jogo)

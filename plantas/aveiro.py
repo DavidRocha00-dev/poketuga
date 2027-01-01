@@ -11,6 +11,7 @@ CARRIL = [(80, 48, 95, 49)]
 JARDINS = [(74, 28, 79, 34), (50, 28, 56, 30), (64, 63, 66, 65), (40, 51, 45, 51)]
 MATA = [(0, 0, 76, 9), (86, 0, 95, 31), (84, 42, 95, 45), (92, 50, 95, 95), (76, 82, 91, 95), (0, 10, 1, 41), (22, 54, 31, 65), (22, 90, 31, 95)]
 MATA += [(32, 28, 35, 31), (58, 28, 69, 31), (52, 62, 59, 65), (68, 62, 75, 65), (82, 62, 89, 67), (42, 62, 49, 65), (76, 12, 77, 21), (34, 12, 45, 15), (58, 12, 71, 15)]
+MATA += [(2, 10, 33, 11), (20, 48, 29, 51), (54, 66, 59, 67), (68, 66, 75, 67), (48, 10, 55, 11), (24, 88, 31, 89), (64, 32, 65, 33)]
 CHAFARIZ = [(68, 27 + 20)][:0]
 ALTA = [(14, 88, 21, 94), (15, 63, 21, 65)]
 PREDIOS = [dict(n=1, tipo='passagem', nome='Casa de passagem da Rota 9', x=78, y=0, w=6, h=9, portas=[(80, 9), (80, -1)]), dict(n=2, tipo='centro', nome='Centro Pokémon', x=65, y=55, w=6, h=4, portas=[(67, 59)]), dict(n=3, tipo='loja', nome='Loja', x=72, y=55, w=6, h=4, portas=[(73, 59)]),
@@ -23,7 +24,7 @@ PREDIOS = [dict(n=1, tipo='passagem', nome='Casa de passagem da Rota 9', x=78, y
            dict(n=18, tipo='passagem', nome='Casa de passagem da Rota 10', x=90, y=34, w=6, h=7, portas=[(89, 37), (96, 37)])]
 FIGURAS = [('moliceiro', 53, 44), ('moliceiro', 62, 45), ('moliceiro', 24, 44), ('moliceiro', 42, 85), ('sal', 9, 20), ('sal', 12, 30), ('sal', 23, 18), ('sal', 21, 34), ('sal', 27, 30)]
 MINA = ((44, 77), (47, 92)); CUSTO_MINA = 12
-ITENS = [(17, 13), (4, 25), (9, 94), (57, 27), (29, 85), (60, 93)]
+ITENS = [(17, 13), (4, 25), (9, 92), (57, 27), (29, 85), (60, 93)]
 PONTOS = [(5, 'Cais dos moliceiros: barco para o ginásio', 44, 78), (6, 'Canal central', 58, 46), (15, 'Salinas, com montes de sal e um treinador', 17, 25), (19, 'Praia da Barra: pesca', 8, 74)]
 INICIO = (80, 9); SAIDA = (89, 37)
 def grelha(): return base.fazer(globals())

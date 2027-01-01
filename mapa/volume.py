@@ -7,9 +7,9 @@ from formas import Forma
 from redondo import uni, i511
 LIGA = os.environ.get('SOLTA', '1') != '0'
 PAR, PED, LAJE, TEL, FOL, POR, JAN, VA, VB, FLO, GRA, MOI, OLI, DEN, SOM = 'v_par', 'v_ped', 'v_laje', 'v_tel', 'v_fol', 'v_por', 'v_jan', 'v_va', 'v_vb', 'v_flo', 'v_gra', 'v_moi', 'v_oli', 'h_dentro', 'h_kage'
-AZU, VID, ROC, MET, TER, OUT, FLA, ARD = 'v_azu', 'v_vid', 'v_roc', 'v_met', 'v_ter', 'v_out', 'v_fla', 'v_ard'
+AZU, VID, ROC, MET, TER, OUT, FLA, ARD = 'v_azu', 'v_vid', 'v_roc', 'v_met', 'v_ter', 'v_out', 'v_fla', 'v_ard'; COR = 'v_cor'
 REP = lambda n, r=1: (n, n, n + '_pl', 31, r)
-MATS = [REP(PAR), REP(PED), REP(LAJE), REP(TEL), REP(FOL), REP(POR), REP(JAN), REP(AZU), REP(VID), REP(ROC), REP(MET), REP(TER), REP(MOI), REP(OLI), REP(VA, 0), REP(VB, 0), REP(FLO), REP(GRA), REP(OUT), REP(FLA), REP(ARD), (DEN, 'h_kage', 'h_kage_pl', 16, 1), (SOM, 'h_kage', 'h_kage_pl', 9, 1)]
+MATS = [REP(PAR), REP(PED), REP(LAJE), REP(TEL), REP(FOL), REP(POR), REP(JAN), REP(AZU), REP(VID), REP(ROC), REP(MET), REP(TER), REP(MOI), REP(OLI), REP(VA, 0), REP(VB, 0), REP(FLO), REP(GRA), REP(OUT), REP(FLA), REP(ARD), REP(COR), (DEN, 'h_kage', 'h_kage_pl', 16, 1), (SOM, 'h_kage', 'h_kage_pl', 9, 1)]
 COMUNS = {'wall01_g': PED, 'wall01_d': LAJE, 'sea_rock': TEL, 'sea_line02': FOL, 'bridge_b': POR, 'bridge_c': JAN, 'cliff01': TER}
 BRAGA = dict(COMUNS, slope=PAR, egrass_u=AZU, egrass=VID, egrass_ri=VA, egrass_ro=VB); del BRAGA['cliff01']
 ROTA3 = dict(COMUNS, slope=ROC, road01_r=MET)
@@ -57,12 +57,17 @@ def escamas():
             X = (x + 4 * (f % 2)) % 32; k, dx = X // 8, X % 8; t = (k * 5 + f * 3 + k * f) % 4; borda = dy == 7 or dx == 7 or dy == 6 and dx in (0, 6)
             g[y][x] = (5 if dy == 7 else 3) if borda else 4 if dy == 0 and 1 <= dx <= 5 and t == 2 else (0, 1, 2, 1)[t] if dy < 5 else (3 if t == 0 and dy == 5 and dx > 4 else 0)
     return g
+PAL_COR = [(250, 250, 248), (44, 104, 190), (206, 52, 46), (44, 146, 96), (250, 206, 66), (34, 36, 44), (242, 216, 196), (126, 190, 176), (236, 244, 250), (198, 214, 230), (206, 160, 104), (150, 104, 62), (58, 126, 178), (40, 96, 144), (110, 160, 178), (250, 240, 214)]
+def tintas():
+    """dezasseis cores lisas e vivas, em quadrados de 8 x 8 (barcos, riscas da Costa Nova, sal)."""
+    return [[x // 8 + 4 * (y // 8) for x in range(32)] for y in range(32)]
+def tinta(i): return (i % 4 * 128 + 24, i % 4 * 128 + 104, i // 4 * 128 + 24, i // 4 * 128 + 104)
 def texturas(p2, p106):
     """p2, p106: pacotes de mapa ja com as cores de Portugal."""
     d = lambda p, a, n, c: solto.do_pacote(p, a, n, c)
     import rota3_tex as R3T
     return [solto.desenho(PAR, T.paredes(), T.PAL_PAREDES, 0), solto.desenho(VA, T.vaos_a(), T.PAL_VAOS, 1), solto.desenho(VB, T.vaos_b(), T.PAL_VAOS, 1), solto.desenho(AZU, T.azulejo(), T.PAL_AZUL, 0), solto.desenho(VID, T.vidro(), T.PAL_VIDRO, 0),
-            solto.desenho(FLO, flores(), PAL_F, 1), solto.desenho(GRA, grade(), PAL_G, 1), solto.desenho(MOI, folhas(), PAL_MOI, 0), solto.desenho(OLI, folhas(), PAL_OLI, 0), solto.desenho(OUT, folhas(), PAL_OUT, 0), solto.desenho(FLA, folhas(), PAL_FLA, 0), solto.desenho(ARD, escamas(), PAL_ARD, 0),
+            solto.desenho(FLO, flores(), PAL_F, 1), solto.desenho(GRA, grade(), PAL_G, 1), solto.desenho(MOI, folhas(), PAL_MOI, 0), solto.desenho(OLI, folhas(), PAL_OLI, 0), solto.desenho(OUT, folhas(), PAL_OUT, 0), solto.desenho(FLA, folhas(), PAL_FLA, 0), solto.desenho(ARD, escamas(), PAL_ARD, 0), solto.desenho(COR, tintas(), PAL_COR, 0),
             solto.desenho(ROC, R3T.rocha(), R3T.PAL_ROCHA, 0), solto.desenho(MET, R3T.metal(), R3T.PAL_METAL + [(0, 0, 0)] * (16 - len(R3T.PAL_METAL)), 0), d(p2, 'wall01_g', PED, 'wall01_g'), d(p2, 'wall01_d', LAJE, 'wall01_d'),
             d(p2, 'cliff01gs', TER, 'cliff01'), d(p2, 'beach_sub', TEL, 'beach_sub_pl'), d(p2, 'r_climb', FOL, 'r_climb_pl'), d(p2, 'pond_edge', POR, 'pond_edge'), d(p2, 'pond_un', JAN, 'beach_sub_pl')]
 # ---------- modelos soltos ----------
@@ -330,7 +335,7 @@ def aplica_braga(FB):
             velho(F, d, x0, x1, z, h0, h1, .045 * F.esc); r = w / 2; anel(F, (x0 + x1) / 2, (h0 + h1) / 2, r * .9, h / 2 * .9, .1 / F.esc ** .5, z, .1 / F.esc ** .5, 0, 360, 10)
     FB.vao = vao
 # ---------- ficheiros do jogo ----------
-CONJ = {'sul': 0, 'braga': 104, 'rota3': 105, 'vreal': 106, 'rota4': 107, 'mina': 108, 'braganca': 109, 'miranda': 110, 'rota5': 111, 'rota6': 112, 'regua': 113, 'rota7': 114, 'rota8': 115, **({'porto': 116, 'entre': 117} if __import__('os').environ.get('PORTO', '1') else {'entre': 116})}; VIZINHOS = {36: ('braga', 'vreal'), 40: ('rota3',), 15: ('rota3',)}; PERTO = {}      # predios de blocos vizinhos que se veem da outra zona (a casa de passagem da Rota 3 ve-se de Braga); se faltarem, o jogo desenha lixo
+CONJ = {'sul': 0, 'braga': 104, 'rota3': 105, 'vreal': 106, 'rota4': 107, 'mina': 108, 'braganca': 109, 'miranda': 110, 'rota5': 111, 'rota6': 112, 'regua': 113, 'rota7': 114, 'rota8': 115, **({'porto': 116, 'entre': 117, 'rota9': 118, 'aveiro': 119} if __import__('os').environ.get('PORTO', '1') else {'entre': 116})}; VIZINHOS = {36: ('braga', 'vreal'), 40: ('rota3',), 15: ('rota3',)}; PERTO = {}      # predios de blocos vizinhos que se veem da outra zona (a casa de passagem da Rota 3 ve-se de Braga); se faltarem, o jogo desenha lixo
 def escreve(RAIZ, ORIG, usados, tl, p2):
     """acrescenta os modelos ao arquivo de predios e as tabelas que dependem do numero: conjunto da zona (so com os predios que as nossas terras usam), animacoes, materiais e texturas."""
     import nsbtx_junta; L = lambda n: G.narc_ler(open(ORIG + n, 'rb').read()); g = lambda n, o, l: open(RAIZ + n, 'wb').write(G.narc_escrever(open(ORIG + o, 'rb').read(), l)); n = len(MODELOS) if LIGA else 0
