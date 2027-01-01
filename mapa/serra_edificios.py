@@ -159,7 +159,15 @@ def curral(F, q):
     def pele(us, ts, d, cor, o=(0, 1, .6)):
         for p, r in zip(us, us[1:]):
             for t, v in zip(ts(p), ts(r)) if False else zip(ts, ts[1:]): V.f(F, V.COR, [al(p, t, d), al(r, t, d), al(r, v, d), al(p, v, d)], P(cor), [no(p, t), no(r, t), no(r, v), no(p, v)], o)
-    pele(us, ts, 0, SAL); face(F, SALS, [(u0, hc - .1, zm), (u1, hc - .1, zm), (u1, h, z0 - .2), (u0, h, z0 - .2)], (0, 1, -.4), (0, 1, -1))
+    pele(us, ts, 0, SAL)
+    an = lambda u, t, d=0: (lambda p: (p[0], p[1], 2 * zm - p[2] + .16 * t))(al(u, t, d)); qn = lambda u, t, k=0: (lambda s_: (s_ * .8 * max(0, 1 - min(u - u0, u1 - u) / RA), .8, .6 - .28 * max(0, t - .5) + .05 * k))(1 if u - u0 > u1 - u else -1)
+    for p, r in zip(us, us[1:]):                                                 # agua de tras: a mesma curva, gelo a vista no beiral
+        for t, v in zip(ts, ts[1:]): V.f(F, V.COR, [an(r, t), an(p, t), an(p, v), an(r, v)], P(SAL if t < .9 else SALS), [qn(r, t), qn(p, t), qn(p, v), qn(r, v)], (0, 1, -.6))
+    L = [(u, .42 + .3 * ((.7, .2, .95, .4, .8, .1)[k % 6])) for k, u in enumerate(us[1:-1])]
+    for k, ((p, t), (r, v)) in enumerate(zip(L, L[1:])):                          # manta de neve de tras, com a beira as ondas
+        for a0, a1, d0, d1, c in ((0, .5, .3, .34, BRANCO), (.5, .86, .34, .28, BRANCO), (.86, 1, .28, .14, SAL), (1, 1.03, .14, .0, SALS)):
+            V.f(F, V.COR, [an(r, v * a0, d0), an(p, t * a0, d0), an(p, t * a1, d1), an(r, v * a1, d1)], P(c), (0, .8, .6 - .1 * a1 + .05 * (k % 2)), (0, 1, -.6))
+    for u, t, l in ((2.2, .74, .16), (5.1, .8, .14), (7.6, .74, .16), (9.9, .8, .14)): V.f(F, V.COR, [an(a + u + .15, t, .03), an(a + u - .15, t, .03), an(a + u - .05, t + l, .1), an(a + u + .05, t + l, .1)], P(BRANCO), (0, .8, .6), (0, 1, -.6))
     L = [(u, .3 + .2 * ((.1, .8, .35, 1, .25, .65)[k % 6])) for k, u in enumerate(us[1:-1])]
     for k, ((p, t), (r, v)) in enumerate(zip(L, L[1:])):                          # manta de neve: lombo alto e beira redonda
         for (a0, b0, d0), (a1, b1, d1), c in (((0, 0, .3), (.55, .55, .34), BRANCO), ((.55, .55, .34), (.88, .88, .28), BRANCO), ((.88, .88, .28), (1, 1, .14), SAL), ((1, 1, .14), (1.01, 1.01, .0), SALS)):
@@ -230,4 +238,3 @@ def cancela_n(F, x, y):
     """cancela da estrada cortada: barra vermelha e branca atravessada na rua (1 x 2), com um monte de neve atras."""
     for z in (y + .12, y + 1.72): cx(F, MADE, x + .36, z, x + .58, z + .2, 1.05); bola(F, BRANCO, x + .47, z + .1, .15, .14, .12, 1.03, 6)
     for k in range(6): cx(F, VERM if k % 2 else BRANCO, x + .4, y + .22 + .27 * k, x + .54, y + .22 + .27 * (k + 1), .2, base=.72)
-    for a, b, r, h in ((1.15, .5, .5, .5), (1.2, 1.35, .55, .62), (1.75, .9, .55, .75)): bola(F, BRANCO, x + a, y + b, r, r * .8, h, 0, 8)

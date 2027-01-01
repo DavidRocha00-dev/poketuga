@@ -7,7 +7,7 @@ PENHASCO = [(0, 41, 63, 43)]
 MATA = [(0, 0, 40, 5), (52, 0, 63, 5), (0, 6, 3, 40), (60, 6, 63, 40), (0, 59, 1, 71), (0, 80, 7, 95), (58, 60, 63, 95), (8, 92, 39, 95), (46, 90, 57, 95), (0, 44, 1, 56)]
 MATA += [(8, 62, 11, 67), (46, 62, 55, 65), (20, 46, 29, 49), (6, 46, 9, 49), (50, 45, 57, 48)]
 JARDINS = [(10, 30, 28, 30), (36, 30, 55, 30), (14, 59, 26, 60)]
-ALTA = [(10, 79, 24, 89), (28, 80, 38, 90), (47, 79, 56, 87), (4, 10, 12, 20)]
+ALTA = [(10, 79, 24, 89), (28, 80, 38, 90), (47, 79, 56, 87), (5, 10, 12, 20)]
 PREDIOS = [dict(n=1, tipo='passagem', nome='Casa de passagem da Rota 11', x=0, y=72, w=6, h=7, portas=[(-1, 75), (6, 75)]), dict(n=2, tipo='centro', nome='Centro Pokémon', x=14, y=53, w=6, h=4, portas=[(16, 57)]), dict(n=3, tipo='loja', nome='Loja', x=5, y=53, w=6, h=4, portas=[(6, 57)]),
            dict(n=4, tipo='gelo', nome='Ginásio da Guarda (Gelo): curral de gelo', x=35, y=49, w=13, h=8, portas=[(41, 57)]), dict(n=5, tipo='segotica', nome='Sé da Guarda', x=15, y=14, w=13, h=10, portas=[(21, 24)]), dict(n=7, tipo='torre', nome='Torre de Menagem', x=44, y=6, w=5, h=6, portas=[(46, 12)]),
            dict(n=8, tipo='torre', nome='Torre dos Ferreiros', x=35, y=18, w=5, h=6, portas=[(37, 24)]), dict(n=9, tipo='solar', nome='Antiga Câmara', x=49, y=17, w=9, h=7, portas=[(53, 24)]), dict(n=11, tipo='museu', nome='Sanatório dos bons ares', x=51, y=50, w=9, h=7, portas=[(55, 57)]),
