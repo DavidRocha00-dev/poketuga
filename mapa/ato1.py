@@ -7,3 +7,4 @@ import rota9_jogo; MODULOS.append(rota9_jogo)               # Ato 2: segundo map
 if os.environ.get('AVEIRO', '1'): import aveiro_jogo; MODULOS.append(aveiro_jogo)
 if os.environ.get('VISEU', '1'): import rota10_jogo, viseu_jogo; MODULOS += [rota10_jogo, viseu_jogo]
 if os.environ.get('GUARDA', '1') and os.environ.get('VISEU', '1'): import rota11_jogo, guarda_jogo; MODULOS += [rota11_jogo, guarda_jogo]
+if os.environ.get('SERRA', '1') and guarda_jogo in MODULOS: import serra_jogo; MODULOS.append(serra_jogo)

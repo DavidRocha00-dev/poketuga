@@ -7,7 +7,7 @@ ev=G.narc_ler(rom.getFileByName('a/0/3/2')); N=540
 E_=lambda k: struct.unpack_from('<H',arm,0xF6BE0+24*k+16)[0]
 def portas(f):
     e=ev[f]; p=0; n=struct.unpack_from('<I',e,p)[0]; p=4+20*n; n=struct.unpack_from('<I',e,p)[0]; p+=4+32*n; n=struct.unpack_from('<I',e,p)[0]; return [struct.unpack_from('<4H',e,p+4+12*i) for i in range(n)]
-P={k:portas(E_(k)) for k in range(N)}; ZO={60:'Entre',33:'Rota 1',67:'Guimaraes',34:'Rota 2',73:'Braga',35:'Rota 3',74:'Vila Real',40:'Rota 4',132:'Tresminas',78:'Braganca',42:'Rota 5',89:'Miranda',43:'Rota 6',87:'Regua',44:'Rota 7',46:'Rota 8',77:'Porto',36:'Rota 9',75:'Aveiro',37:'Rota 10',76:'Viseu',38:'Rota 11',88:'Guarda'}; visto=set(ZO); fila=list(ZO); mau=0
+P={k:portas(E_(k)) for k in range(N)}; ZO={60:'Entre',33:'Rota 1',67:'Guimaraes',34:'Rota 2',73:'Braga',35:'Rota 3',74:'Vila Real',40:'Rota 4',132:'Tresminas',78:'Braganca',42:'Rota 5',89:'Miranda',43:'Rota 6',87:'Regua',44:'Rota 7',46:'Rota 8',77:'Porto',36:'Rota 9',75:'Aveiro',37:'Rota 10',76:'Viseu',38:'Rota 11',88:'Guarda',39:'Serra vale',41:'Serra',45:'Serra travessia',47:'Torre',237:'Gruta'}; visto=set(ZO); fila=list(ZO); mau=0
 while fila:
     a=fila.pop(0)
     for i,(x,y,b,j) in enumerate(P[a]):

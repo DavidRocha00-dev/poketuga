@@ -84,7 +84,8 @@ class Zona:
         for h, cs in cel.items(): pl += [(a + xo, b + yo, a1 + xo, b1 + yo, h) for a, b, a1, b1 in G.retangulos(cs)]
         ra = []
         for q in getattr(s.PV, 'ESCADA', []):
-            if q[0] < xo + 32 and q[2] >= xo and yo <= q[1] < yo + 32: hc, hb = s.nivel(q[0], q[1] - 1), s.nivel(q[0], q[3] + 1); ra.append((max(q[0], xo), q[1], min(q[2] + 1, xo + 32), q[3] + 1, hb, hc))      # a cavalo em dois blocos: cada um leva a sua parte
+            if q[0] < xo + 32 and q[2] >= xo and q[1] < yo + 32 and q[3] >= yo:
+                hc, hb = s.nivel(q[0], q[1] - 1), s.nivel(q[0], q[3] + 1); z0, z1 = max(q[1], yo), min(q[3] + 1, yo + 32); hz = lambda z: hc + (hb - hc) * (z - q[1]) / (q[3] + 1 - q[1]); ra.append((max(q[0], xo), z0, min(q[2] + 1, xo + 32), z1, hz(z1), hz(z0)))      # a cavalo em dois blocos: cada um leva a sua parte
         if len(pl) == 1 and not ra and pl[0][4] == 0: return G.alturas_planas(16.0)
         return relevo.bdhc(pl, ra, xo, yo)
     # ---------- chao e colisoes ----------
@@ -273,7 +274,7 @@ class Zona:
                 while x + n < x0 + 32 and ag(x + n, z - 1) and not ag(x + n, z) and (x + n, z) not in s.sem_margem and s.T[z + M][x + n + M] in ('erva', 'alta', 'terra', 'arvore'): n += 1
                 if n:
                     h = s.nivel(x, z)
-                    for u in range(x, x + n, 8): v = min(u + 8, x + n); F.tampo('cliff01', u, z - .06, v, z + .2, h + .035, uv=(0, (v - u) * 256, 0, 66)); F.tampo(TOPO, u, z - .12, v, z - .04, h + .03, uv=(0, (v - u) * 256, 0, 20))
+                    for u in range(x, x + n, 8): v = min(u + 8, x + n); F.tampo(TOPO if 'neve' in s.chao and not PV.NEVA(u, z) else 'cliff01', u, z - .06, v, z + .2, h + .035, uv=(0, (v - u) * 256, 0, 66)); F.tampo(TOPO, u, z - .12, v, z - .04, h + .03, uv=(0, (v - u) * 256, 0, 20))
                 x += n or 1
         def solto(nome, cx, cz, chave=None): return Solto(F, nome, cx, cz, chave, V.BRAGA, h=s.nivel(int(cx), int(cz)))
         s.solto = solto
@@ -329,7 +330,7 @@ class Zona:
                 if novo: x, z = sum(v[0] for v in vs) / 4, max(v[2] for v in vs) if max(v[1] for v in vs) - min(v[1] for v in vs) > 600 else sum(v[2] for v in vs) / 4; novo = novo if s.PV.NEVA(32 * c + 16 + x / 1024, 32 * r + 16 + z / 1024) else None
                 if m[:6] == 'egrass' and getattr(s.PV, 'ERVA_NEVE', None):
                     x, z = sum(v[0] for v in vs) / 4, sum(v[2] for v in vs) / 4
-                    if s.PV.NEVA(32 * c + 16 + x / 1024, 32 * r + 16 + z / 1024): out.setdefault('pond_line', []).extend(s.PV.ERVA_NEVE(m, n, vs)); continue
+                    if s.PV.NEVA(32 * c + 16 + x / 1024, 32 * r + 16 + z / 1024): out.setdefault(getattr(s.PV, 'ERVA_MAT', 'pond_line'), []).extend(s.PV.ERVA_NEVE(m, n, vs)); continue
                 out.setdefault(novo or m, []).append((n, vs))
         return out
     def blocos(s, gerar, molde, so=None):

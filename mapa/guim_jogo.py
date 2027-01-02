@@ -559,7 +559,7 @@ VR_CEL = R3_CEL + len(R3.BLOCOS) + len(R3.VIZ)
 for k, (c, r) in enumerate(VR.BLOCOS + VR.VIZ): cel_m(VR.CX + c, VR.CY + r, VR_CEL + k, 0, VR.CAB if (c, r) in VR.BLOCOS else 0)
 ATO_CEL = VR_CEL + len(VR.BLOCOS) + len(VR.VIZ)
 for k, (z, (c, r), _) in enumerate(ATO):
-    if z.VIZ: cel_m(z.CX + c, z.CY + r, ATO_CEL + k, 0, z.CAB if (c, r) in z.BLOCOS else 0)
+    if z.VIZ: cel_m(z.CX + c, z.CY + r, ATO_CEL + k, 0, getattr(z, 'CABS', {}).get((c, r), z.CAB) if (c, r) in z.BLOCOS else 0)
 for k, (c, r) in enumerate(ORDEM_ROTA2): cel_m(R2.CX + c, R2.CY + r, N_GN + 14 + k, 0, R2.CAB_ROTA)
 for cy in (12, 13):
     for cx in (20, 23):
@@ -621,7 +621,7 @@ def regressos():
     CAMPO = int(os.environ.get('CAMPO', '0xD2000'), 0)                          # memoria do mapa (tabela em 0x020FC5D0; de origem 0xC4000; o Porto precisa de mais)
     for k_ in (0xFC5D0, 0xFC5D8, 0xFC5E0, 0xFC5E8, 0xFC5F8): struct.pack_into('<I', d, k_, CAMPO)
     if os.environ.get('SEM_VISTA'):
-        for k_ in [30, 31, 32, 33, 35, 37, 74] + [z.CAB for md in ato1.MODULOS for z in md.ZONAS]: d[0xF6BE0 + 24 * k_] = 255        # copia de teste: sem Pokemon selvagens
+        for k_ in [30, 31, 32, 33, 35, 37, 74] + [k for md in ato1.MODULOS for z in md.ZONAS for k in {z.CAB, *getattr(z, 'CABS', {}).values()}]: d[0xF6BE0 + 24 * k_] = 255        # copia de teste: sem Pokemon selvagens
     assert d[0x2acb6:0x2acbe] in (bytes.fromhex('0f20814301200843'), bytes.fromhex('0f20814302200843')); d[0x2acba] = 2      # opcoes de origem: velocidade do texto 1 (media) -> 2 (rapida)
     open(p, 'wb').write(d); return casa, centro
 
@@ -674,8 +674,9 @@ if __name__ == '__main__':
         # predios das terras vizinhas que se veem de cada zona: sem eles no conjunto o jogo desenha lixo no lugar
         def partes(m_): q_ = struct.unpack_from('<4I', m_, 0); i_ = 16 + (4 + struct.unpack_from('<H', m_, 18)[0] if struct.unpack_from('<H', m_, 16)[0] == 0x1234 else 0); return m_[i_:i_ + q_[0]], m_[i_ + q_[0]:i_ + q_[0] + q_[1]]
         todos_ = [((cx * 32 + 16 + struct.unpack_from('<i', r_, k_ + 4)[0] / 65536, cy * 32 + 16 + struct.unpack_from('<i', r_, k_ + 12)[0] / 65536), struct.unpack_from('<I', r_, k_)[0]) for (cx, cy), (mp_, _) in CELS.items() if mp_ < len(mapas2) for r_ in [partes(mapas2[mp_])[1]] for k_ in range(0, len(r_), 48)]
+        CABS_ = {z.CAB: set(z.CABS.values()) for md in ato1.MODULOS for z in md.ZONAS if hasattr(z, 'CABS')}      # terras com mais de um cabecalho (tempo diferente por bloco)
         for z_, cab_ in ZONAS_PERTO.items():
-            pisa = set((cx * 32 + x, cy * 32 + y) for (cx, cy), (mp_, cb_) in CELS.items() if cb_ == cab_ for p_ in [partes(mapas2[mp_])[0]] for y in range(32) for x in range(32) if not struct.unpack_from('<H', p_, 2 * (y * 32 + x))[0] & 0x8000)
+            pisa = set((cx * 32 + x, cy * 32 + y) for (cx, cy), (mp_, cb_) in CELS.items() if cb_ == cab_ or cb_ in CABS_.get(cab_, ()) for p_ in [partes(mapas2[mp_])[0]] for y in range(32) for x in range(32) if not struct.unpack_from('<H', p_, 2 * (y * 32 + x))[0] & 0x8000)
             ve = set(i for (x, y), i in todos_ if any((int(x) + dx, int(y) + dy) in pisa for dx in range(-14, 15) for dy in range(-10, 14))); volume.PERTO[z_] = ve; print('veem-se de', z_, sorted(ve - usados[z_]))
         print('predios usados', usados); volume.escreve(RAIZ, ORIG, usados, tl, pk)
         # objetos do chao e bagas: o nome sai sem o artigo ingles ("a Potion" -> "Potion"): comando 843 -> 194 nos guioes 141, 145 e 146

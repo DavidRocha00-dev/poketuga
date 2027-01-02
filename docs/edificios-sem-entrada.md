@@ -70,6 +70,7 @@ Edifícios que já existem no jogo mas onde ainda não se entra: carregar em A n
 | 64 | Guarda | Torre de Menagem | "Fechada por causa do gelo nas escadas." | (46, 12) |
 | 65 | Guarda | Torre dos Ferreiros | "Hoje entra só o vento." | (37, 24) |
 | 66 | Guarda | Sanatório | "Está fechado. Respira-se de graça cá fora." | (55, 57) |
+| 67 | Serra da Estrela | Torre | "A porta está presa com gelo por dentro." | (25, 18) |
 
 Na Rota 3 não há nenhum: abrem as duas casas de passagem, a Casa do Penedo, o abrigo do pastor e a gruta. Na Rota 1 e na Rota 2 não há nenhum: abrem as quatro casas de passagem, a quinta e as termas. Em Braga abrem o Centro, a loja, o ginásio e as seis casas. Em Vila Real abrem o Centro, a loja, o Palácio de Mateus, a casa de passagem da Rota 4 e sete casas.
 
@@ -83,4 +84,6 @@ Na Rota 9 abrem a casa de pescadores de Espinho, a casa de azulejos de Ovar e as
 
 Na Rota 10 abrem a antiga estação do Vouga, as termas e as duas casas de passagem. Em Viseu abrem o Centro, a loja, o Museu Grão Vasco, o oleiro e seis casas.
 
-Na Rota 11 abrem a queijaria (que cura a equipa) e as duas casas de passagem. Na Guarda abrem o Centro, a loja, o ginásio, a Antiga Câmara, a criadora de cães e mais sete casas. A casa de passagem da Serra da Estrela tem a saída fechada.
+Na Rota 11 abrem a queijaria (que cura a equipa) e as duas casas de passagem. Na Guarda abrem o Centro, a loja, o ginásio, a Antiga Câmara, a criadora de cães e mais sete casas.
+
+Na Serra da Estrela abrem o abrigo de montanha (que cura a equipa), a cabana do pastor e o lanifício do burel. Na gruta de gelo, a parede de gelo azul fica fechada até à missão do pastor. A casa de passagem da Rota 12 tem a saída fechada.

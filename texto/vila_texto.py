@@ -71,7 +71,9 @@ _QUARTO = {        # quarto da Lyra (ou do Ethan, se o jogador for a rapariga): 
  (16, 17): f'Olá, {N}! Como está o teu Pokémon?|{_FALAR}|Ah, já percebi.|Vens saber do prémio com o teu {_PREMIO}?'}
 PT['549'] = {**{l: q + ': ' + t for ks, t in _QUARTO.items() for l, q in zip(ks, ('Lyra', 'Ethan'))}, 5: 'MARILL: Rilurilu.', 18: 'É uma consola!|Também há disto por cá!', 19: 'Não se mexe no PC dos outros!'}
 # falas novas, a seguir as do original (casa: a mae da o mapa; ver mapa/casa_guiao.py)
-MAIS = {'545': ['Olha, e leva também isto!|É o mapa da nossa região. Era do teu avô, que a correu toda a pé.\\r', f'{N} recebeu o Mapa da mãe!', 'Está nos objetos importantes da mochila.|Mostra as terras todas e diz-te onde estás. Assim não te perdes!\\r', 'E agora vai, que o professor Elm está à tua espera. Ajuda-o, sim?']}
+MAIS = {'545': ['Olha, e leva também isto!|É o mapa da nossa região. Era do teu avô, que a correu toda a pé.\\r', f'{N} recebeu o Mapa da mãe!', 'Está nos objetos importantes da mochila.|Mostra as terras todas e diz-te onde estás. Assim não te perdes!\\r', 'E agora vai, que o professor Elm está à tua espera. Ajuda-o, sim?',
+    'E não vás com esses chinelos!|Comprei-te umas sapatilhas de corrida.\\r', f'{N} recebeu as Sapatilhas de Corrida da mãe!', 'Carrega em B enquanto andas e já vais a correr.|Também há um botão para isso no ecrã de baixo.|Mas olha para a frente, está bem?\\r'],
+  '543': ['Prof. Elm: Ah, e antes que vás! Isto é para ti.|É uma Pokédex. Regista sozinha todos os Pokémon que encontrares.\\r', f'{N} recebeu a Pokédex do Prof. Elm!', 'Prof. Elm: Ninguém a completou ainda com os Pokémon desta região.|Gostava que fosses tu!\\r']}
 if __name__ == '__main__':
     for n, d in PT.items():
         orig = open(f'{T}/orig_{n}.txt', encoding='utf-8', newline='').read(); m = orig.split('\r\n'); fim = m.pop() if m[-1] == '' else None

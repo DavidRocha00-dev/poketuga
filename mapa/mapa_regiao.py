@@ -23,8 +23,9 @@ ROTAS = {33: ((21, 10, 2, 4), [(21.5, 9.5), (21.5, 11.5), (22.5, 11.5), (22.5, 1
          46: ((18, 14, 3, 2), [(21.5, 14.5), (20.5, 14.5), (20.5, 15.5), (18.5, 15.5), (18.5, 14.5), (17.5, 14.5)], 'Barragem, lousa e filigrana.\\nO Porto já está perto.'),
          36: ((15, 16, 1, 2), [(15.5, 15.5), (15.5, 18.5)], 'Sempre à beira do mar, entre\\nbarracas e passadiços.'),
          37: ((16, 18, 3, 1), [(15.5, 18.5), (19.5, 18.5)], 'O vale do Vouga, da lagoa\\nàs termas.'),
-         38: ((21, 18, 2, 1), [(20.5, 18.5), (23.5, 18.5)], 'Ovelhas, penedos e um castelo\\nno planalto frio.')}
-CELULAS = {36: [(15, 14), (15, 15)], 75: [(14, 16), (15, 16)], 37: [(16, 16), (17, 16), (18, 16)], 76: [(19, 16), (20, 16)], 38: [(21, 16), (22, 16)], 88: [(23, 15), (24, 15), (23, 16), (24, 16)]}            # segundo mapa do jogo: celulas (coluna, linha) do mapa principal por baixo destes desenhos
+         38: ((21, 18, 2, 1), [(20.5, 18.5), (23.5, 18.5)], 'Ovelhas, penedos e um castelo\\nno planalto frio.'),
+         39: ((23, 19, 2, 1), [(23.5, 18.5), (23.5, 19.5), (24.5, 19.5)], 'Neve, nevoeiro e uma gruta de gelo\\nantes do vale.')}
+CELULAS = {36: [(15, 14), (15, 15)], 75: [(14, 16), (15, 16)], 37: [(16, 16), (17, 16), (18, 16)], 76: [(19, 16), (20, 16)], 38: [(21, 16), (22, 16)], 88: [(23, 15), (24, 15), (23, 16), (24, 16)], 39: [(23, 17), (24, 17)]}            # segundo mapa do jogo: celulas (coluna, linha) do mapa principal por baixo destes desenhos
 SITIOS = {132: ('Tresminas', 25, 3, 'Minas de ouro do tempo\\ndos romanos.')}
 VOO = {60: 11, 67: 12, 73: 13, 74: 14, 77: 0, 75: 15, 76: 16, 78: 18, 87: 0, 89: 20}
 TRANSP, OUT, BR = 0, 16, 10; CX, CY = 64, 64

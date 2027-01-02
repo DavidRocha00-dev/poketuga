@@ -35,11 +35,11 @@ def texturas(pk):
     """chao e franja de neve no lugar da terra batida; arvores e pes no lugar de bridge_b e bridge_c."""
     a, ca = arvore(pk); b, cb = pe(pk); return {('pond_edge', 'pond_edge'): (lambda: a, ca, 1), ('pond_un', 'beach_sub_pl'): (lambda: b, cb, 0)}
 def chao(): return {('cliff01gs', 'cliff01'): (neve, PAL_NEVE, 0), ('road01_sub', 'road01_sub_pl'): (telha.franja, PAL_FRANJA, 1)}
-def molde(m, erva=False):
+def molde(m, erva=False, onde='pond_line'):
     """bridge_b fica com as marcas do material das copas (recortado, 64 x 64) e bridge_c com as do pe das arvores."""
     from nsbmd import Modelo
     M_ = Modelo(m); d = bytearray(m)
-    for de, para in (('tree01_re', 'bridge_b'), ('tree01_un', 'bridge_c'), ('tree01_re', 'pond_line'))[:3 if erva else 2]: o, p = M_.mat_off[M_.mat_nomes.index(de)], M_.mat_off[M_.mat_nomes.index(para)]; d[p + 4:p + 44] = m[o + 4:o + 44]
+    for de, para in (('tree01_re', 'bridge_b'), ('tree01_un', 'bridge_c'), ('tree01_re', onde))[:3 if erva else 2]: o, p = M_.mat_off[M_.mat_nomes.index(de)], M_.mat_off[M_.mat_nomes.index(para)]; d[p + 4:p + 44] = m[o + 4:o + 44]
     return bytes(d)
 ERVAS = ('egrass', 'egrass_u', 'egrass_v', 'egrass_ri', 'egrass_ro')
 GELADA = {(40, 128, 96): (92, 138, 138), (24, 104, 72): (58, 94, 104), (40, 120, 88): (76, 120, 124), (72, 176, 120): (206, 224, 236), (48, 144, 88): (122, 164, 160), (88, 200, 128): (248, 251, 254), (64, 160, 96): (166, 196, 202), (112, 216, 168): (246, 249, 253), (80, 168, 96): (186, 210, 218), (120, 120, 120): (176, 192, 214)}

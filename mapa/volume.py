@@ -335,7 +335,7 @@ def aplica_braga(FB):
             velho(F, d, x0, x1, z, h0, h1, .045 * F.esc); r = w / 2; anel(F, (x0 + x1) / 2, (h0 + h1) / 2, r * .9, h / 2 * .9, .1 / F.esc ** .5, z, .1 / F.esc ** .5, 0, 360, 10)
     FB.vao = vao
 # ---------- ficheiros do jogo ----------
-CONJ = {'sul': 0, 'braga': 104, 'rota3': 105, 'vreal': 106, 'rota4': 107, 'mina': 108, 'braganca': 109, 'miranda': 110, 'rota5': 111, 'rota6': 112, 'regua': 113, 'rota7': 114, 'rota8': 115, **({'porto': 116, 'entre': 117, 'rota9': 118, 'aveiro': 119, 'rota10': 120, 'viseu': 121, 'rota11': 122, 'guarda': 123} if __import__('os').environ.get('PORTO', '1') else {'entre': 116})}; VIZINHOS = {36: ('braga', 'vreal'), 40: ('rota3',), 15: ('rota3',)}; PERTO = {}      # predios de blocos vizinhos que se veem da outra zona (a casa de passagem da Rota 3 ve-se de Braga); se faltarem, o jogo desenha lixo
+CONJ = {'sul': 0, 'braga': 104, 'rota3': 105, 'vreal': 106, 'rota4': 107, 'mina': 108, 'braganca': 109, 'miranda': 110, 'rota5': 111, 'rota6': 112, 'regua': 113, 'rota7': 114, 'rota8': 115, **({'porto': 116, 'entre': 117, 'rota9': 118, 'aveiro': 119, 'rota10': 120, 'viseu': 121, 'rota11': 122, 'guarda': 123, 'serra': 124, 'gelo': 125} if __import__('os').environ.get('PORTO', '1') else {'entre': 116})}; VIZINHOS = {36: ('braga', 'vreal'), 40: ('rota3',), 15: ('rota3',)}; PERTO = {}      # predios de blocos vizinhos que se veem da outra zona (a casa de passagem da Rota 3 ve-se de Braga); se faltarem, o jogo desenha lixo
 def escreve(RAIZ, ORIG, usados, tl, p2):
     """acrescenta os modelos ao arquivo de predios e as tabelas que dependem do numero: conjunto da zona (so com os predios que as nossas terras usam), animacoes, materiais e texturas."""
     import nsbtx_junta; L = lambda n: G.narc_ler(open(ORIG + n, 'rb').read()); g = lambda n, o, l: open(RAIZ + n, 'wb').write(G.narc_escrever(open(ORIG + o, 'rb').read(), l)); n = len(MODELOS) if LIGA else 0
@@ -344,7 +344,7 @@ def escreve(RAIZ, ORIG, usados, tl, p2):
     todas = sorted(set().union(*usados.values())); ids = [i for i in ids if i in todas] if LIGA else ids
     pk = lambda l: struct.pack('<%dH' % (len(l) + 1), len(l), *l); cj[0] = pk(ids)
     if LIGA:
-        assert len(cj) == CONJ['braga']; da = {z: sorted((set(usados[z]) | set(i for i, zs in VIZINHOS.items() if not nosso(i) and z in zs)) & set(i for i in ids if not nosso(i))) + sorted(i for i, zs in USO.items() if z in zs) for z in CONJ}; da = {z: sorted(set(da[z]) | set(i for i in PERTO.get(z, ()) if i in ids or nosso(i))) or ([50] if z == 'mina' else [15]) for z in CONJ}; cj[0] = pk(da['sul']); cj += [pk(da[z]) for z in list(CONJ)[1:]]
+        assert len(cj) == CONJ['braga']; da = {z: sorted((set(usados[z]) | set(i for i, zs in VIZINHOS.items() if not nosso(i) and z in zs)) & set(i for i in ids if not nosso(i))) + sorted(i for i, zs in USO.items() if z in zs) for z in CONJ}; da = {z: sorted(set(da[z]) | set(i for i in PERTO.get(z, ()) if i in ids or nosso(i))) or ([50] if z in ('mina', 'gelo') else [15]) for z in CONJ}; cj[0] = pk(da['sul']); cj += [pk(da[z]) for z in list(CONJ)[1:]]
     g('0/4/3', '043', cj)
     tx = L('070'); tx[0] = nsbtx_junta.juntar(tx[0], pr[319])
     if LIGA:

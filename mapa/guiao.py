@@ -13,7 +13,7 @@ class Guiao:
     def placa(s, t): return s.novo('\tplaca_%s %d\n' % (s.nome, s.m(t)))
     def fala(s, t):
         if os.environ.get('KIT') and t == 'Boa viagem!':                       # so nas copias de teste: equipa e mala para as gravacoes de prova
-            return s.novo('\tplay_se SEQ_SE_DP_SELECT\n\tlockall\n\tfaceplayer\n' + ''.join('\tgive_mon SPECIES_%s, %s, 0, 0, 0, VAR_SPECIAL_RESULT\n' % (e, os.environ['KIT']) for e in ('FLAAFFY', 'GROWLITHE', 'MARILL')) + ''.join('\tgiveitem ITEM_%s, %d, VAR_SPECIAL_RESULT\n' % q for q in (('OLD_ROD', 1), ('GOOD_ROD', 1), ('RARE_CANDY', 12), ('SUPER_POTION', 10), ('REVIVE', 3), ('POKE_BALL', 10), ('REPEL', 5))) + '\theal_party\n\tnpc_msg %d\n' % s.m(t) + FIM)
+            return s.novo('\tplay_se SEQ_SE_DP_SELECT\n\tlockall\n\tfaceplayer\n\tgive_running_shoes\n\tgive_pokedex\n\tsetflag FLAG_GOT_POKEDEX\n' + ''.join('\tgive_mon SPECIES_%s, %s, 0, 0, 0, VAR_SPECIAL_RESULT\n' % (e, os.environ['KIT']) for e in ('FLAAFFY', 'GROWLITHE', 'MARILL')) + ''.join('\tgiveitem ITEM_%s, %d, VAR_SPECIAL_RESULT\n' % q for q in (('OLD_ROD', 1), ('GOOD_ROD', 1), ('RARE_CANDY', 12), ('SUPER_POTION', 10), ('REVIVE', 3), ('POKE_BALL', 10), ('REPEL', 5))) + '\theal_party\n\tnpc_msg %d\n' % s.m(t) + FIM)
         return s.novo('\tsimple_npc_msg %d\n\tend\n' % s.m(t))
     def da(s, item, flag, antes, depois, cheio='Tens a mochila cheia! Volta quando tiveres espaço.', treinadores=(), falta=None, n=1):
         a, b, c = s.m(antes), s.m(depois), s.m(cheio); f = s.m(falta) if treinadores else 0
