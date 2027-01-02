@@ -53,6 +53,7 @@ scrdef scr_braganca_28
 scrdef scr_braganca_29
 scrdef scr_braganca_30
 scrdef scr_braganca_31
+scrdef scr_braganca_32
 scrdef_end
 
 .macro placa_braganca msg
@@ -185,5 +186,53 @@ scr_braganca_30:
 	end
 scr_braganca_31:
 	simple_npc_msg 34
+	end
+scr_braganca_32:
+	play_se SEQ_SE_DP_SELECT
+	lockall
+	npc_msg 35
+	touchscreen_menu_hide
+	getmenuchoice VAR_SPECIAL_RESULT
+	touchscreen_menu_show
+	compare VAR_SPECIAL_RESULT, 0
+	goto_if_ne _braganca32_nao
+	closemsg
+	play_se SEQ_SE_GS_KI_UGOKU
+	wait 30, VAR_SPECIAL_RESULT
+	GetHour VAR_SPECIAL_x8000
+	compare VAR_SPECIAL_x8000, 20
+	goto_if_ge _braganca32_cedo
+	compare VAR_SPECIAL_x8000, 4
+	goto_if_lt _braganca32_cedo
+	random VAR_SPECIAL_RESULT, 3
+	compare VAR_SPECIAL_RESULT, 0
+	goto_if_ne _braganca32_nada
+	play_cry SPECIES_HONEDGE, 0
+	wait_cry
+	wild_battle SPECIES_HONEDGE, 14, 0
+	check_battle_won VAR_SPECIAL_RESULT
+	compare VAR_SPECIAL_RESULT, 0
+	goto_if_eq _braganca32_perdeu
+	releaseall
+	end
+_braganca32_perdeu:
+	white_out
+	releaseall
+	end
+_braganca32_nao:
+	closemsg
+	releaseall
+	end
+_braganca32_nada:
+	npc_msg 36
+	wait_button
+	closemsg
+	releaseall
+	end
+_braganca32_cedo:
+	npc_msg 37
+	wait_button
+	closemsg
+	releaseall
 	end
 	.balign 4

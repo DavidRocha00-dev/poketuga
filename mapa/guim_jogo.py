@@ -640,6 +640,8 @@ if __name__ == '__main__':
         pm_ = bytearray(m_[i_:i_ + q_[0]]); struct.pack_into('<H', pm_, 2 * (3 * 32 + 7), 0); mapas2[621] = struct.pack('<4I', q_[0], 0, q_[2], q_[3]) + m_[16:i_] + bytes(pm_) + m_[i_ + q_[0] + q_[1]:]
         eventos2 = list(eventos); eventos2[57] = bytes(E.out); eventos2[64] = bytes(out)
         for k, v_ in {**R1.eventos(ROTA_PLACAS), **R2.eventos(), **R3.eventos(), **BR.eventos(), **BR.interiores(eventos), **VR.eventos(), **VR.interiores(eventos), **{k: v for md in ato1.MODULOS for k, v in {**md.eventos(), **(md.interiores(eventos) if hasattr(md, 'interiores') else {})}.items()}}.items(): eventos2[k] = v_
+        zer_ = lambda x, y: 0
+        ato1.grottos_jogo.liga({'entre': (672, 384, 60, 57, zer_), 'braga': (BR.GX, BR.GY, BR.CAB, 70, getattr(BR, 'nivel', zer_)), 'vreal': (VR.GX, VR.GY, VR.CAB, 71, lambda x, y: VR.nivel(x, y)), **{z.nome: (z.GX, z.GY + 3200 * (z.CY // 100), z.CAB, md.EV[z.CAB], z.nivel) for md in ato1.MODULOS for z in md.ZONAS if z.VIZ}}, CELS, mapas2, eventos2)
         matrizes2 = list(E.matrizes)
         for cab_, cels_ in mapa_regiao.CELULAS.items():                       # terras do segundo mapa: o mapa da regiao procura-as nestas celulas livres do mapa principal
             for x_, y_ in cels_: struct.pack_into('<H', m0, 5 + m0[4] + 2 * (y_ * m0[0] + x_), cab_)

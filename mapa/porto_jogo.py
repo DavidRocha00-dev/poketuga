@@ -34,6 +34,8 @@ def grelha():
                 if g[y][x] in ('erva', 'calcada'): g[y][x] = 'arvore'
     for y in range(66, 70):
         for x in range(88, 92): g[y][x] = 'erva'                               # o quarto pe do arco fica a vista
+    for y in range(86, 90):
+        for x in range(114, 118): g[y][x] = 'erva'                               # recanto do Jardim do Morro: entrada da hidden grotto (grottos_jogo.py)
     return g
 for q in PP.PREDIOS:
     if q['tipo'] == 'clerigos': q['portas'] = [(22, 27)]

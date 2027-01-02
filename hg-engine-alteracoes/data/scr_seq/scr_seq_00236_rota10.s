@@ -44,6 +44,7 @@ scrdef scr_rota10_19
 scrdef scr_rota10_20
 scrdef scr_rota10_21
 scrdef scr_rota10_22
+scrdef scr_rota10_23
 scrdef_end
 
 .macro placa_rota10 msg
@@ -155,5 +156,55 @@ scr_rota10_21:
 	end
 scr_rota10_22:
 	simple_npc_msg 25
+	end
+scr_rota10_23:
+	play_se SEQ_SE_DP_SELECT
+	lockall
+	npc_msg 26
+	touchscreen_menu_hide
+	getmenuchoice VAR_SPECIAL_RESULT
+	touchscreen_menu_show
+	compare VAR_SPECIAL_RESULT, 0
+	goto_if_ne _rota1023_nao
+	closemsg
+	play_se SEQ_SE_GS_KI_UGOKU
+	wait 30, VAR_SPECIAL_RESULT
+	GetHour VAR_SPECIAL_x8000
+	compare VAR_SPECIAL_x8000, 20
+	goto_if_ge _rota1023_horas
+	compare VAR_SPECIAL_x8000, 4
+	goto_if_lt _rota1023_horas
+	goto _rota1023_cedo
+_rota1023_horas:
+	random VAR_SPECIAL_RESULT, 6
+	compare VAR_SPECIAL_RESULT, 0
+	goto_if_ne _rota1023_nada
+	play_cry SPECIES_KLEFKI, 0
+	wait_cry
+	wild_battle SPECIES_KLEFKI, 27, 0
+	check_battle_won VAR_SPECIAL_RESULT
+	compare VAR_SPECIAL_RESULT, 0
+	goto_if_eq _rota1023_perdeu
+	releaseall
+	end
+_rota1023_perdeu:
+	white_out
+	releaseall
+	end
+_rota1023_nao:
+	closemsg
+	releaseall
+	end
+_rota1023_nada:
+	npc_msg 27
+	wait_button
+	closemsg
+	releaseall
+	end
+_rota1023_cedo:
+	npc_msg 28
+	wait_button
+	closemsg
+	releaseall
 	end
 	.balign 4

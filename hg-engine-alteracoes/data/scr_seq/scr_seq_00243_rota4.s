@@ -48,6 +48,7 @@ scrdef scr_rota4_23
 scrdef scr_rota4_24
 scrdef scr_rota4_25
 scrdef scr_rota4_26
+scrdef scr_rota4_27
 scrdef_end
 
 .macro placa_rota4 msg
@@ -208,5 +209,53 @@ scr_rota4_25:
 	end
 scr_rota4_26:
 	simple_npc_msg 33
+	end
+scr_rota4_27:
+	play_se SEQ_SE_DP_SELECT
+	lockall
+	npc_msg 34
+	touchscreen_menu_hide
+	getmenuchoice VAR_SPECIAL_RESULT
+	touchscreen_menu_show
+	compare VAR_SPECIAL_RESULT, 0
+	goto_if_ne _rota427_nao
+	closemsg
+	play_se SEQ_SE_GS_KI_UGOKU
+	wait 30, VAR_SPECIAL_RESULT
+	GetHour VAR_SPECIAL_x8000
+	compare VAR_SPECIAL_x8000, 20
+	goto_if_ge _rota427_cedo
+	compare VAR_SPECIAL_x8000, 4
+	goto_if_lt _rota427_cedo
+	random VAR_SPECIAL_RESULT, 3
+	compare VAR_SPECIAL_RESULT, 0
+	goto_if_ne _rota427_nada
+	play_cry SPECIES_HONEDGE, 0
+	wait_cry
+	wild_battle SPECIES_HONEDGE, 14, 0
+	check_battle_won VAR_SPECIAL_RESULT
+	compare VAR_SPECIAL_RESULT, 0
+	goto_if_eq _rota427_perdeu
+	releaseall
+	end
+_rota427_perdeu:
+	white_out
+	releaseall
+	end
+_rota427_nao:
+	closemsg
+	releaseall
+	end
+_rota427_nada:
+	npc_msg 35
+	wait_button
+	closemsg
+	releaseall
+	end
+_rota427_cedo:
+	npc_msg 36
+	wait_button
+	closemsg
+	releaseall
 	end
 	.balign 4

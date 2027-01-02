@@ -9,7 +9,11 @@ P5.PENHASCO[:] = [(0, 48, 63, 50), (0, 66, 63, 71)]; P5.ESCADA[:] = [(38, 48, 39
 P5.LARGO.append((23, 29, 25, 31)); P5.CAM[:] = [(38, 51, 39, 73) if q == (38, 51, 39, 71) else (18, 72, 39, 73) if q == (18, 70, 39, 71) else (18, 72, 19, 91) if q == (18, 70, 19, 91) else q for q in P5.CAM]
 P5.ALTA[:] = [(44, 74, 56, 79) if q == (44, 66, 56, 76) else (10, 74, 16, 81) if q == (10, 66, 16, 74) else q for q in P5.ALTA]
 def altura(x, y): return 0 if y < 48 else None if y <= 50 or 66 <= y <= 71 else -1 if y < 66 else 1
-P = ZJ.planta(P5, FUNDO=6, altura=altura, ALTA=P5.ALTA, FIGURAS=P5.FIGURAS + [('burro', 36, 90 - 3), ('meda', 44, 31), ('meda', 48, 44), ('meda', 8, 13), ('meda', 24, 105), ('meda', 30, 108), ('meda', 52, 81), ('meda', 12, 58 + 6), ('cruzeiro', 25, 32 - 2), ('poco', 31, 85 - 1)],
+def grelha():
+    g = P5.grelha()
+    for y in range(86, 90): g[y][8:12] = ['erva'] * 4                         # recanto ao lado do cercado: entrada da hidden grotto (grottos_jogo.py)
+    return g
+P = ZJ.planta(P5, grelha=grelha, FUNDO=6, altura=altura, ALTA=P5.ALTA, FIGURAS=P5.FIGURAS + [('burro', 36, 90 - 3), ('meda', 44, 31), ('meda', 48, 44), ('meda', 8, 13), ('meda', 24, 105), ('meda', 30, 108), ('meda', 52, 81), ('meda', 12, 58 + 6), ('cruzeiro', 25, 32 - 2), ('poco', 31, 85 - 1)],
               CASTANHEIROS=[(32, 12), (8, 41), (56, 30), (46, 64), (40, 86), (14, 96)], MUROS=[(42, 28, 46, 28), (29, 80, 40, 80), (29, 92, 35, 92), (15, 46, 32, 46), (40, 24, 40, 30), (22, 104, 28, 104), (47, 109, 57, 109)])
 P5.ALTA[:] = [(28, 75, 38, 78) if q == (28, 74, 38, 82) else (22, 94, 44, 102) if q == (22, 94, 44, 102) else q for q in P5.ALTA]
 P.FIGURAS = [('pombal', 54, 44) if q == ('pombal', 54, 46) else q for q in P.FIGURAS if q != ('burro', 33, 88)] + [('burro', 33, 89)]

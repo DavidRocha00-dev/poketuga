@@ -39,6 +39,7 @@ scrdef scr_rota9_14
 scrdef scr_rota9_15
 scrdef scr_rota9_16
 scrdef scr_rota9_17
+scrdef scr_rota9_18
 scrdef_end
 
 .macro placa_rota9 msg
@@ -167,6 +168,49 @@ _rota917_nao:
 	end
 _rota917_ja:
 	npc_msg 22
+	wait_button
+	closemsg
+	releaseall
+	end
+scr_rota9_18:
+	play_se SEQ_SE_DP_SELECT
+	lockall
+	npc_msg 23
+	touchscreen_menu_hide
+	getmenuchoice VAR_SPECIAL_RESULT
+	touchscreen_menu_show
+	compare VAR_SPECIAL_RESULT, 0
+	goto_if_ne _rota918_nao
+	closemsg
+	play_se SEQ_SE_GS_KI_UGOKU
+	wait 30, VAR_SPECIAL_RESULT
+	random VAR_SPECIAL_RESULT, 4
+	compare VAR_SPECIAL_RESULT, 0
+	goto_if_ne _rota918_nada
+	play_cry SPECIES_HELIOPTILE, 0
+	wait_cry
+	wild_battle SPECIES_HELIOPTILE, 23, 0
+	check_battle_won VAR_SPECIAL_RESULT
+	compare VAR_SPECIAL_RESULT, 0
+	goto_if_eq _rota918_perdeu
+	releaseall
+	end
+_rota918_perdeu:
+	white_out
+	releaseall
+	end
+_rota918_nao:
+	closemsg
+	releaseall
+	end
+_rota918_nada:
+	npc_msg 24
+	wait_button
+	closemsg
+	releaseall
+	end
+_rota918_cedo:
+	npc_msg 25
 	wait_button
 	closemsg
 	releaseall
