@@ -6,7 +6,7 @@ Edifícios que já existem no jogo mas onde ainda não se entra: carregar em A n
 | --- | --- | --- | --- | --- |
 | 1 | Entre-os-Rios | Capela da vila | "Capela da vila. A porta só abre em dia de festa." | (33, 8) |
 | 2 | Entre-os-Rios | Casa da margem | Porta fechada, sem frase | (38, 8) |
-| 3 | Guimarães | Castelo | "O portão do castelo está fechado. Só abre a quem a Ordem chamar." | (15, 13) e (16, 13) |
+| 3 | Guimarães | Castelo | ABERTO no teste 31: entra-se depois de aceitar a prova do Sargento Bento. | (15, 13) e (16, 13) |
 | 4 | Guimarães | Capela de São Miguel | "Capela de São Miguel. A porta está trancada." | (6, 22) |
 | 5 | Guimarães | Paço dos Duques | "O Paço está guardado pela Ordem. Hoje ninguém entra." | (24, 25) |
 | 6 | Guimarães | Igreja da Oliveira | "A porta da igreja está trancada. Lá dentro, alguém reza baixinho." | (25, 38) |
