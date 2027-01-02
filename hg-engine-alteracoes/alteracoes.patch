@@ -1,8 +1,8 @@
 diff --git a/bytereplacement b/bytereplacement
-index cf30b50c1..470f61aa5 100644
+index cf30b50c1..9f4e70377 100644
 --- a/bytereplacement
 +++ b/bytereplacement
-@@ -570,3 +570,137 @@ arm9 020701AC 08 E0
+@@ -570,3 +570,140 @@ arm9 020701AC 08 E0
  
  # sub_02070854 always call GetMonPicHeightBySpeciesGenderForm
  arm9 020708B0 06 E0
@@ -10,6 +10,9 @@ index cf30b50c1..470f61aa5 100644
 +# Poketuga: o menu inicial nao liga a rede sem fios (procurava presentes misteriosos);
 +# em emuladores sem firmware da DS dava "communication error" ao abrir uma gravacao
 +0074 022276D2 0C
++
++# Poketuga: as lojas vendem Poke Balls assim que ha inicial (marca 106), e nao depois da aula da Route 29 (marca 154)
++arm9 02066A02 6A
 +
 +# >>> mapa da regiao (feito por mapa/mapa_regiao.py)
 +0101 021F7372 84 00 19 03 11 00 0A 00 00 00 00 00 04 1E 01 01
