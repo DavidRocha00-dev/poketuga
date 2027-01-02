@@ -62,6 +62,11 @@ scrdef scr_serra_37
 scrdef scr_serra_38
 scrdef scr_serra_39
 scrdef scr_serra_40
+scrdef scr_serra_41
+scrdef scr_serra_42
+scrdef scr_serra_43
+scrdef scr_serra_44
+scrdef scr_serra_45
 scrdef_end
 
 .macro placa_serra msg
@@ -223,5 +228,190 @@ scr_serra_39:
 	end
 scr_serra_40:
 	simple_npc_msg 43
+	end
+scr_serra_41:
+	play_se SEQ_SE_DP_SELECT
+	lockall
+	faceplayer
+	npc_msg 44
+	play_cry SPECIES_TREVENANT, 0
+	wait_cry
+	closemsg
+	setflag FLAG_ENGAGING_STATIC_POKEMON
+	wild_battle SPECIES_TREVENANT, 29, 0
+	clearflag FLAG_ENGAGING_STATIC_POKEMON
+	setflag 2534
+	check_battle_won VAR_SPECIAL_RESULT
+	compare VAR_SPECIAL_RESULT, 0
+	goto_if_eq _serra41_perdeu
+	get_static_encounter_outcome VAR_TEMP_x4001
+	compare VAR_TEMP_x4001, 4
+	goto_if_ne _serra41_foi
+	setflag 2535
+_serra41_foi:
+	setflag 2536
+	hide_person 20
+	releaseall
+	end
+_serra41_perdeu:
+	white_out
+	releaseall
+	end
+scr_serra_42:
+	play_se SEQ_SE_DP_SELECT
+	lockall
+	goto_if_set 2533, _serra42_conhece
+	npc_msg 45
+	wait_button
+	closemsg
+	releaseall
+	end
+_serra42_conhece:
+	npc_msg 46
+	wait_button
+	closemsg
+	releaseall
+	end
+scr_serra_43:
+	setflag 2536
+	goto_if_unset 2533, _serra43_fim
+	goto_if_set 2534, _serra43_fim
+	clearflag 2536
+_serra43_fim:
+	end
+scr_serra_44:
+	play_se SEQ_SE_DP_SELECT
+	lockall
+	npc_msg 47
+	touchscreen_menu_hide
+	getmenuchoice VAR_SPECIAL_RESULT
+	touchscreen_menu_show
+	compare VAR_SPECIAL_RESULT, 0
+	goto_if_ne _serra44_nao
+	closemsg
+	play_se SEQ_SE_GS_KI_UGOKU
+	screen_shake 2, 0, 6, 2
+	wait 20, VAR_SPECIAL_RESULT
+	play_se SEQ_SE_DP_KAIDAN2
+	fade_screen 6, 1, 0, RGB_BLACK
+	wait_fade
+	warp 237, 0, 12, 14, 0
+	fade_screen 6, 1, 1, RGB_BLACK
+	wait_fade
+	releaseall
+	end
+_serra44_nao:
+	closemsg
+	releaseall
+	end
+scr_serra_45:
+	play_se SEQ_SE_DP_SELECT
+	lockall
+	faceplayer
+	npc_msg 48
+	touchscreen_menu_hide
+	getmenuchoice VAR_SPECIAL_RESULT
+	touchscreen_menu_show
+	compare VAR_SPECIAL_RESULT, 0
+	goto_if_ne _serra45_nao
+	get_party_count VAR_SPECIAL_RESULT
+	compare VAR_SPECIAL_RESULT, 6
+	goto_if_ge _serra45_cheia
+	hasitem ITEM_POTION, 1, VAR_SPECIAL_RESULT
+	compare VAR_SPECIAL_RESULT, 1
+	goto_if_eq _serra45_d0
+	hasitem ITEM_FRESH_WATER, 1, VAR_SPECIAL_RESULT
+	compare VAR_SPECIAL_RESULT, 1
+	goto_if_eq _serra45_d1
+	hasitem ITEM_SUPER_POTION, 1, VAR_SPECIAL_RESULT
+	compare VAR_SPECIAL_RESULT, 1
+	goto_if_eq _serra45_d2
+	hasitem ITEM_SODA_POP, 1, VAR_SPECIAL_RESULT
+	compare VAR_SPECIAL_RESULT, 1
+	goto_if_eq _serra45_d3
+	hasitem ITEM_LEMONADE, 1, VAR_SPECIAL_RESULT
+	compare VAR_SPECIAL_RESULT, 1
+	goto_if_eq _serra45_d4
+	hasitem ITEM_HYPER_POTION, 1, VAR_SPECIAL_RESULT
+	compare VAR_SPECIAL_RESULT, 1
+	goto_if_eq _serra45_d5
+	hasitem ITEM_REVIVE, 1, VAR_SPECIAL_RESULT
+	compare VAR_SPECIAL_RESULT, 1
+	goto_if_eq _serra45_d6
+	hasitem ITEM_MAX_POTION, 1, VAR_SPECIAL_RESULT
+	compare VAR_SPECIAL_RESULT, 1
+	goto_if_eq _serra45_d7
+	hasitem ITEM_FULL_RESTORE, 1, VAR_SPECIAL_RESULT
+	compare VAR_SPECIAL_RESULT, 1
+	goto_if_eq _serra45_d8
+	hasitem ITEM_MAX_REVIVE, 1, VAR_SPECIAL_RESULT
+	compare VAR_SPECIAL_RESULT, 1
+	goto_if_eq _serra45_d9
+	npc_msg 49
+	wait_button
+	closemsg
+	releaseall
+	end
+_serra45_d0:
+	takeitem ITEM_POTION, 1, VAR_SPECIAL_RESULT
+	goto _serra45_cura
+_serra45_d1:
+	takeitem ITEM_FRESH_WATER, 1, VAR_SPECIAL_RESULT
+	goto _serra45_cura
+_serra45_d2:
+	takeitem ITEM_SUPER_POTION, 1, VAR_SPECIAL_RESULT
+	goto _serra45_cura
+_serra45_d3:
+	takeitem ITEM_SODA_POP, 1, VAR_SPECIAL_RESULT
+	goto _serra45_cura
+_serra45_d4:
+	takeitem ITEM_LEMONADE, 1, VAR_SPECIAL_RESULT
+	goto _serra45_cura
+_serra45_d5:
+	takeitem ITEM_HYPER_POTION, 1, VAR_SPECIAL_RESULT
+	goto _serra45_cura
+_serra45_d6:
+	takeitem ITEM_REVIVE, 1, VAR_SPECIAL_RESULT
+	goto _serra45_cura
+_serra45_d7:
+	takeitem ITEM_MAX_POTION, 1, VAR_SPECIAL_RESULT
+	goto _serra45_cura
+_serra45_d8:
+	takeitem ITEM_FULL_RESTORE, 1, VAR_SPECIAL_RESULT
+	goto _serra45_cura
+_serra45_d9:
+	takeitem ITEM_MAX_REVIVE, 1, VAR_SPECIAL_RESULT
+	goto _serra45_cura
+_serra45_cura:
+	closemsg
+	play_se SEQ_SE_DP_KAIFUKU
+	play_cry SPECIES_DARTRIX, 0
+	wait_cry
+	npc_msg 50
+	get_party_count VAR_SPECIAL_RESULT
+	compare VAR_SPECIAL_RESULT, 6
+	goto_if_ge _serra45_cheia
+	give_mon SPECIES_DARTRIX, 32, 0, 0, 0, VAR_SPECIAL_RESULT
+	setflag 2537
+	hide_person 20
+	buffer_players_name 0
+	play_fanfare SEQ_ME_POKEGET
+	npc_msg 51
+	wait_fanfare
+	wait_button
+	closemsg
+	releaseall
+	end
+_serra45_cheia:
+	npc_msg 52
+	wait_button
+	closemsg
+	releaseall
+	end
+_serra45_nao:
+	npc_msg 53
+	wait_button
+	closemsg
+	releaseall
 	end
 	.balign 4

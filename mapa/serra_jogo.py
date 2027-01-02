@@ -68,8 +68,13 @@ def mais(s, t, poe, fecha, predio, res):
 Z = ZJ.Zona('serra', P, CX, CY, CAB, AREA, None, entram=CASAS, placas=PLACAS, passagens=[(74, 0, 'N'), (75, 0, 'N')], chao={'neve': 'terra'}, mais=mais, desenhos={ABRIGO: EE.abrigo, TORRE: EE.torre, CABANA: EE.cabana, BUREL: EE.lanificio, 'extra': extra}); Z.CABS = CABS
 # ---------- a gruta ----------
 D_ = 32; W_, H_ = PG.W + 2 * D_, PG.H + 2 * D_; _g = PG.grelha(); gm = [[_g[y - D_][x - D_] if D_ <= x < D_ + PG.W and D_ <= y < D_ + PG.H else 'parede' for x in range(W_)] for y in range(H_)]
+SALA = (8, 8, 17, 15); SAIDA_SALA = [(12, 16), (13, 16)]                          # sala do carneiro ferido: no canto da margem, longe de tudo; entra-se pela racha (missoes_jogo.py)
+for _y in range(SALA[1], SALA[3] + 1):
+    for _x in range(SALA[0], SALA[2] + 1):
+        if (_x, _y) not in ((8, 8), (9, 8), (8, 9), (17, 8), (17, 9), (8, 15), (17, 15), (16, 15)): gm[_y][_x] = 'chao'
+for _x, _y in SAIDA_SALA: gm[_y][_x] = 'chao'
 d_ = lambda q: (q[0] + D_, q[1] + D_); duro = lambda x, y: not (0 <= x < W_ and 0 <= y < H_) or gm[y][x] == 'parede'
-Q = types.SimpleNamespace(W=W_, H=H_, PREDIOS=[], grelha=lambda: [['penhasco' if v == 'parede' else 'erva' if v in ('chao', 'gelo') else v for v in l] for l in gm], altura=lambda x, y: 0, FIGURAS=[('cristal_', x + D_, y + D_) for _, x, y in PG.FIGURAS] + [('muralha_gelo', *d_(PG.PEDREGULHO[0]))])
+Q = types.SimpleNamespace(W=W_, H=H_, PREDIOS=[], grelha=lambda: [['penhasco' if v == 'parede' else 'erva' if v in ('chao', 'gelo') else v for v in l] for l in gm], altura=lambda x, y: 0, FIGURAS=[('cristal_', x + D_, y + D_) for _, x, y in PG.FIGURAS] + [('muralha_gelo', *d_(PG.PEDREGULHO[0])), ('racha', 38, 51), ('cristal_', 10, 9), ('cristal_', 16, 10), ('cristal_', 9, 13)])
 def paredes(s, F, c, r, aqui):
     """paredes de rocha gelada, como nas minas de Tresminas, com o chao dos tanques em gelo liso e pingentes nos beirais virados a sul."""
     x0, y0 = 32 * c, 32 * r; alto = lambda x, y: min(2.1, next((d for d in range(6) if not duro(x, y - 1 - d)), 6) * 1.0 + .05); dur = [(x, y) for y in range(y0, y0 + 32) for x in range(x0, x0 + 32) if duro(x, y)]
@@ -105,8 +110,9 @@ def mais_gruta(s, t, poe, fecha, predio, res):
     for y in range(H_):
         for x in range(W_):
             if gm[y][x] == 'gelo': res[(x, y)] = 0x20
-            elif gm[y][x] == 'chao' and y < D_ + 59: res[(x, y)] = 8                # chao de gruta: ha Pokemon selvagens
+            elif gm[y][x] == 'chao' and D_ <= y < D_ + 59: res[(x, y)] = 8                # chao de gruta: ha Pokemon selvagens
     for q in PORTAS_G: x, y = d_(q); res[(x, y)] = ZJ.VIRADA['S']; fecha(x, y + 1, x, y + 1)
+    for x, y in SAIDA_SALA: res[(x, y)] = ZJ.VIRADA['S']; fecha(x, y + 1, x, y + 1)
     for (n, x, y) in Q.FIGURAS: fecha(x, y, x + (n == 'muralha_gelo'), y)
 M = ZJ.Zona('gelo', Q, 0, 0, CAB_GRUTA, AREA_GRUTA, None, desenhos={'extra': paredes}, mais=mais_gruta); M.escarpas = lambda F, c, r: None; M.VIZ = []
 ZONAS = [Z, M]

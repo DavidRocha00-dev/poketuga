@@ -9,3 +9,4 @@ if os.environ.get('VISEU', '1'): import rota10_jogo, viseu_jogo; MODULOS += [rot
 if os.environ.get('GUARDA', '1') and os.environ.get('VISEU', '1'): import rota11_jogo, guarda_jogo; MODULOS += [rota11_jogo, guarda_jogo]
 if os.environ.get('SERRA', '1') and guarda_jogo in MODULOS: import serra_jogo; MODULOS.append(serra_jogo)
 import grottos_jogo; MODULOS.append(grottos_jogo)               # hidden grottos (mapa proprio; as entradas entram em guim_jogo.py, liga())
+import missoes_jogo; MODULOS.append(missoes_jogo)               # missoes: castelo, clareira da Coca e o que entra nas outras terras (liga(), chamada em guim_jogo.py)

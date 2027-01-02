@@ -41363,6 +41363,22 @@ index 180594518..4d76cd910 100644
  Task_TutorialBattle = 0x0205128C | 1;
  
  GetItemAttrSub = 0x02077E48 | 1;
+diff --git a/src/individual/CalculateBallShakes.c b/src/individual/CalculateBallShakes.c
+index c9a91ef77..a4e6a314e 100644
+--- a/src/individual/CalculateBallShakes.c
++++ b/src/individual/CalculateBallShakes.c
+@@ -62,6 +62,11 @@ u32 __attribute__((section(".init"))) CalculateBallShakesInternal(void *bw, stru
+     int badges, missingBadges;
+     BOOL isCriticalCatch = FALSE;
+ 
++    // poketuga: o grifo adulto do Penedo Durao (marca 2541) esta a guardar o ninho e nao se apanha
++    if (CheckScriptFlag(2541)) {
++        return 0;
++    }
++
+     if (BattleTypeGet(bw) & (BATTLE_TYPE_PAL_PARK | BATTLE_TYPE_TUTORIAL)) // poke park and safari zone always succeed
+     {
+         return 4;
 diff --git a/src/item.c b/src/item.c
 index 138dfebc3..8a78fe4b1 100644
 --- a/src/item.c

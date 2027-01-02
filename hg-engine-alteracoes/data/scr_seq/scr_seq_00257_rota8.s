@@ -79,6 +79,18 @@ scr_rota8_12:
 	play_se SEQ_SE_DP_SELECT
 	lockall
 	faceplayer
+	goto_if_unset 2522, _rota812_segue
+	goto_if_set 2523, _rota812_segue
+	npc_msg 20
+	goto_if_no_item_space ITEM_RED_CHAIN, 1, _rota812_cheio
+	callstd std_give_item_verbose
+	setflag 2523
+	npc_msg 21
+	wait_button
+	closemsg
+	releaseall
+	end
+_rota812_segue:
 	goto_if_set FLAG_GOT_SHARP_BEAK_FROM_MONICA, _rota812_ja
 	npc_msg 11
 	goto_if_no_item_space ITEM_AMULET_COIN, 1, _rota812_cheio

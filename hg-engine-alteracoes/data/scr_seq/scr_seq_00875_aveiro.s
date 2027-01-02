@@ -80,6 +80,9 @@ scrdef scr_aveiro_55
 scrdef scr_aveiro_56
 scrdef scr_aveiro_57
 scrdef scr_aveiro_58
+scrdef scr_aveiro_59
+scrdef scr_aveiro_60
+scrdef scr_aveiro_61
 scrdef_end
 
 .macro placa_aveiro msg
@@ -376,5 +379,59 @@ scr_aveiro_57:
 	end
 scr_aveiro_58:
 	simple_npc_msg 67
+	end
+scr_aveiro_59:
+	play_se SEQ_SE_DP_SELECT
+	lockall
+	faceplayer
+	npc_msg 68
+	play_cry SPECIES_GOOMY, 0
+	wait_cry
+	closemsg
+	setflag FLAG_ENGAGING_STATIC_POKEMON
+	wild_battle SPECIES_GOOMY, 26, 0
+	clearflag FLAG_ENGAGING_STATIC_POKEMON
+	setflag 2730
+	check_battle_won VAR_SPECIAL_RESULT
+	compare VAR_SPECIAL_RESULT, 0
+	goto_if_eq _aveiro59_perdeu
+	setflag 2532
+	hide_person 20
+	releaseall
+	end
+_aveiro59_perdeu:
+	white_out
+	releaseall
+	end
+scr_aveiro_60:
+	play_se SEQ_SE_DP_SELECT
+	lockall
+	get_weekday VAR_TEMP_x4001
+	compare VAR_TEMP_x4001, 2
+	goto_if_eq _aveiro60_roxa
+	compare VAR_TEMP_x4001, 6
+	goto_if_eq _aveiro60_roxa
+	npc_msg 69
+	wait_button
+	closemsg
+	releaseall
+	end
+_aveiro60_roxa:
+	npc_msg 70
+	wait_button
+	closemsg
+	releaseall
+	end
+scr_aveiro_61:
+	setflag 2532
+	goto_if_set 2730, _aveiro61_fim
+	get_weekday VAR_TEMP_x4001
+	compare VAR_TEMP_x4001, 2
+	goto_if_eq _aveiro61_roxa
+	compare VAR_TEMP_x4001, 6
+	goto_if_ne _aveiro61_fim
+_aveiro61_roxa:
+	clearflag 2532
+_aveiro61_fim:
 	end
 	.balign 4
