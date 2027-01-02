@@ -34,7 +34,13 @@ for n in GLOBAL:
               'Caminho da Penha\\nFechado: obras no teleférico',                                 # 39
               'Chafariz do Toural\\nÁgua fresca da serra da Penha.',                             # 40
               'Campo de São Mamede\\nAqui se travou a batalha de 1128.',                         # 41
-              'O Paço está guardado pela Ordem.\\nHoje ninguém entra.']                          # 42
+              'O Paço está guardado pela Ordem.\\nHoje ninguém entra.',                                  # 42
+              'Sou o mestre do jogo do pau.\\nAprendi-o com o meu avô, neste campo.\\rPrecisa de mãos, de pernas\\ne de muita paciência.\\rQueres que ensine o golpe do ramo\\na um Pokémon teu?{YESNO 0}',
+              'O pau não foge.\\nVolta quando quiseres.',
+              'Esse não tem jeito para o pau.\\nEu procuro é um sapo de mãos hábeis!',
+              'Ainda é muito verde.\\nTraz-mo quando chegar ao nível 30.',
+              'Esse já sabe o golpe do ramo!\\nAgora é treinar, que o resto vem.',
+              'Assim mesmo! Pulso solto e pé firme.\\rMais um combate ou dois\\ne ninguém o agarra.']  # 43 a 48: mestre do pau                          # 42
         if fim is not None: m.append(fim)
     if n == '691': m = [x.replace('Yesterday, I went out to New Bark\\nTown. There was a lady who looked a lot', 'Yesterday, I went to Entre-os-Rios.\\nThere was a lady who looked a lot') for x in m]
     if n == '542':

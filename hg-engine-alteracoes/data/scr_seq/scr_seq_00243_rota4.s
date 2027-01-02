@@ -158,7 +158,7 @@ scr_rota4_20:
 	faceplayer
 	goto_if_set FLAG_GOT_TM36_FROM_ROUTE_43_GUARD, _rota420_ja
 	npc_msg 23
-	goto_if_no_item_space ITEM_SOOTHE_BELL, 1, _rota420_cheio
+	goto_if_no_item_space ITEM_FOCUS_BAND, 1, _rota420_cheio
 	callstd std_give_item_verbose
 	setflag FLAG_GOT_TM36_FROM_ROUTE_43_GUARD
 _rota420_ja:

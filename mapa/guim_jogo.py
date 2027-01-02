@@ -586,7 +586,7 @@ def pessoa(ident, figura, guiao, x, y, virado):
     """clona a personagem 3 (parada, virada para um lado): virado 0 = norte, 1 = sul, 2 = oeste, 3 = leste."""
     r = bytearray(pessoas[3]); struct.pack_into('<3H', r, 0, ident, figura, 14 + virado); struct.pack_into('<H', r, 8, 0); struct.pack_into('<HH', r, 10, guiao, virado); struct.pack_into('<HH', r, 24, *gl(x, y)); return r
 GUARDA = 34                                                    # figura do agente da autoridade (SPRITE_POLICEMAN)
-pessoas += [pessoa(6, GUARDA, 21, 2, 55, 0), pessoa(7, GUARDA, 22, 29, 53, 2)]      # guardas das saidas para Braga e para a Penha
+pessoas += [pessoa(6, GUARDA, 21, 2, 55, 0), pessoa(7, GUARDA, 22, 29, 53, 2), pessoa(8, 17, 28, 20, 15, 1)]      # guardas das saidas para Braga e para a Penha; mestre do pau no campo de Sao Mamede
 out += struct.pack('<I', len(pessoas)) + b''.join(pessoas)
 n = struct.unpack_from('<I', ev, q)[0]; q += 4; portas = [bytearray(ev[q + 12 * i:q + 12 * i + 12]) for i in range(n)]; q += 12 * n
 DEST = {69: 'centro', 68: 'loja', 70: 'casa_a', 71: 'casa_b', 72: 'casa_c'}

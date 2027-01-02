@@ -62,8 +62,8 @@ CASA = {'a': f('A minha avó só fala mirandês comigo.|Quando se zanga é que f
 PASS = [f('Boa viagem!'), f('Miranda fica do lado de cá.|Do lado de lá é o planalto.'), f('A Rota 6 desce até ao Douro.|Leva água. E um chapéu.'), f('Vens da Régua a pé?|Eu cá nem de carro!')]
 def dados():
     g.gravar(); GU.nomes({'Blackthorn City': 'Miranda do Douro'})
-    m = 'PIDGEOTTO MUDBRAY DODUO FURRET MUDBRAY GROWLITHE DODUO PONYTA FARFETCHD FURRET PHANPY FARFETCHD'.split()
-    GU.selvagens('ENCDATA_T30_BLACKTHORN_CITY', (17, 17, 16, 17, 18, 18, 17, 18, 19, 18, 19, 19), m, m, 'HOOTHOOT MUDBRAY VENONAT ZUBAT NOCTOWL VENONAT HOOTHOOT MURKROW NOCTOWL ZUBAT PHANPY MURKROW'.split(), taxa=25)
+    m = 'PIDGEOTTO STANTLER DODUO FURRET STANTLER GROWLITHE DODUO PONYTA FARFETCHD FURRET PHANPY FARFETCHD'.split()
+    GU.selvagens('ENCDATA_T30_BLACKTHORN_CITY', (17, 17, 16, 17, 18, 18, 17, 18, 19, 18, 19, 19), m, m, 'HOOTHOOT STANTLER VENONAT ZUBAT NOCTOWL VENONAT HOOTHOOT MURKROW NOCTOWL ZUBAT PHANPY MURKROW'.split(), taxa=25)
     GU.traduz(632, {1: 'Nas arribas do Douro há aves que não se veem em mais lado nenhum.|Leva binóculos!', 2: 'Havia um golpe que eu queria muito ensinar ao meu Pokémon.|Primeiro tive de o fazer esquecer outro. Custou-me tanto!', 3: 'Dizem que antes da barragem o Douro aqui era uma fera.|Agora parece um lago.'})
     GU.traduz(630, {1: 'Um Revive acorda um Pokémon desmaiado.|Mas os golpes gastos não voltam. Para isso é preciso outra coisa.', 2: 'O Max Repel afasta os Pokémon fracos.|É o que dura mais tempo.'})
 # ---------- eventos ----------

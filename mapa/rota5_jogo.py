@@ -32,11 +32,11 @@ TREINAM = {560: ('Lázaro', 'CAMPER', [('GROWLITHE', 17), ('DODUO', 17)], 'Dormi
            547: ('Evaristo', 'HIKER', [('GEODUDE', 17), ('MACHOP', 18), ('PHANPY', 18)], 'O planalto é todo plano.|Até chegares ao vale!', 'Caí por ali abaixo.', 'Desce devagar. As escadas são de pedra.'),
            555: ('Delfim', 'BIRD_KEEPER_GS', [('PIDGEOTTO', 18), ('FARFETCHD', 18)], 'Os pombais são da minha família há cem anos.|Os meus pássaros não perdem com ninguém!', 'Pronto, perderam contigo.', 'Vou dar-lhes milho, que bem merecem.'),
            562: ('Rosália', 'PICNICKER', [('FLAAFFY', 18), ('MUDBRAY', 18)], 'Vim fazer um piquenique com os burros!|Combates enquanto o pão não torra?', 'Queimou-se o pão!', 'Leva um bocado de queijo. É da terra.'),
-           349: ('Anacleto', 'POKEFAN_M', [('MUDBRAY', 19), ('PONYTA', 19)], 'O meu Mudbray é teimoso como um burro.|Ah, espera... Ele é um burro!', 'Hoje não quis andar, o teimoso.', 'Miranda é já ali à frente.')}
+           349: ('Anacleto', 'POKEFAN_M', [('MUDBRAY', 19), ('PONYTA', 19)], 'O meu Mirandonk é teimoso como um burro.|Ah, espera... Ele é um burro!', 'Hoje não quis andar, o teimoso.', 'Miranda é já ali à frente.')}
 def dados():
     g.gravar(); GU.treinadores(TREINAM); GU.nomes({'Route 38': 'Rota 5'})
-    m = 'PIDGEOTTO MUDBRAY DODUO FURRET MUDBRAY GROWLITHE DODUO PONYTA FARFETCHD MAREEP PHANPY TAUROS'.split()
-    GU.selvagens('ENCDATA_R38_ROUTE_38', (16, 16, 15, 16, 17, 17, 16, 17, 18, 17, 18, 18), m, m, 'HOOTHOOT MUDBRAY VENONAT ZUBAT NOCTOWL VENONAT HOOTHOOT MURKROW NOCTOWL MAREEP PHANPY MURKROW'.split(),
+    m = 'PIDGEOTTO STANTLER DODUO FURRET STANTLER GROWLITHE DODUO PONYTA FARFETCHD MAREEP PHANPY TAUROS'.split()
+    GU.selvagens('ENCDATA_R38_ROUTE_38', (16, 16, 15, 16, 17, 17, 16, 17, 18, 17, 18, 18), m, m, 'HOOTHOOT STANTLER VENONAT ZUBAT NOCTOWL VENONAT HOOTHOOT MURKROW NOCTOWL MAREEP PHANPY MURKROW'.split(),
         [(16, 19, 'GOLDEEN'), (16, 19, 'MARILL'), (17, 20, 'POLIWAG'), (18, 20, 'GOLDUCK'), (19, 21, 'POLIWHIRL')], [(10, 13, 'MAGIKARP'), (10, 13, 'MAGIKARP'), (11, 14, 'GOLDEEN'), (11, 14, 'POLIWAG'), (12, 15, 'POLIWAG')], [(18, 20, 'GOLDEEN'), (18, 20, 'POLIWAG'), (18, 20, 'MAGIKARP'), (20, 20, 'BARBOACH'), (20, 20, 'CORPHISH')], [(35, 40, 'SEAKING'), (35, 40, 'POLIWHIRL'), (35, 40, 'GOLDEEN'), (38, 40, 'GYARADOS'), (40, 40, 'WHISCASH')])
 def eventos():
     q = Z.g_; pessoa, porta, placa = R1.pessoa, R1.porta, R1.placa; tr = lambda i, fig, n, x, y, v, vi: pessoa(i, fig, 3000 + n - 1, *q((x, y)), v, treinador=1, vista=vi); it = lambda i, n, b, p: GU.item(i, n, b, *q(p), R1); p_ = {p['nome']: VR.porta_tile(p) for p in P.PREDIOS}

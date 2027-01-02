@@ -52,6 +52,7 @@ scrdef scr_guim_placa_penha      // 24
 scrdef scr_guim_paco_porta       // 25
 scrdef scr_guim_chafariz         // 26
 scrdef scr_guim_campo            // 27
+scrdef scr_guim_mestre_pau       // 28 mestre do jogo do pau: ensina Branch Poke (nivel 30)
 scrdef_end
 
 .macro placa_guim msg
@@ -151,5 +152,75 @@ scr_guim_guarda_braga:
 
 scr_guim_guarda_penha:
 	simple_npc_msg 35
+	end
+
+scr_guim_mestre_pau:
+	play_se SEQ_SE_DP_SELECT
+	lockall
+	faceplayer
+	npc_msg 43
+	touchscreen_menu_hide
+	getmenuchoice VAR_SPECIAL_RESULT
+	touchscreen_menu_show
+	compare VAR_SPECIAL_RESULT, 0
+	goto_if_ne _pau_nao
+	closemsg
+	fade_screen 6, 1, 0, RGB_BLACK
+	wait_fade
+	scrcmd_566
+	get_party_selection VAR_SPECIAL_x8000
+	restore_overworld
+	fade_screen 6, 1, 1, RGB_BLACK
+	wait_fade
+	compare VAR_SPECIAL_x8000, 255
+	goto_if_eq _pau_nao
+	get_partymon_species VAR_SPECIAL_x8000, VAR_SPECIAL_x8001
+	compare VAR_SPECIAL_x8001, SPECIES_FLETCHLING
+	goto_if_eq _pau_sapo
+	compare VAR_SPECIAL_x8001, SPECIES_FLETCHINDER
+	goto_if_eq _pau_sapo
+	npc_msg 45
+	wait_button
+	closemsg
+	releaseall
+	end
+_pau_sapo:
+	mon_get_level VAR_SPECIAL_RESULT, VAR_SPECIAL_x8000
+	compare VAR_SPECIAL_RESULT, 30
+	goto_if_lt _pau_verde
+	mon_has_move VAR_SPECIAL_RESULT, MOVE_BRANCH_POKE, VAR_SPECIAL_x8000
+	compare VAR_SPECIAL_RESULT, 1
+	goto_if_eq _pau_sabe
+	fade_screen 6, 1, 0, RGB_BLACK
+	wait_fade
+	move_tutor_init VAR_SPECIAL_x8000, MOVE_BRANCH_POKE
+	move_relearner_get_result VAR_SPECIAL_RESULT
+	restore_overworld
+	fade_screen 6, 1, 1, RGB_BLACK
+	wait_fade
+	compare VAR_SPECIAL_RESULT, 255
+	goto_if_eq _pau_nao
+	npc_msg 48
+	wait_button
+	closemsg
+	releaseall
+	end
+_pau_nao:
+	npc_msg 44
+	wait_button
+	closemsg
+	releaseall
+	end
+_pau_verde:
+	npc_msg 46
+	wait_button
+	closemsg
+	releaseall
+	end
+_pau_sabe:
+	npc_msg 47
+	wait_button
+	closemsg
+	releaseall
 	end
 	.balign 4
